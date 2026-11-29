@@ -3,6 +3,7 @@ import type { Product } from '@shared/api/models';
 import { mapFavoriteProduct } from '@shared/api/models';
 import { leroyApi } from '@shared/api/leroyApi';
 import { getAuthToken } from '@shared/api/client';
+import { accountStore } from '@shared/stores/accountStore';
 
 class FavoritesStore {
   favoriteIds: Set<string> = new Set();
@@ -74,6 +75,10 @@ class FavoritesStore {
   }
 
   async toggle(productId: string, product?: Product) {
+    if (!accountStore.isAuthenticated) {
+      accountStore.openLoginPrompt();
+      return;
+    }
     const wasFavorite = this.favoriteIds.has(productId);
 
     if (wasFavorite) {

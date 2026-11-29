@@ -150,26 +150,25 @@ export default function App() {
           <Route path="/product/:id" element={<ProductPage />} />
           <Route path="/store/:id" element={<StorePage />} />
           <Route path="/cart" element={<CartPage />} />
-          <Route path="/balance" element={<BalancePage />} />
-          <Route path="/gifts" element={<GiftsPage />} />
-          <Route path="/payment-methods" element={<PaymentMethodsPage />} />
-          <Route path="/favorites" element={<FavoritesPage />} />
+
+          {/* Действия, требующие аккаунт: избранное, заказы, профиль, баланс и т.д. */}
+          <Route element={<RequireRole />}>
+            <Route path="/balance" element={<BalancePage />} />
+            <Route path="/gifts" element={<GiftsPage />} />
+            <Route path="/payment-methods" element={<PaymentMethodsPage />} />
+            <Route path="/favorites" element={<FavoritesPage />} />
+            <Route path="/orders" element={<OrdersPage />} />
+            <Route path="/orders/:id" element={<OrderDetailPage />} />
+            <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/addresses" element={<AddressesPage />} />
+            <Route path="/role" element={<RolePage />} />
+          </Route>
 
           {/* Зона продавца: /my-store и /my-store/edit */}
           <Route element={<RequireRole roles={['seller']} />}>
             <Route path="/my-store" element={<MyStorePage />} />
             <Route path="/my-store/edit" element={<StoreEditPage />} />
-          </Route>
-
-          <Route path="/orders" element={<OrdersPage />} />
-          <Route path="/orders/:id" element={<OrderDetailPage />} />
-          <Route path="/profile" element={<ProfilePage />} />
-          <Route path="/settings" element={<SettingsPage />} />
-          <Route path="/addresses" element={<AddressesPage />} />
-          {/* Смена роли — только для авторизованных. Пользователю доступны
-              buyer/seller; admin назначается в БД и в этом UI не предлагается. */}
-          <Route element={<RequireRole />}>
-            <Route path="/role" element={<RolePage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>

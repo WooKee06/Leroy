@@ -79,20 +79,27 @@ function PersistentHeader() {
 
   const renderLeft = () => {
     if (shape.left === "profile") {
+      const authed = accountStore.isAuthenticated;
       return (
         <button
           className={hStyles.homeHeaderAccount}
-          onClick={() => navigate("/profile")}
-          aria-label="Профиль"
+          onClick={() =>
+            authed ? navigate("/profile") : accountStore.openLoginPrompt()
+          }
+          aria-label={authed ? "Профиль" : "Войти"}
         >
           <img
             className={hStyles.homeHeaderAvatar}
             src={accountStore.avatar}
-            alt={accountStore.displayName}
+            alt={authed ? accountStore.displayName : "Войти"}
           />
           <span className={hStyles.homeHeaderAccountText}>
-            <span className={hStyles.homeHeaderNickname}>{accountStore.displayName}</span>
-            <span className={hStyles.homeHeaderRole}>{accountStore.roleLabel}</span>
+            <span className={hStyles.homeHeaderNickname}>
+              {authed ? accountStore.displayName : "Войти"}
+            </span>
+            <span className={hStyles.homeHeaderRole}>
+              {authed ? accountStore.roleLabel : "В аккаунт"}
+            </span>
           </span>
         </button>
       );
@@ -123,7 +130,11 @@ function PersistentHeader() {
       {shape.right.includes("favorites") && (
         <button
           className={hStyles.homeHeaderIconBtn}
-          onClick={() => navigate("/favorites")}
+          onClick={() =>
+            accountStore.isAuthenticated
+              ? navigate("/favorites")
+              : accountStore.openLoginPrompt()
+          }
           aria-label="Избранное"
         >
           <AiOutlineHeart size={18} />
@@ -143,7 +154,13 @@ function PersistentHeader() {
       {shape.right.includes("favorite") && productId && (
         <button
           className={hStyles.homeHeaderIconBtn}
-          onClick={() => favoritesStore.toggle(productId)}
+          onClick={() => {
+            if (!accountStore.isAuthenticated) {
+              accountStore.openLoginPrompt();
+              return;
+            }
+            void favoritesStore.toggle(productId);
+          }}
           aria-label={productFav ? "Убрать из избранного" : "В избранное"}
           aria-pressed={productFav}
         >

@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Navigate, Outlet } from "react-router-dom";
 import { observer } from "mobx-react-lite";
 import { accountStore, type UserRole } from "@shared/stores/accountStore";
@@ -22,11 +23,20 @@ interface RequireRoleProps {
  * Сервер — всё равно финальный авторитет: этот guard только UX/первый рубеж.
  */
 function RequireRole({ roles }: RequireRoleProps) {
-  if (!accountStore.initialized) {
+  const initialized = accountStore.initialized;
+  const isAuthenticated = accountStore.isAuthenticated;
+
+  useEffect(() => {
+    if (initialized && !isAuthenticated) {
+      accountStore.openLoginPrompt();
+    }
+  }, [initialized, isAuthenticated]);
+
+  if (!initialized) {
     return <AppLoader label="Проверяем доступ…" />;
   }
 
-  if (!accountStore.isAuthenticated) {
+  if (!isAuthenticated) {
     return <Navigate to="/" replace />;
   }
 

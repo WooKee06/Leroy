@@ -9,6 +9,9 @@ const { accountStore } = vi.hoisted(() => ({
     initialized: true,
     isAuthenticated: true,
     role: "admin" as "admin" | "buyer" | "seller",
+    loginPromptOpen: false,
+    openLoginPrompt: vi.fn(),
+    closeLoginPrompt: vi.fn(),
   },
 }));
 

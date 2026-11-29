@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { observer } from "mobx-react-lite";
-import { FiExternalLink } from "react-icons/fi";
+import { FiExternalLink, FiX } from "react-icons/fi";
 import { accountStore, type UserRole } from "@shared/stores/accountStore";
 import { isOnWeb } from "@shared/lib/telegram";
 import type { TelegramLoginUser } from "@shared/lib/telegram";
@@ -44,12 +44,14 @@ function LoginGate() {
   const location = useLocation();
 
   const show =
-    accountStore.initialized &&
+    accountStore.loginPromptOpen &&
     !accountStore.isAuthenticated &&
     isOnWeb() &&
     !location.pathname.startsWith("/admin");
 
   if (!show) return null;
+
+  const close = () => accountStore.closeLoginPrompt();
 
   const handleAuth = async (user: TelegramLoginUser) => {
     setError(null);
@@ -97,7 +99,15 @@ function LoginGate() {
   };
 
   return (
-    <div className={styles.gate}>
+    <div className={styles.gate} role="dialog" aria-modal="true">
+      <button
+        type="button"
+        className={styles.closeBtn}
+        onClick={close}
+        aria-label="Закрыть"
+      >
+        <FiX size={22} />
+      </button>
       <div className={styles.gateInner}>
         <div className={styles.logo}>L</div>
         <h1 className={styles.title}>Leroy</h1>

@@ -19,6 +19,7 @@ vi.mock("@shared/api/client", () => ({
 
 import { leroyApi } from "@shared/api/leroyApi";
 import type { Product, CartDto } from "@shared/api/models";
+import { accountStore } from "@shared/stores/accountStore";
 
 function makeProduct(id: string): Product {
   return { id, price: 100 } as Product;
@@ -28,6 +29,7 @@ describe("cartStore", () => {
   beforeEach(() => {
     cartStore.items = [];
     vi.clearAllMocks();
+    accountStore.isAuthenticated = true;
 
     vi.mocked(leroyApi.addToCart).mockResolvedValue({} as CartDto);
     vi.mocked(leroyApi.removeCartItem).mockResolvedValue(undefined);

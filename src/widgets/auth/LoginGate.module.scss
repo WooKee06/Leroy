@@ -11,6 +11,21 @@
   background: var(--bg-primary);
 }
 
+.closeBtn {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 16px);
+  right: 16px;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: var(--bg-surface-secondary);
+  color: var(--text-primary);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
 .gateInner {
   width: 100%;
   max-width: 340px;

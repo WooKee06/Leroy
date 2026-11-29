@@ -15,6 +15,7 @@ vi.mock('@shared/api/client', () => ({
 }));
 
 import { leroyApi } from '@shared/api/leroyApi';
+import { accountStore } from '@shared/stores/accountStore';
 
 describe('favoritesStore', () => {
   beforeEach(() => {
@@ -23,6 +24,7 @@ describe('favoritesStore', () => {
     favoritesStore.productsById = new Map();
     favoritesStore.loaded = false;
     favoritesStore.loading = false;
+    accountStore.isAuthenticated = true;
     vi.clearAllMocks();
   });
 

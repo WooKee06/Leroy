@@ -4,6 +4,7 @@ import { leroyApi } from '@shared/api/leroyApi';
 import { mapCartItem } from '@shared/api/models';
 import { ApiError, getAuthToken } from '@shared/api/client';
 import { trackAddToCart } from '@shared/lib/analytics';
+import { accountStore } from '@shared/stores/accountStore';
 
 export interface CartItem {
   cartItemId: string;
@@ -71,6 +72,10 @@ class CartStore {
   }
 
   async addItem(product: Product, size?: string, color?: string, quantity = 1) {
+    if (!accountStore.isAuthenticated) {
+      accountStore.openLoginPrompt();
+      return;
+    }
     const localKey = `local-${product.id}-${size ?? ""}-${color ?? ""}`;
     this.upsertLocal(product, size, color, quantity);
     trackAddToCart(product.id, quantity);

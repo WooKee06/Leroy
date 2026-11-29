@@ -57,6 +57,10 @@ class CheckoutStore {
   }
 
   show() {
+    if (!accountStore.isAuthenticated) {
+      accountStore.openLoginPrompt();
+      return;
+    }
     this.reset();
     this.open = true;
     this.step = "form";

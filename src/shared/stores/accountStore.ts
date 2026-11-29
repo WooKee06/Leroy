@@ -40,6 +40,8 @@ class AccountStore {
   initialized = false;
   private initializing = false;
   authLoading = false;
+  /** Гостевой режим в браузере: показываем модалку входа только по действию. */
+  loginPromptOpen = false;
   stars = 1920;
 
   /**
@@ -88,6 +90,7 @@ class AccountStore {
         const profile = await leroyApi.me();
         this.applyProfile(profile);
         this.isAuthenticated = true;
+        this.loginPromptOpen = false;
         void this.loadWallet(true);
         return;
       } catch {
@@ -115,6 +118,7 @@ class AccountStore {
     setAuthToken(token);
     this.applyProfile(user);
     this.isAuthenticated = true;
+    this.loginPromptOpen = false;
     void this.loadWallet(true);
   }
 
@@ -141,6 +145,7 @@ class AccountStore {
       setAuthToken(token);
       this.applyProfile(profile);
       this.isAuthenticated = true;
+      this.loginPromptOpen = false;
       void this.loadWallet(true);
     } finally {
       this.authLoading = false;
@@ -162,6 +167,7 @@ class AccountStore {
       setAuthToken(token);
       this.applyProfile(user);
       this.isAuthenticated = true;
+      this.loginPromptOpen = false;
       void this.loadWallet(true);
     } finally {
       this.authLoading = false;
@@ -256,6 +262,15 @@ class AccountStore {
     const { token, user } = await leroyApi.updateRole(role);
     setAuthToken(token);
     this.applyProfile(user);
+  }
+
+  openLoginPrompt() {
+    if (this.isAuthenticated) return;
+    this.loginPromptOpen = true;
+  }
+
+  closeLoginPrompt() {
+    this.loginPromptOpen = false;
   }
 
   logout() {
