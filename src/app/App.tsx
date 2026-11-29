@@ -31,6 +31,8 @@ const pageLoaders = {
   balance: () => import('@pages/balance/BalancePage'),
   gifts: () => import('@pages/gifts/GiftsPage'),
   paymentMethods: () => import('@pages/paymentMethods/PaymentMethodsPage'),
+  offer: () => import('@pages/offer/OfferPage'),
+  requisites: () => import('@pages/requisites/RequisitesPage'),
   adminLogin: () => import('@pages/admin/AdminLoginPage'),
   adminOverview: () => import('@pages/admin/AdminOverviewPage'),
   adminModeration: () => import('@pages/admin/AdminModerationPage'),
@@ -65,6 +67,8 @@ const DiscoverPage = lazy(pageLoaders.discover);
 const BalancePage = lazy(pageLoaders.balance);
 const GiftsPage = lazy(pageLoaders.gifts);
 const PaymentMethodsPage = lazy(pageLoaders.paymentMethods);
+const OfferPage = lazy(pageLoaders.offer);
+const RequisitesPage = lazy(pageLoaders.requisites);
 const AdminLoginPage = lazy(pageLoaders.adminLogin);
 const AdminOverviewPage = lazy(pageLoaders.adminOverview);
 const AdminModerationPage = lazy(pageLoaders.adminModeration);
@@ -150,6 +154,8 @@ export default function App() {
           <Route path="/product/:id" element={<ProductPage />} />
           <Route path="/store/:id" element={<StorePage />} />
           <Route path="/cart" element={<CartPage />} />
+          <Route path="/offer" element={<OfferPage />} />
+          <Route path="/requisites" element={<RequisitesPage />} />
 
           {/* Действия, требующие аккаунт: избранное, заказы, профиль, баланс и т.д. */}
           <Route element={<RequireRole />}>

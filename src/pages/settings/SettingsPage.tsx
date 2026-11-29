@@ -4,8 +4,10 @@ import { observer } from "mobx-react-lite";
 import {
   FiChevronRight,
   FiCreditCard,
+  FiFileText,
   FiGlobe,
   FiHeadphones,
+  FiInfo,
   FiMapPin,
   FiMoon,
   FiShield,
@@ -144,6 +146,24 @@ function SettingsPage() {
             />
             <Row icon={<FiGlobe size={20} />} label="Язык" desc="Русский" />
             <Row icon={<FiHeadphones size={20} />} label="Поддержка" desc="Онлайн-чат" />
+          </div>
+        </div>
+
+        <div className={styles.section}>
+          <div className={styles.sectionTitle}>Документы</div>
+          <div className={styles.card}>
+            <Row
+              icon={<FiFileText size={20} />}
+              label="Публичная оферта"
+              desc="Условия покупки и использования сервиса"
+              onClick={() => navigate("/offer")}
+            />
+            <Row
+              icon={<FiInfo size={20} />}
+              label="Реквизиты"
+              desc="ИНН и ОГРНИП продавца"
+              onClick={() => navigate("/requisites")}
+            />
           </div>
         </div>
 

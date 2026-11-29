@@ -1,0 +1,47 @@
+@use "../../app/styles/variables" as *;
+
+.card {
+  background: var(--bg-surface);
+  border: 1px solid $color-border;
+  border-radius: $radius-xl;
+  overflow: hidden;
+}
+
+.list {
+  margin: 0;
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border-bottom: 1px solid $color-border;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: $text-tertiary;
+}
+
+.value {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: $text-primary;
+  word-break: break-word;
+}
+
+.link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: $color-border;
+  text-underline-offset: 3px;
+}
