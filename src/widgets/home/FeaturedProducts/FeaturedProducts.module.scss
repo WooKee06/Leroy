@@ -17,6 +17,20 @@
   }
 }
 
+@media (min-width: 768px) {
+  .featuredProductsGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .featuredProductsGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
 @keyframes card-rise {
   from {
     opacity: 0;
