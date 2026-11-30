@@ -1,6 +1,5 @@
-import { API_BASE } from "./client";
-
-const SERVICE_PATH = `${API_BASE.replace(/\/+$/, "")}/cdek/service.php`;
+import { http } from "./client";
+import type { CdekCityLookupDto, CdekPickupPointLookupDto } from "./models";
 
 export interface CdekCity {
   code: number;
@@ -54,109 +53,82 @@ export class CdekApiError extends Error {
   }
 }
 
-/** Понятные пользователю сообщения вместо сырого ответа прокси. */
-const FRIENDLY_ERROR: Record<number, string> = {
-  400: "СДЭК не принял запрос. Измените запрос и попробуйте ещё раз.",
-  401: "Сервис СДЭК не авторизован. Попробуйте позже.",
-  403: "Доступ к сервису СДЭК ограничен.",
-  404: "Сервис выбора пунктов СДЭК пока недоступен. Попробуйте позже.",
-  429: "Слишком много запросов к СДЭК. Подождите немного.",
-  500: "СДЭК временно недоступен. Попробуйте ещё раз.",
-  502: "СДЭК временно недоступен. Попробуйте ещё раз.",
-  503: "Сервис выбора пунктов ещё настраивается. Попробуйте позже.",
-};
+function toCdekError(e: unknown): CdekApiError {
+  if (e instanceof CdekApiError) return e;
+  const status = (e as { status?: number })?.status ?? 0;
+  const message =
+    e instanceof Error ? e.message : "Не удалось получить данные СДЭК";
+  return new CdekApiError(status, message);
+}
 
-function parseServerMessage(text: string): string {
+export async function fetchCdekCities(
+  query: string,
+  size = 20,
+): Promise<CdekCityLookupDto[]> {
   try {
-    const data = JSON.parse(text) as { message?: string | string[] };
-    return Array.isArray(data.message)
-      ? data.message.join(", ")
-      : (data.message ?? "");
-  } catch {
-    return text.slice(0, 300);
+    return await http.get<CdekCityLookupDto[]>("/cdek/cities", { query, size });
+  } catch (e) {
+    throw toCdekError(e);
   }
 }
 
-async function cdekRequest(path: string): Promise<unknown> {
-  let res: Response;
+export async function fetchCdekPickupPoints(
+  cityCode: number,
+  size = 30,
+): Promise<CdekPickupPointLookupDto[]> {
   try {
-    res = await fetch(`${SERVICE_PATH}${path}`, {
-      signal: AbortSignal.timeout(15_000),
+    return await http.get<CdekPickupPointLookupDto[]>("/cdek/pickup-points", {
+      cityCode,
+      size,
     });
-  } catch {
-    throw new CdekApiError(
-      0,
-      "Не удалось связаться с сервисом СДЭК. Проверьте интернет и попробуйте ещё раз.",
-    );
-  }
-
-  const text = await res.text();
-
-  if (!res.ok) {
-    // Технические детали оставляем в консоли, пользователю показываем текст.
-    console.error(`CDEK ${res.status}: ${parseServerMessage(text)}`);
-    throw new CdekApiError(
-      res.status,
-      FRIENDLY_ERROR[res.status] ??
-        "Не удалось получить данные СДЭК. Попробуйте ещё раз.",
-    );
-  }
-
-  try {
-    return JSON.parse(text);
-  } catch {
-    console.error("CDEK returned invalid JSON:", text.slice(0, 300));
-    throw new CdekApiError(
-      0,
-      "СДЭК вернул некорректный ответ. Попробуйте ещё раз.",
-    );
+  } catch (e) {
+    throw toCdekError(e);
   }
 }
 
-function mapOffice(raw: CdekOfficeRaw): CdekOffice {
-  return {
-    code: raw.code,
-    name: raw.name,
-    type: raw.type === "POSTAMAT" ? "POSTAMAT" : "PVZ",
-    work_time: raw.work_time,
-    have_cashless: raw.have_cashless,
-    have_cash: raw.have_cash,
-    is_dressing_room: raw.is_dressing_room,
-    allowed_cod: raw.allowed_cod,
-    address: raw.location?.address,
-    city: raw.location?.city,
-    city_code: raw.location?.city_code,
-    location: raw.location
-      ? [raw.location.longitude, raw.location.latitude]
-      : undefined,
-  };
-}
-
+/** Backward-compatible city search for existing pickup widgets. */
 export async function searchCities(query: string): Promise<CdekCity[]> {
-  const params = new URLSearchParams({
-    action: "cities",
-    country_codes: "RU",
-    city: query,
-    size: "10",
-  });
-  const data = (await cdekRequest(`?${params.toString()}`)) as CdekCity[];
-  return Array.isArray(data) ? data : [];
+  const data = await fetchCdekCities(query, 10);
+  return data.map((c) => ({
+    code: c.code,
+    city: c.name,
+    country_code: c.countryCode,
+  }));
 }
 
+/** Backward-compatible office lookup for existing pickup widgets. */
 export async function getOffices(
   cityCode: number,
   type?: "PVZ" | "POSTAMAT" | "ALL",
 ): Promise<CdekOffice[]> {
-  const params = new URLSearchParams({
-    action: "offices",
-    city_code: String(cityCode),
-    is_handout: "true",
-    page: "0",
-    size: "100",
-  });
-  if (type && type !== "ALL") {
-    params.set("type", type);
-  }
-  const data = (await cdekRequest(`?${params.toString()}`)) as CdekOfficeRaw[];
-  return Array.isArray(data) ? data.map(mapOffice) : [];
+  const data = await fetchCdekPickupPoints(cityCode, 100);
+  return data
+    .map((p) => {
+      const rawType = String((p as { type?: string }).type ?? "").toUpperCase();
+      const officeType: "PVZ" | "POSTAMAT" =
+        rawType === "POSTAMAT" ? "POSTAMAT" : "PVZ";
+      return {
+        code: p.code,
+        name: p.name,
+        type: officeType,
+        have_cashless: false,
+        have_cash: false,
+        is_dressing_room: false,
+        allowed_cod: false,
+        address: p.address,
+        city_code: cityCode,
+      };
+    })
+    .filter((o) => {
+      if (!type || type === "ALL") return true;
+      // New /cdek/pickup-points endpoint may not expose office type;
+      // don't hide all points behind an unknown-type filter.
+      const hasTypedData = data.some(
+        (p) =>
+          String((p as { type?: string }).type ?? "").toUpperCase() ===
+          "POSTAMAT",
+      );
+      if (!hasTypedData) return true;
+      return o.type === type;
+    });
 }

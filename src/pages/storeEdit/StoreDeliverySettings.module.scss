@@ -1,0 +1,156 @@
+@use "../../app/styles/variables" as *;
+
+.section {
+  margin-top: 24px;
+  padding: 20px;
+  background: $bg-surface;
+  border: 1px solid $color-border;
+  border-radius: $radius-xl;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: $text-primary;
+}
+
+.hint {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: $text-secondary;
+}
+
+.toggleRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: $text-primary;
+}
+
+.modeRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.mode,
+.modeActive {
+  height: 42px;
+  border-radius: $radius-md;
+  border: 1px solid $color-border;
+  background: $bg-surface-secondary;
+  color: $text-primary;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.modeActive {
+  background: var(--inverted);
+  color: var(--inverted-fg);
+  border-color: var(--inverted);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 600;
+  color: $text-secondary;
+}
+
+.input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  background: $bg-surface-secondary;
+  color: $text-primary;
+  font-size: 15px;
+  outline: none;
+}
+
+.input:focus {
+  border-color: $text-primary;
+  background: $bg-surface;
+}
+
+.input:disabled {
+  opacity: 0.6;
+}
+
+.suggestions {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  overflow: hidden;
+  background: $bg-surface;
+}
+
+.suggestion {
+  padding: 10px 12px;
+  text-align: left;
+  border: none;
+  border-bottom: 1px solid $color-border;
+  background: transparent;
+  color: $text-primary;
+  font-size: 14px;
+  cursor: pointer;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  &:hover {
+    background: $bg-surface-secondary;
+  }
+}
+
+.error {
+  margin: 0;
+  font-size: 13px;
+  color: #ff3b30;
+}
+
+.success {
+  margin: 0;
+  font-size: 13px;
+  color: #34c759;
+}
+
+.saveBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 46px;
+  border: none;
+  border-radius: $radius-md;
+  background: var(--inverted);
+  color: var(--inverted-fg);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.6;
+  }
+}

@@ -1,15 +1,12 @@
 import { makeAutoObservable } from "mobx";
 import type {
-  DeliveryKindDto,
   DeliveryQuoteDto,
   DeliveryQuoteOptionDto,
+  DeliveryQuoteSelectionDto,
+  DeliverySellerQuoteDto,
 } from "@shared/api/models";
 import { leroyApi } from "@shared/api/leroyApi";
-import {
-  DELIVERY_KIND_LABELS,
-  fallbackDeliveryPrice,
-  isPickupKind,
-} from "@shared/lib/delivery";
+import { fallbackDeliveryPrice, isPickupKind } from "@shared/lib/delivery";
 import { cartStore } from "./cartStore";
 
 export interface SelectedPickupPoint {
@@ -21,25 +18,10 @@ export interface SelectedPickupPoint {
   type?: "PVZ" | "POSTAMAT";
 }
 
-const FALLBACK_KINDS: Array<{
-  kind: DeliveryKindDto;
-  tariffCode: number;
-  title: string;
-}> = [
-  { kind: "pickup_point", tariffCode: 136, title: "СДЭК — пункт выдачи" },
-  { kind: "postamat", tariffCode: 138, title: "СДЭК — постамат" },
-  { kind: "courier", tariffCode: 137, title: "СДЭК — курьер" },
-];
+function optionKey(option: DeliveryQuoteOptionDto): string {
+  return option.id || `${option.storeId ?? "store"}-${option.tariffCode ?? option.kind}`;
+}
 
-/**
- * Delivery quote + selection state for the checkout.
- *
- * The happy path is `POST /api/delivery/quote`: the server knows the CDEK
- * tariffs, the product dimensions and the cart total. When that endpoint is
- * unavailable (not deployed yet, CDEK outage, offline) the store builds the
- * three SDEK options from the flat fallback price and marks them as
- * `fallback: true`, so the UI can honestly say "предварительная стоимость".
- */
 class DeliveryStore {
   city = "";
   cityCode: number | null = null;
@@ -48,7 +30,8 @@ class DeliveryStore {
   loading = false;
   error = "";
 
-  selectedKind: DeliveryKindDto = "pickup_point";
+  /** One selected option id per seller. */
+  selectedByStore: Record<string, string> = {};
   selectedPoint: SelectedPickupPoint | null = null;
 
   private requestKey = "";
@@ -58,50 +41,83 @@ class DeliveryStore {
     makeAutoObservable(this);
   }
 
-  /** Server options, or the three fallback options while unavailable. */
-  get options(): DeliveryQuoteOptionDto[] {
-    const serverOptions = this.quote?.options ?? [];
-    if (serverOptions.length > 0) return serverOptions;
-
-    const price = fallbackDeliveryPrice(cartStore.subtotal);
-    return FALLBACK_KINDS.map((item) => ({
-      id: `fallback-${item.kind}`,
-      provider: "cdek",
-      kind: item.kind,
-      tariffCode: item.tariffCode,
-      title: item.title,
-      price,
-      currency: "RUB",
-      eta: "2–5 дней",
-      fallback: true,
-    }));
+  get sellers(): DeliverySellerQuoteDto[] {
+    if (this.quote?.sellers?.length) return this.quote.sellers;
+    // Legacy/fallback: synthesize one seller group from flat options.
+    if (this.quote?.options?.length) {
+      return [
+        {
+          storeId: "__legacy__",
+          storeName: "Доставка",
+          senderCityCode: this.cityCode ?? 0,
+          senderSource: "default",
+          subtotal: this.quote.subtotal ?? cartStore.subtotal,
+          weightG: this.quote.weightG ?? 0,
+          fallback: Boolean(this.quote.fallback),
+          options: this.quote.options,
+        },
+      ];
+    }
+    return [];
   }
 
-  get selectedOption(): DeliveryQuoteOptionDto | undefined {
-    return (
-      this.options.find((option) => option.kind === this.selectedKind) ??
-      this.options[0]
-    );
+  get hasPerSellerQuotes(): boolean {
+    return Boolean(this.quote?.sellers?.length);
+  }
+
+  optionsForSeller(storeId: string): DeliveryQuoteOptionDto[] {
+    return this.sellers.find((s) => s.storeId === storeId)?.options ?? [];
+  }
+
+  selectedOptionFor(storeId: string): DeliveryQuoteOptionDto | undefined {
+    const options = this.optionsForSeller(storeId);
+    const selectedId = this.selectedByStore[storeId];
+    return options.find((o) => optionKey(o) === selectedId) ?? options[0];
+  }
+
+  selectOption(storeId: string, option: DeliveryQuoteOptionDto): void {
+    this.selectedByStore[storeId] = optionKey(option);
+  }
+
+  /** All sellers have a selected option. */
+  get isSelectionComplete(): boolean {
+    return this.sellers.length > 0 && this.sellers.every((s) => !!this.selectedOptionFor(s.storeId));
+  }
+
+  get missingSellerNames(): string[] {
+    return this.sellers
+      .filter((s) => !this.selectedOptionFor(s.storeId))
+      .map((s) => s.storeName);
+  }
+
+  get selectedOptions(): DeliveryQuoteOptionDto[] {
+    return this.sellers
+      .map((s) => this.selectedOptionFor(s.storeId))
+      .filter((o): o is DeliveryQuoteOptionDto => Boolean(o));
   }
 
   get price(): number {
-    return this.selectedOption?.price ?? fallbackDeliveryPrice(cartStore.subtotal);
+    if (this.selectedOptions.length > 0) {
+      return this.selectedOptions.reduce((sum, o) => sum + (Number(o.price) || 0), 0);
+    }
+    return fallbackDeliveryPrice(cartStore.subtotal);
   }
 
-  /** True while the displayed prices are a flat estimate, not a live quote. */
   get isFallback(): boolean {
-    return this.quote?.fallback === true || !this.quote;
+    if (!this.quote) return true;
+    if (this.quote.fallback) return true;
+    return this.sellers.some((s) => s.fallback);
   }
 
   get needsPoint(): boolean {
-    return isPickupKind(this.selectedKind);
+    return this.selectedOptions.some((o) => isPickupKind(o.kind));
   }
 
   get selectedTitle(): string {
-    return (
-      this.selectedOption?.title ??
-      DELIVERY_KIND_LABELS[this.selectedKind]
-    );
+    const options = this.selectedOptions;
+    if (options.length === 0) return "Доставка";
+    if (options.length === 1) return options[0].title || "Доставка";
+    return `Доставка: ${options.length} отправления`;
   }
 
   get pointAddress(): string {
@@ -110,13 +126,40 @@ class DeliveryStore {
     return [point.city, point.address].filter(Boolean).join(", ");
   }
 
+  get expiresAtMs(): number | null {
+    if (!this.quote?.expiresAt) return null;
+    const ms = Date.parse(this.quote.expiresAt);
+    return Number.isNaN(ms) ? null : ms;
+  }
+
+  get isExpired(): boolean {
+    const ms = this.expiresAtMs;
+    return ms !== null && Date.now() > ms;
+  }
+
+  /** Selected quotes for POST /orders. */
+  get deliveryQuotes(): DeliveryQuoteSelectionDto[] {
+    return this.sellers.flatMap((seller) => {
+      const option = this.selectedOptionFor(seller.storeId);
+      if (!option?.quoteId) return [];
+      return [
+        {
+          storeId: seller.storeId,
+          quoteId: option.quoteId,
+          tariffCode: option.tariffCode,
+          pickupCode: option.pickupPointCode ?? (isPickupKind(option.kind) ? this.selectedPoint?.code : null) ?? null,
+        },
+      ];
+    });
+  }
+
   reset(): void {
     this.city = "";
     this.cityCode = null;
     this.quote = null;
     this.loading = false;
     this.error = "";
-    this.selectedKind = "pickup_point";
+    this.selectedByStore = {};
     this.selectedPoint = null;
     this.requestKey = "";
     this.inFlight = null;
@@ -126,40 +169,38 @@ class DeliveryStore {
     const nextCity = city.trim();
     const nextCode = cityCode ?? this.cityCode;
     if (nextCity === this.city && nextCode === this.cityCode) return;
-
     this.city = nextCity;
     this.cityCode = nextCode ?? null;
     void this.loadQuote(true);
   }
 
-  selectKind(kind: DeliveryKindDto): void {
-    this.selectedKind = kind;
-  }
-
   selectPoint(point: SelectedPickupPoint | null): void {
     this.selectedPoint = point;
     if (!point) return;
-
-    this.selectedKind = point.type === "POSTAMAT" ? "postamat" : "pickup_point";
-    if (point.city) this.setCity(point.city, point.cityCode);
+    if (point.city) {
+      const nextCity = point.city.trim();
+      const nextCode = point.cityCode ?? this.cityCode;
+      const changed = nextCity !== this.city || nextCode !== this.cityCode;
+      this.city = nextCity;
+      this.cityCode = nextCode ?? null;
+      if (changed) void this.loadQuote(true);
+    }
   }
 
-  /**
-   * Fetches the server quote for the current cart + city.
-   * Concurrent calls share one request; an unchanged cart/city is not
-   * re-quoted unless `force` is set.
-   */
+  async ensureFreshQuote(): Promise<void> {
+    if (this.isExpired) {
+      await this.loadQuote(true);
+      return;
+    }
+    await this.loadQuote(false);
+  }
+
   async loadQuote(force = false): Promise<void> {
     if (this.inFlight) await this.inFlight;
-
-    const items = cartStore.items.map((item) => ({
-      productId: item.product.id,
-      quantity: item.quantity,
-    }));
-
-    if (items.length === 0) {
+    if (cartStore.items.length === 0) {
       this.quote = null;
       this.requestKey = "";
+      this.selectedByStore = {};
       return;
     }
 
@@ -167,12 +208,13 @@ class DeliveryStore {
       city: this.city,
       cityCode: this.cityCode,
       subtotal: cartStore.subtotal,
-      items,
+      pickupPointCode: this.selectedPoint?.code ?? null,
+      items: cartStore.items.map((i) => ({ id: i.product.id, qty: i.quantity })),
     });
     if (!force && this.quote && key === this.requestKey) return;
     this.requestKey = key;
 
-    const run = this.fetchQuote(items);
+    const run = this.fetchQuote();
     this.inFlight = run;
     try {
       await run;
@@ -181,39 +223,50 @@ class DeliveryStore {
     }
   }
 
-  private async fetchQuote(
-    items: Array<{ productId: string; quantity: number }>,
-  ): Promise<void> {
+  private syncSelections(quote: DeliveryQuoteDto): void {
+    const sellers = quote.sellers?.length
+      ? quote.sellers
+      : [
+          {
+            storeId: "__legacy__",
+            storeName: "Доставка",
+            senderCityCode: this.cityCode ?? 0,
+            senderSource: "default" as const,
+            subtotal: quote.subtotal ?? cartStore.subtotal,
+            weightG: quote.weightG ?? 0,
+            fallback: Boolean(quote.fallback),
+            options: quote.options ?? [],
+          },
+        ];
+    const next: Record<string, string> = {};
+    for (const seller of sellers) {
+      const current = this.selectedByStore[seller.storeId];
+      const stillExists = seller.options.some((o) => optionKey(o) === current);
+      if (stillExists && current) {
+        next[seller.storeId] = current;
+      } else if (seller.options[0]) {
+        next[seller.storeId] = optionKey(seller.options[0]);
+      }
+    }
+    this.selectedByStore = next;
+  }
+
+  private async fetchQuote(): Promise<void> {
     this.loading = true;
     this.error = "";
     try {
-      const point = isPickupKind(this.selectedKind) ? this.selectedPoint : null;
+      const point = this.selectedPoint;
       const quote = await leroyApi.deliveryQuote({
         toCityCode: this.cityCode ?? undefined,
         toCityName: this.city || undefined,
         pickupPointCode: point?.code,
         pickupPointAddress: point ? this.pointAddress : undefined,
-        city: this.city || undefined,
-        cityCode: this.cityCode ?? undefined,
-        subtotal: cartStore.subtotal,
-        items,
       });
       this.quote = quote;
-
-      if (
-        quote.options?.length &&
-        !quote.options.some((option) => option.kind === this.selectedKind)
-      ) {
-        this.selectedKind = quote.options[0].kind;
-      }
+      this.syncSelections(quote);
     } catch (e) {
-      // Keep an earlier successful quote; otherwise the getters above fall
-      // back to the flat estimate and the UI marks it as preliminary.
       if (!this.quote) this.quote = null;
-      this.error =
-        e instanceof Error
-          ? e.message
-          : "Не удалось рассчитать доставку";
+      this.error = e instanceof Error ? e.message : "Не удалось рассчитать доставку";
     } finally {
       this.loading = false;
     }

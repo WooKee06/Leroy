@@ -20,7 +20,7 @@ import {
   formatDeliveryEta,
 } from "@shared/lib/delivery";
 import styles from "./CheckoutSheet.module.scss";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { CdekPickup, type PickupPoint } from "../CdekPickup/CdekPickup";
 import { formatAddress } from "@shared/lib/address";
 import type { DeliveryAddress } from "@shared/stores/addressStore";
@@ -50,6 +50,11 @@ function CheckoutSheet() {
     },
     [],
   );
+
+  useEffect(() => {
+    if (!checkoutStore.open || !deliveryStore.isExpired) return;
+    void deliveryStore.loadQuote(true);
+  }, [checkoutStore.open, deliveryStore.isExpired, deliveryStore.quote?.expiresAt]);
 
   const close = () => checkoutStore.close();
 
@@ -117,60 +122,80 @@ function CheckoutSheet() {
 
                 <div className={styles.field}>
                   <span className={styles.fieldLabel}>Способ доставки</span>
-                  <div className={styles.deliveryOptions}>
-                    {deliveryStore.options.map((option) => {
-                      const active = option.kind === deliveryStore.selectedKind;
+                  {deliveryStore.loading && !deliveryStore.quote && (
+                    <p className={styles.deliveryHint}>Рассчитываем доставку…</p>
+                  )}
+                  <div className={styles.deliverySellers}>
+                    {deliveryStore.sellers.map((seller) => {
+                      const selected = deliveryStore.selectedOptionFor(seller.storeId);
                       return (
-                        <button
-                          key={option.id}
-                          type="button"
-                          className={
-                            active
-                              ? styles.deliveryOptionActive
-                              : styles.deliveryOption
-                          }
-                          onClick={() => deliveryStore.selectKind(option.kind)}
-                        >
-                          <span className={styles.deliveryOptionMain}>
-                            <span className={styles.deliveryOptionTitle}>
-                              {option.title ??
-                                DELIVERY_KIND_LABELS[option.kind]}
-                            </span>
-                            <span className={styles.deliveryOptionEta}>
-                              {formatDeliveryEta(option)}
-                            </span>
-                          </span>
-                          <span className={styles.deliveryOptionPrice}>
-                            {option.price === 0
-                              ? "Бесплатно"
-                              : formatDeliveryAmount(
-                                  option.price,
-                                  option.currency,
-                                )}
-                          </span>
-                        </button>
+                        <div key={seller.storeId} className={styles.deliverySeller}>
+                          {deliveryStore.sellers.length > 1 && (
+                            <div className={styles.deliverySellerHead}>
+                              <span className={styles.deliverySellerName}>{seller.storeName}</span>
+                              <span className={styles.deliverySellerMeta}>
+                                {seller.senderSource === "store"
+                                  ? "Отправляет магазин"
+                                  : "Отправляет площадка"}
+                              </span>
+                            </div>
+                          )}
+                          <div className={styles.deliveryOptions}>
+                            {seller.options.map((option) => {
+                              const active = selected?.id === option.id;
+                              return (
+                                <button
+                                  key={option.id}
+                                  type="button"
+                                  className={
+                                    active
+                                      ? styles.deliveryOptionActive
+                                      : styles.deliveryOption
+                                  }
+                                  onClick={() => deliveryStore.selectOption(seller.storeId, option)}
+                                >
+                                  <span className={styles.deliveryOptionMain}>
+                                    <span className={styles.deliveryOptionTitle}>
+                                      {option.title ?? DELIVERY_KIND_LABELS[option.kind]}
+                                    </span>
+                                    <span className={styles.deliveryOptionEta}>
+                                      {formatDeliveryEta(option)}
+                                    </span>
+                                  </span>
+                                  <span className={styles.deliveryOptionPrice}>
+                                    {option.price === 0
+                                      ? "Бесплатно"
+                                      : formatDeliveryAmount(option.price, option.currency)}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                          {seller.fallback && (
+                            <p className={styles.deliveryWarn}>
+                              Предварительная цена: СДЭК временно недоступен.
+                            </p>
+                          )}
+                        </div>
                       );
                     })}
                   </div>
-                  {deliveryStore.loading && (
-                    <p className={styles.deliveryHint}>
-                      Рассчитываем доставку…
-                    </p>
+                  {deliveryStore.loading && deliveryStore.quote && (
+                    <p className={styles.deliveryHint}>Обновляем расчёт…</p>
                   )}
                   {!deliveryStore.loading && deliveryStore.isFallback && (
                     <p className={styles.deliveryWarn}>
-                      СДЭК недоступен — стоимость предварительная.
+                      СДЭК временно недоступен. Цена доставки предварительная.
                     </p>
+                  )}
+                  {deliveryStore.isExpired && (
+                    <p className={styles.deliveryWarn}>Расчёт устарел, обновляем…</p>
                   )}
                 </div>
 
                 {deliveryStore.needsPoint && (
                   <div className={styles.field}>
-                    <span className={styles.fieldLabel}>
-                      {deliveryStore.selectedKind === "postamat"
-                        ? "Постамат"
-                        : "Пункт выдачи"}
-                    </span>
+                    <span className={styles.fieldLabel}>Пункт выдачи / постамат</span>
                     <CdekPickup
                       onSelect={handleSelect}
                       onCityChange={handleCityChange}
@@ -278,6 +303,7 @@ function CheckoutSheet() {
 
                 <button
                   className={styles.submitBtn}
+                  disabled={deliveryStore.sellers.length > 0 && !deliveryStore.isSelectionComplete}
                   onClick={() => void checkoutStore.submit()}
                 >
                   Оформить и оплатить

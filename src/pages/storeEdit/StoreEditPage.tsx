@@ -18,6 +18,7 @@ import { accountStore } from "@shared/stores/accountStore";
 import ImageCropModal from "@shared/ui/ImageCropModal";
 import PageContainer from "@shared/ui/PageContainer";
 import { StoreEditSkeleton } from "@shared/ui/Skeletons";
+import StoreDeliverySettings from "./StoreDeliverySettings";
 import styles from "./StoreEditPage.module.scss";
 
 type CropTarget = "logo" | "cover";
@@ -231,6 +232,8 @@ export default function StoreEditPage() {
             <FiSave size={18} /> {saving ? "Сохраняем…" : "Сохранить"}
           </button>
         </div>
+
+        {storeId && <StoreDeliverySettings storeId={storeId} />}
       </PageContainer>
 
       <ImageCropModal

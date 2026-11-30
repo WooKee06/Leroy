@@ -10,7 +10,12 @@ import {
   FiStar,
   FiTruck,
 } from "react-icons/fi";
-import type { Order, OrderEventDto, OrderItemView } from "@shared/api/models";
+import type {
+  DeliveryTrackingDto,
+  Order,
+  OrderEventDto,
+  OrderItemView,
+} from "@shared/api/models";
 import { leroyApi } from "@shared/api/leroyApi";
 import { accountStore } from "@shared/stores/accountStore";
 import { ordersStore } from "@shared/stores/ordersStore";
@@ -40,6 +45,7 @@ const OrderDetailPage = observer(function OrderDetailPage() {
   const preloadedOrder = navigationState?.order;
   const [order, setOrder] = useState<Order | undefined>(preloadedOrder);
   const [events, setEvents] = useState<OrderEventDto[]>([]);
+  const [shipments, setShipments] = useState<DeliveryTrackingDto[]>([]);
   const [reviewed, setReviewed] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(!preloadedOrder);
   const [reviewOpen, setReviewOpen] = useState(false);
@@ -83,15 +89,20 @@ const OrderDetailPage = observer(function OrderDetailPage() {
         }
       }
 
-      const [eventsResult, reviewsResult] = await Promise.allSettled([
+      const [eventsResult, reviewsResult, shipmentsResult] = await Promise.allSettled([
         leroyApi.orderEvents(id),
         leroyApi.myReviews(),
+        leroyApi.deliveryTrackAll(id),
       ]);
 
       if (!alive) return;
 
       if (eventsResult.status === "fulfilled") {
         setEvents(eventsResult.value);
+      }
+
+      if (shipmentsResult.status === "fulfilled") {
+        setShipments(Array.isArray(shipmentsResult.value) ? shipmentsResult.value : []);
       }
 
       if (reviewsResult.status === "fulfilled") {
@@ -440,6 +451,44 @@ const OrderDetailPage = observer(function OrderDetailPage() {
                   </div>
                 )}
               </div>
+
+              {shipments.length > 0 && (
+                <div className={styles.shipmentList} style={{ marginTop: 12 }}>
+                  {shipments.map((shipment, idx) => {
+                    const trackNo = shipment.trackingNumber || shipment.cdekOrderNumber;
+                    const status = shipment.cdekStatus || shipment.statusLabel || shipment.status;
+                    return (
+                      <div key={shipment.id ?? `${shipment.sellerOrderId ?? idx}`} className={styles.shipmentCard}>
+                        <div className={styles.shipmentHead}>
+                          <span className={styles.shipmentTitle}>
+                            Отправление {shipments.length > 1 ? idx + 1 : ""}
+                          </span>
+                          {status && <span className={styles.shipmentStatus}>{status}</span>}
+                        </div>
+                        <div className={styles.shipmentMeta}>
+                          {trackNo && (
+                            <span>
+                              Трек-номер:{" "}
+                              <button
+                                type="button"
+                                className={styles.shipmentTrack}
+                                onClick={() => void copyText(trackNo)}
+                              >
+                                {trackNo} <FiCopy size={13} />
+                              </button>
+                            </span>
+                          )}
+                          {shipment.deliveryMode && <span>Режим: {shipment.deliveryMode}</span>}
+                          {shipment.tariffCode && <span>Тариф: {shipment.tariffCode}</span>}
+                          {shipment.cost != null && (
+                            <span>Стоимость: {formatDeliveryAmount(Number(shipment.cost))}</span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </section>
 
             {events.length > 0 && (

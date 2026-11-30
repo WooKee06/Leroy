@@ -19,9 +19,14 @@ import type {
   CartDto,
   CategoryDto,
   CreateAddressInput,
+  CdekCityLookupDto,
+  CdekPickupPointLookupDto,
+  CreateOrderRequestDto,
   DeliveryQuoteDto,
   DeliveryQuoteRequestDto,
   DeliveryTrackingDto,
+  StoreDeliverySettingsDto,
+  UpsertStoreDeliverySettingsDto,
   FavoriteDto,
   Order as OrderView,
   OrderEventDto,
@@ -519,18 +524,7 @@ export const leroyApi = {
   },
 
   createOrder(
-    dto: {
-      deliveryAddress: string;
-      deliveryMethod: string;
-      paymentMethod?: string;
-      deliveryProvider?: string;
-      deliveryTariff?: string;
-      deliveryPrice?: number;
-      deliveryCityCode?: number;
-      deliveryQuoteId?: string;
-      pickupCode?: string;
-      pickupAddress?: string;
-    },
+    dto: CreateOrderRequestDto,
     idempotencyKey?: string,
   ): Promise<OrderView> {
     return http
@@ -569,16 +563,55 @@ export const leroyApi = {
   // ── Delivery ───────────────────────────────────────────────────────────
 
   /**
-   * Server-side CDEK quote. The server knows product weights/dimensions and
-   * returns ready-to-render options; the client only supplies the city and
-   * the cart composition.
+   * Server-side CDEK quote. The server reads cart from DB and returns
+   * per-seller options with signed quoteId tokens.
    */
   deliveryQuote(dto: DeliveryQuoteRequestDto): Promise<DeliveryQuoteDto> {
     return http.post<DeliveryQuoteDto>("/delivery/quote", dto);
   },
 
-  deliveryTrack(orderId: string): Promise<DeliveryTrackingDto> {
-    return http.get<DeliveryTrackingDto>(`/delivery/track/${orderId}`);
+  /** Legacy single-shipment tracking; prefer deliveryTrackAll. */
+  deliveryTrack(orderId: string): Promise<DeliveryTrackingDto | null> {
+    return http.get<DeliveryTrackingDto | null>(`/delivery/track/${orderId}`);
+  },
+
+  /** All shipments for an order (one per seller). */
+  deliveryTrackAll(orderId: string): Promise<DeliveryTrackingDto[]> {
+    return http.get<DeliveryTrackingDto[]>(`/delivery/track/${orderId}/all`);
+  },
+
+  cdekCities(query: string, size = 20): Promise<CdekCityLookupDto[]> {
+    return http.get<CdekCityLookupDto[]>("/cdek/cities", { query, size });
+  },
+
+  cdekPickupPoints(
+    cityCode: number,
+    size = 30,
+  ): Promise<CdekPickupPointLookupDto[]> {
+    return http.get<CdekPickupPointLookupDto[]>("/cdek/pickup-points", {
+      cityCode,
+      size,
+    });
+  },
+
+  // ── Store delivery settings ────────────────────────────────────────────
+
+  storeDeliverySettings(
+    storeId: string,
+  ): Promise<StoreDeliverySettingsDto | null> {
+    return http.get<StoreDeliverySettingsDto | null>(
+      `/stores/${storeId}/delivery-settings`,
+    );
+  },
+
+  upsertStoreDeliverySettings(
+    storeId: string,
+    dto: UpsertStoreDeliverySettingsDto,
+  ): Promise<StoreDeliverySettingsDto> {
+    return http.patch<StoreDeliverySettingsDto>(
+      `/stores/${storeId}/delivery-settings`,
+      dto,
+    );
   },
 
   pay(

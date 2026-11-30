@@ -5,7 +5,7 @@ import { accountStore } from "@shared/stores/accountStore";
 import { deliveryStore } from "@shared/stores/deliveryStore";
 import { ordersStore } from "@shared/stores/ordersStore";
 import type { Order } from "@shared/api/models";
-import { DELIVERY_KIND_LABELS } from "@shared/lib/delivery";
+
 import { trackCheckoutStarted, trackPurchase } from "@shared/lib/analytics";
 import { addressStore } from "./addressStore";
 import { formatAddress } from "@shared/lib/address";
@@ -28,11 +28,7 @@ class CheckoutStore {
   paymentMethod = "balance";
   order: Order | null = null;
   error = "";
-  /**
-   * One key per checkout attempt: retries of `POST /orders` (double tap,
-   * network timeout, re-render) reuse it, so the server returns the same
-   * order instead of creating a second one.
-   */
+  /** One key per checkout attempt; retries reuse the same order. */
   idempotencyKey = "";
 
   constructor() {
@@ -72,24 +68,20 @@ class CheckoutStore {
     trackCheckoutStarted();
   }
 
-  /**
-   * Prefills the address/city from the saved address and asks the server for
-   * a quote. Runs in the background: the form stays usable even while the
-   * quote is loading (and falls back to an estimate if it fails).
-   */
   private async prepareDelivery(): Promise<void> {
     await Promise.allSettled([addressStore.load(), cartStore.load()]);
     if (!this.open) return;
 
     const city =
-      deliveryStore.city || this.selectedAddress?.city || addressStore.defaultAddress?.city || "";
+      deliveryStore.city ||
+      this.selectedAddress?.city ||
+      addressStore.defaultAddress?.city ||
+      "";
     if (city) deliveryStore.setCity(city);
     await deliveryStore.loadQuote();
   }
 
   close() {
-    // Не сбрасываем шаг и заказ сразу: иначе во время анимации закрытия
-    // шторка успевает перерисоваться в пустую форму. Сброс — в show().
     this.open = false;
     this.error = "";
   }
@@ -125,34 +117,38 @@ class CheckoutStore {
       return;
     }
 
-    let address = needsPoint && point
-      ? deliveryStore.pointAddress
-      : this.addressText;
+    const address =
+      needsPoint && point ? deliveryStore.pointAddress : this.addressText;
     if (!address) {
       this.error = "Выберите адрес доставки в профиле";
+      this.step = "form";
       return;
     }
 
     this.step = "processing";
     this.error = "";
     try {
-      // Quote is refreshed for the current cart/city; if CDEK is unavailable
-      // the store keeps the flat estimate and marks it as fallback.
       if (!this.order) {
-        await deliveryStore.loadQuote();
+        await deliveryStore.ensureFreshQuote();
       }
 
-      const option = deliveryStore.selectedOption;
-      if (!option) {
+      if (!deliveryStore.isSelectionComplete) {
+        const missing = deliveryStore.missingSellerNames;
+        this.error = missing.length
+          ? `Выберите доставку для продавца: ${missing.join(", ")}`
+          : "Выберите доставку для каждого продавца";
+        this.step = "form";
+        return;
+      }
+
+      const deliveryQuotes = deliveryStore.deliveryQuotes;
+      if (deliveryQuotes.length === 0) {
         throw new Error("Не удалось рассчитать стоимость доставки");
       }
 
-      const deliveryPrice = Number(option.price) || 0;
+      const deliveryPrice = deliveryStore.price;
       const expectedTotal = cartStore.subtotal + deliveryPrice;
 
-      // Balance is checked before creating the order: otherwise an
-      // insufficient-funds error would leave a pending order and an emptied
-      // cart with nothing to retry.
       if (!this.order) {
         await accountStore.loadWallet();
         if (accountStore.balance < expectedTotal) {
@@ -164,22 +160,27 @@ class CheckoutStore {
         }
       }
 
-      // A pending order created by a previous attempt is reused: retrying the
-      // payment must not create a second order.
       let order = this.order;
       if (!order) {
+        const selectedOptions = deliveryStore.selectedOptions;
+        const single = selectedOptions.length === 1 ? selectedOptions[0] : undefined;
         order = await leroyApi.createOrder(
           {
             deliveryAddress: address,
             deliveryMethod:
-              option.title ??
-              `СДЭК — ${DELIVERY_KIND_LABELS[option.kind]}`,
+              single?.title ??
+              deliveryStore.selectedTitle ??
+              "СДЭК",
             paymentMethod: "balance",
-            deliveryProvider: option.provider || "cdek",
-            deliveryTariff: String(option.tariffCode ?? option.id),
+            deliveryProvider: "cdek",
+            deliveryTariff: single
+              ? String(single.tariffCode ?? single.id)
+              : undefined,
             deliveryPrice,
             deliveryCityCode: deliveryStore.cityCode ?? undefined,
-            deliveryQuoteId: option.quoteId,
+            deliveryQuoteId:
+              deliveryQuotes.length === 1 ? deliveryQuotes[0].quoteId : undefined,
+            deliveryQuotes,
             pickupCode: needsPoint ? point?.code : undefined,
             pickupAddress: needsPoint ? deliveryStore.pointAddress : undefined,
           },
@@ -189,8 +190,6 @@ class CheckoutStore {
         await cartStore.clear();
       }
 
-      // Orders are always paid from the internal balance. YooKassa is used
-      // only to top that balance up on the /balance page.
       const payment = await leroyApi.pay(order, "balance");
       if (payment.status !== "completed") {
         throw new Error("Платёж не подтверждён. Попробуйте ещё раз.");
@@ -199,8 +198,6 @@ class CheckoutStore {
     } catch (e) {
       this.step = "form";
       this.error = e instanceof Error ? e.message : "Не удалось оформить заказ";
-      // A price/quote mismatch means the cart changed under us — refresh the
-      // quote so the next tap uses current prices.
       void deliveryStore.loadQuote(true);
     }
   }

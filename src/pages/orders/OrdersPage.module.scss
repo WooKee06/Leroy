@@ -442,6 +442,61 @@
   cursor: pointer;
 }
 
+.shipmentList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.shipmentCard {
+  padding: 14px;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  background: var(--bg-surface);
+}
+
+.shipmentHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.shipmentTitle {
+  font-size: 14px;
+  font-weight: 700;
+  color: $text-primary;
+}
+
+.shipmentStatus {
+  font-size: 12px;
+  font-weight: 600;
+  color: $text-secondary;
+  text-align: right;
+}
+
+.shipmentMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: $text-secondary;
+  word-break: break-word;
+}
+
+.shipmentTrack {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font: inherit;
+  color: $text-primary;
+  cursor: pointer;
+}
+
 .cancelNotice {
   margin: -4px 0 $space-lg;
   padding: 10px 14px;

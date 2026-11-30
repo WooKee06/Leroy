@@ -833,6 +833,7 @@ export interface AdminQuery {
 // ── Delivery ──────────────────────────────────────────────────────────────
 
 export type DeliveryKindDto = "pickup_point" | "postamat" | "courier";
+export type DeliveryModeDto = "COURIER" | "PVZ" | "POSTAMAT";
 
 export interface DeliveryQuoteItemDto {
   productId: string;
@@ -840,48 +841,103 @@ export interface DeliveryQuoteItemDto {
 }
 
 /**
- * Request for POST /api/delivery/quote. `toCityCode` is the CDEK location
- * code; `toCityName` is only informational. The server resolves weight and
- * dimensions from the products, so the client never sends them.
- * `city`/`cityCode` are kept as optional legacy fields for older backends.
+ * Request for POST /api/delivery/quote.
+ * Server reads cart from DB; client sends only destination/pickup.
  */
 export interface DeliveryQuoteRequestDto {
   toCityCode?: number;
   toCityName?: string;
   pickupPointCode?: string;
   pickupPointAddress?: string;
+  /** Legacy aliases accepted during rollout. */
   city?: string;
   cityCode?: number;
-  subtotal: number;
-  items: DeliveryQuoteItemDto[];
+  subtotal?: number;
+  items?: DeliveryQuoteItemDto[];
 }
 
 export interface DeliveryQuoteOptionDto {
-  id: string;
-  provider: string;
+  /** Seller this option belongs to. */
+  storeId?: string;
+  mode?: DeliveryModeDto;
   kind: DeliveryKindDto;
-  /** CDEK tariff code (136 — PVZ, 138 — postamat, 137 — courier, …). */
   tariffCode?: number;
   tariffName?: string;
+  cost?: number;
+  minDays?: number;
+  maxDays?: number;
+  pickupPointCode?: string | null;
+  pickupPointAddress?: string | null;
+  id: string;
+  provider: string;
   title?: string;
   price: number;
   currency?: string;
-  minDays?: number;
-  maxDays?: number;
   eta?: string;
-  /** True when the option is an estimate because CDEK is unavailable. */
-  fallback?: boolean;
-  /** Signed server quote; the order service verifies the price with it. */
+  /** Signed server quote token; send back unchanged in deliveryQuotes[]. */
   quoteId?: string;
+  fallback?: boolean;
+}
+
+export interface DeliverySellerQuoteDto {
+  storeId: string;
+  storeName: string;
+  senderCityCode: number;
+  senderSource: "store" | "default";
+  subtotal: number;
+  weightG: number;
+  options: DeliveryQuoteOptionDto[];
+  fallback: boolean;
+  fallbackReason?: string;
 }
 
 export interface DeliveryQuoteDto {
+  currency?: string;
+  subtotal?: number;
+  weightG?: number;
+  /** Flattened options of all sellers (legacy convenience). */
   options: DeliveryQuoteOptionDto[];
+  /** Per-seller groups; checkout must pick one option per seller. */
+  sellers?: DeliverySellerQuoteDto[];
+  fallback?: boolean;
+  fallbackReason?: string;
   city?: string;
   cityCode?: number;
-  /** True when the server had to fall back to a flat estimate. */
-  fallback?: boolean;
   expiresAt?: string;
+}
+
+export interface DeliveryQuoteSelectionDto {
+  storeId: string;
+  quoteId: string;
+  tariffCode?: number;
+  pickupCode?: string | null;
+}
+
+export interface DeliveryBreakdownEntryDto {
+  storeId: string;
+  price: number;
+  quoteId?: string;
+  tariffCode?: number;
+  mode?: DeliveryModeDto | string;
+  cityCode?: number;
+  pickupCode?: string | null;
+}
+
+export interface CreateOrderRequestDto {
+  deliveryAddress: string;
+  deliveryMethod: string;
+  paymentMethod?: string;
+  deliveryProvider?: string;
+  deliveryTariff?: string;
+  pickupAddress?: string;
+  pickupCode?: string;
+  deliveryPrice?: number;
+  deliveryCityCode?: number;
+  /** Legacy single-seller flow. */
+  deliveryQuoteId?: string;
+  /** Multi-seller flow: one signed quote per seller. */
+  deliveryQuotes?: DeliveryQuoteSelectionDto[];
+  idempotencyKey?: string;
 }
 
 export type OrderEventType =
@@ -914,12 +970,64 @@ export interface DeliveryTrackEventDto {
 }
 
 export interface DeliveryTrackingDto {
+  id?: string;
   orderId: string;
-  provider: string;
-  trackingNumber?: string;
+  sellerOrderId?: string;
   status?: string;
+  provider: string;
+  cdekOrderUuid?: string | null;
+  cdekOrderNumber?: string | null;
+  trackingNumber?: string | null;
+  tariffCode?: number | null;
+  deliveryMode?: DeliveryModeDto | string | null;
+  senderCityCode?: number | null;
+  receiverCityCode?: number | null;
+  cost?: string | number | null;
+  cdekStatus?: string | null;
+  cdekHistory?: unknown[] | null;
   statusLabel?: string;
   pickupCode?: string;
   pickupAddress?: string;
-  events: DeliveryTrackEventDto[];
+  events?: DeliveryTrackEventDto[];
+}
+
+export interface StoreDeliverySettingsDto {
+  id: string;
+  storeId: string;
+  handoffType: "COURIER" | "PVZ";
+  senderCityCode: number;
+  senderCityName?: string | null;
+  senderAddress?: string | null;
+  senderPhone: string;
+  senderCompany?: string | null;
+  senderName?: string | null;
+  senderPvzCode?: string | null;
+  isEnabled: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface UpsertStoreDeliverySettingsDto {
+  storeId: string;
+  handoffType: "COURIER" | "PVZ";
+  senderCityCode: number;
+  senderCityName?: string;
+  senderAddress?: string;
+  senderPhone: string;
+  senderCompany?: string;
+  senderName?: string;
+  senderPvzCode?: string;
+  isEnabled?: boolean;
+}
+
+export interface CdekCityLookupDto {
+  code: number;
+  name: string;
+  countryCode?: string;
+}
+
+export interface CdekPickupPointLookupDto {
+  code: string;
+  name: string;
+  address?: string;
 }
