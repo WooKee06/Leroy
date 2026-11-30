@@ -14,7 +14,7 @@ import {
   DEFAULT_STORE_AVATAR,
   DEFAULT_STORE_COVER,
 } from "@shared/lib/placeholders";
-import { accountStore } from "@shared/stores/accountStore";
+import { sellerStore } from "@shared/stores/sellerStore";
 import ImageCropModal from "@shared/ui/ImageCropModal";
 import PageContainer from "@shared/ui/PageContainer";
 import { StoreEditSkeleton } from "@shared/ui/Skeletons";
@@ -63,20 +63,24 @@ export default function StoreEditPage() {
 
   useEffect(() => {
     let alive = true;
-    leroyApi
-      .myStore(accountStore.userId)
-      .then((store) => {
-        if (!alive || !store) return;
+    void (async () => {
+      try {
+        await sellerStore.ensureLoaded();
+        const store = sellerStore.sellerDto;
+        if (!alive) return;
+        if (!store) {
+          setError("Не удалось загрузить магазин");
+          return;
+        }
         setStoreId(store.id);
         setName(store.name ?? "");
         setDescription(store.description ?? "");
         setLogoUrl(store.logoUrl ?? "");
         setCoverUrl(store.coverUrl ?? "");
-      })
-      .catch(() => {})
-      .finally(() => {
+      } finally {
         if (alive) setLoading(false);
-      });
+      }
+    })();
     return () => {
       alive = false;
     };
@@ -119,12 +123,13 @@ export default function StoreEditPage() {
           : Promise.resolve(coverUrl.trim() || undefined),
       ]);
 
-      await leroyApi.updateStore(storeId, {
+      const updated = await leroyApi.updateStore(storeId, {
         name: name.trim(),
         description: description.trim(),
         logoUrl: nextLogoUrl,
         coverUrl: nextCoverUrl,
       });
+      sellerStore.updateStore(updated);
       navigate("/my-store");
     } catch {
       setError("Не удалось сохранить. Попробуйте ещё раз");
