@@ -7,16 +7,6 @@
   padding: 20px 16px;
 }
 
-.note {
-  margin: 0 0 20px;
-  padding: 12px 14px;
-  border-radius: $radius-md;
-  background: var(--bg-surface-secondary);
-  font-size: 13px;
-  line-height: 1.45;
-  color: $text-secondary;
-}
-
 .section {
   & + & {
     margin-top: 20px;

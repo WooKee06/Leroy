@@ -8,11 +8,6 @@ export default function OfferPage() {
       <PageContainer>
         <PageHeader title="Публичная оферта" />
         <article className={styles.card}>
-          <p className={styles.note}>
-            Черновик. Текст требует проверки и при необходимости доработки перед
-            использованием как юридически значимого документа.
-          </p>
-
           <section className={styles.section}>
             <h2 className={styles.heading}>1. Общие положения</h2>
             <p className={styles.text}>
