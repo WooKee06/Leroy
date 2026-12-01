@@ -66,6 +66,20 @@
     opacity: 0.5;
   }
 }
+
+.payoutError {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #ff3b30;
+}
+
+.payoutSuccess {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #34c759;
+}
 .recentList {
   margin-top: 8px;
 }

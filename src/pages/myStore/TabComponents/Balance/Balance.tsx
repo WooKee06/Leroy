@@ -4,6 +4,7 @@ import { FiDollarSign } from "react-icons/fi";
 import { PayoutRow } from "./PayoutRow";
 import Skeleton from "@/shared/ui/Skeleton";
 import { useState } from "react";
+import { leroyApi } from "@shared/api/leroyApi";
 
 type Props = {
   formatMoney: (value: number | string) => string;
@@ -12,13 +13,47 @@ type Props = {
 
 const Balance = ({ formatMoney, formatDate }: Props) => {
   const [payoutAmount, setPayoutAmount] = useState("");
-  const [payoutLoading, _] = useState(false);
+  const [payoutLoading, setPayoutLoading] = useState(false);
+  const [payoutError, setPayoutError] = useState("");
+  const [payoutSuccess, setPayoutSuccess] = useState("");
 
   const balance = sellerStore.balance;
 
   const handlePayoutAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value.replace(/[^\d]/g, "");
     setPayoutAmount(value);
+    setPayoutError("");
+    setPayoutSuccess("");
+  };
+
+  const requestPayout = async () => {
+    const amount = Number(payoutAmount);
+    if (!amount || payoutLoading) return;
+    if (amount <= 0) {
+      setPayoutError("Сумма должна быть больше нуля");
+      return;
+    }
+    if (balance && amount > Number(balance.available)) {
+      setPayoutError("Сумма превышает доступный баланс");
+      return;
+    }
+
+    setPayoutLoading(true);
+    setPayoutError("");
+    setPayoutSuccess("");
+    try {
+      await leroyApi.requestPayout(amount);
+      setPayoutAmount("");
+      setPayoutSuccess("Запрос на выплату отправлен. Ожидайте обработки.");
+      // available и список выплат обновляются с сервера
+      await sellerStore.loadBalance(true);
+    } catch (e) {
+      setPayoutError(
+        e instanceof Error ? e.message : "Не удалось запросить выплату",
+      );
+    } finally {
+      setPayoutLoading(false);
+    }
   };
 
   const loading = sellerStore.balanceLoading && !balance;
@@ -64,11 +99,17 @@ const Balance = ({ formatMoney, formatDate }: Props) => {
             !balance ||
             Number(payoutAmount) > Number(balance.available)
           }
+          onClick={() => void requestPayout()}
         >
           <FiDollarSign size={16} />
           {payoutLoading ? "Запрос…" : "Запросить выплату"}
         </button>
       </div>
+
+      {payoutError && <p className={styles.payoutError}>{payoutError}</p>}
+      {payoutSuccess && (
+        <p className={styles.payoutSuccess}>{payoutSuccess}</p>
+      )}
 
       {loading ? (
         <div className={styles.recentList}>

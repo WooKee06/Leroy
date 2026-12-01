@@ -30,6 +30,14 @@ const PAGE_SIZE = 20;
 const PENDING_TOPUP_KEY = "leroy:pendingTopUpId";
 const POLL_ATTEMPTS = 20;
 
+/**
+ * Local-only instant top-up: manual topup + owner self-confirm on the
+ * backend (works when ALLOW_DEV_AUTH=true). Never enabled in production
+ * builds — same gate as the dev login panel.
+ */
+const DEV_TOPUP =
+  import.meta.env.DEV && import.meta.env.VITE_DEV_AUTH === "true";
+
 interface TopUpResult {
   amount: number;
   status: "awaiting" | "completed" | "failed";
@@ -177,6 +185,25 @@ const BalancePage = observer(function BalancePage() {
     setTxError("");
 
     try {
+      // Dev fast path: manual topup + self-confirm, no YooKassa involved.
+      if (DEV_TOPUP) {
+        const topUp = await leroyApi.createTopUp(selected, "manual");
+        await leroyApi.confirmTopUp(topUp.id);
+        localStorage.removeItem(PENDING_TOPUP_KEY);
+        setPendingId(null);
+        await accountStore.loadWallet(true);
+        try {
+          applyPage(await leroyApi.walletTransactions({ limit: PAGE_SIZE }));
+        } catch {
+          // history refresh is best-effort
+        }
+        setResult({
+          amount: Number(topUp.amount),
+          status: "completed",
+        });
+        return;
+      }
+
       const topUp = await leroyApi.createTopUp(selected, "yookassa");
       if (!topUp.confirmationUrl) {
         throw new Error("ЮKassa не вернула ссылку на оплату");
@@ -384,6 +411,12 @@ const BalancePage = observer(function BalancePage() {
                   }`}
               {!submitting && <FiArrowRight size={16} />}
             </button>
+
+            {DEV_TOPUP && (
+              <p className={styles.devHint}>
+                Dev-режим: зачисление мгновенное, без ЮKassa.
+              </p>
+            )}
 
             <button
               type="button"
