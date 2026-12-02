@@ -141,6 +141,11 @@ export interface CategoryDto {
   icon?: string;
 }
 
+/** Category with usage stats from GET /api/search/popular-categories. */
+export interface PopularCategoryDto extends CategoryDto {
+  productCount?: string | number;
+}
+
 export interface StoreDto {
   id: string;
   /** Present only in owner/admin preview responses. */

@@ -68,7 +68,7 @@ function HomePage() {
             value=""
             onChange={() => {}}
             placeholder="Что вы ищете?"
-            onFocus={() => navigate("/discover")}
+            onFocus={() => navigate("/discover", { state: { fromSearch: true } })}
             trailing={
               <FiSliders
                 onClick={() => navigate("/discover")}

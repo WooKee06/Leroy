@@ -8,6 +8,9 @@ interface Props {
   trailing?: React.ReactNode;
   onFocus?: () => void;
   autoFocus?: boolean;
+  /** Used by the search hints overlay to blur the input on dismiss. */
+  inputRef?: React.RefObject<HTMLInputElement | null>;
+  onKeyDown?: React.KeyboardEventHandler<HTMLInputElement>;
 }
 
 export default function SearchBar({
@@ -17,18 +20,22 @@ export default function SearchBar({
   trailing,
   onFocus,
   autoFocus,
+  inputRef,
+  onKeyDown,
 }: Props) {
   return (
     <div className={styles.searchBar}>
       <section>
         <RiSearch2Line size={20} className={styles.searchBarIcon} />
         <input
+          ref={inputRef}
           type="text"
           className={styles.searchBarInput}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
           onFocus={onFocus}
+          onKeyDown={onKeyDown}
           autoFocus={autoFocus}
         />
       </section>

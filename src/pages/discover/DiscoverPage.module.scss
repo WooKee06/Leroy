@@ -8,17 +8,35 @@
   position: relative;
   width: 40px;
   height: 40px;
+  flex-shrink: 0;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   color: $text-primary;
   background: transparent;
-  transition: transform 0.14s ease;
+  transition:
+    transform 0.14s ease,
+    background 0.18s ease,
+    color 0.18s ease;
 
   &:active {
     transform: scale(0.9);
   }
+}
+
+/* Clear-search state: soft filled circle so the morph reads as a new action. */
+.filterBtnClear {
+  background: var(--bg-surface-secondary);
+  color: $text-primary;
+}
+
+/* Both icons share the same centered slot, so the morph never shifts layout. */
+.filterIconWrap {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
 }
 
 .filterBadge {
@@ -43,25 +61,179 @@
 }
 
 .searchWrap {
+  position: relative;
   margin-bottom: $space-md;
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.searchClear {
-  width: 32px;
-  height: 32px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--bg-surface-secondary);
-  color: $text-secondary;
-  transition: transform 0.14s ease;
+/* The search row floats above the blurred backdrop while hints are open. */
+.searchWrapActive {
+  z-index: 120;
+}
+
+/* Bar itself and the filter button must paint above the backdrop (z 110)
+ * which is a positioned sibling inside the same stacking context. */
+.searchBarRow {
+  position: relative;
+  z-index: 140;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.searchWrapActive .filterBtn {
+  z-index: 140;
+}
+
+.hintsBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  background: color-mix(in srgb, var(--bg-primary) 55%, transparent);
+  -webkit-backdrop-filter: blur(7px) saturate(0.85);
+  backdrop-filter: blur(7px) saturate(0.85);
+
+  @supports not (
+    (backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))
+  ) {
+    background: color-mix(in srgb, var(--bg-primary) 92%, transparent);
+  }
+}
+
+.hintsPanel {
+  z-index: 130;
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  right: 0;
+  max-width: 640px;
+  box-sizing: border-box;
+  padding: $space-md;
+  padding-bottom: calc($space-md + var(--safe-bottom));
+  background: var(--bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: $radius-lg;
+  box-shadow: 0 18px 48px rgb(0 0 0 / 22%);
+  max-height: min(62vh, 540px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: $space-xl;
+}
+
+.hintsSection {
+  display: flex;
+  flex-direction: column;
+  gap: $space-sm;
+}
+
+.hintsLabel {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  color: $text-tertiary;
+}
+
+.hintsList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.hintRow {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 6px;
+  border: none;
+  border-radius: $radius-sm;
+  background: transparent;
+  color: $text-primary;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.12s ease;
 
   &:active {
-    transform: scale(0.9);
+    background: var(--bg-surface-secondary);
   }
+}
+
+.hintIcon {
+  flex-shrink: 0;
+  color: $text-tertiary;
+}
+
+.hintRowText {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hintRowMeta {
+  font-size: 12px;
+  color: $text-tertiary;
+  flex-shrink: 0;
+}
+
+.hintRemove {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-right: -4px;
+  border-radius: 50%;
+  color: $text-tertiary;
+  cursor: pointer;
+  transition:
+    transform 0.12s ease,
+    color 0.12s ease;
+
+  &:active {
+    transform: scale(0.85);
+    color: $text-primary;
+  }
+}
+
+.trendingChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.trendingChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 20px;
+  border-radius: $radius-md;
+  background: var(--bg-surface-secondary);
+  color: $text-primary;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 0.12s ease,
+    background 0.12s ease;
+
+  &:active {
+    transform: scale(0.95);
+    background: var(--bg-surface);
+  }
+}
+
+.hintsEmpty {
+  margin: 0;
+  padding: 14px 4px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: $text-tertiary;
 }
 
 .banners {

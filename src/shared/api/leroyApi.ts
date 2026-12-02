@@ -32,6 +32,7 @@ import type {
   OrderEventDto,
   Paginated,
   PaymentView,
+  PopularCategoryDto,
   PayoutDto,
   ProductDto,
   ReviewDto,
@@ -473,6 +474,17 @@ export const leroyApi = {
   search(query: string, page = 1, limit = 20): Promise<SearchResultDto> {
     return http.get<SearchResultDto>("/search", { q: query, page, limit });
   },
+
+  /** Trending search queries shown as hint chips. */
+  searchTrending(): Promise<string[]> {
+    return http.get<string[]>("/search/trending");
+  },
+
+  /** Categories with product counts for the search hints panel. */
+  searchPopularCategories(): Promise<PopularCategoryDto[]> {
+    return http.get<PopularCategoryDto[]>("/search/popular-categories");
+  },
+
 
   reviews(
     productId: string,
