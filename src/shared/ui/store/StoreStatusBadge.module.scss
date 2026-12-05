@@ -1,20 +1,18 @@
 @use "../../../app/styles/variables" as *;
 
 .badge {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 28px;
-  padding: 0 10px;
-  border: 1px solid transparent;
-  border-radius: $radius-pill;
-  background: var(--tint-gray);
-  color: var(--text-primary);
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
   font-family: inherit;
-  font-size: 12px;
-  font-weight: 600;
   line-height: 1;
-  white-space: nowrap;
   cursor: pointer;
   transition:
     transform 0.15s ease,
@@ -22,28 +20,17 @@
   -webkit-tap-highlight-color: transparent;
 
   &:active {
-    transform: scale(0.97);
+    transform: scale(0.92);
   }
 
   &:hover {
-    filter: brightness(0.97);
+    filter: brightness(0.96);
   }
 
   &:focus-visible {
     outline: 2px solid var(--text-primary);
     outline-offset: 2px;
   }
-}
-
-.badgeIcon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.badgeInfo {
-  opacity: 0.45;
 }
 
 .good {
@@ -100,6 +87,7 @@
   background: rgba(0, 0, 0, 0.24);
   backdrop-filter: blur(3px);
   -webkit-backdrop-filter: blur(3px);
+  will-change: opacity;
 }
 
 .layer {
@@ -123,6 +111,7 @@
   background: var(--bg-surface);
   box-shadow: $shadow-nav;
   pointer-events: auto;
+  will-change: transform, opacity;
 }
 
 .hero {

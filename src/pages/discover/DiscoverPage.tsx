@@ -117,14 +117,10 @@ const DiscoverPage = observer(function DiscoverPage() {
     };
   }, []);
 
-  // Live search results replace the hints: typing dismisses the overlay.
   useEffect(() => {
     if (query.trim()) setHintsOpen(false);
   }, [query]);
 
-  // Lock the page while the blurred hints overlay is open. `position: fixed`
-  // with a negative top keeps the visual position (no jump) and actually
-  // stops touch scrolling on iOS/Telegram WebView, unlike overflow: hidden.
   useEffect(() => {
     if (!hintsOpen) return;
     const body = document.body;
@@ -265,6 +261,10 @@ const DiscoverPage = observer(function DiscoverPage() {
   const loading = isSearching
     ? searching
     : catalogStore.loading && !catalogStore.loaded;
+  const loadError =
+    !isSearching && !catalogStore.loaded && !catalogStore.loading
+      ? catalogStore.error
+      : null;
 
   const showCatalogExtras =
     !isSearching && active === "all" && filters.categories.length === 0;
@@ -476,6 +476,7 @@ const DiscoverPage = observer(function DiscoverPage() {
         </div>
 
         {!isSearching &&
+          !loadError &&
           (loading ? (
             <div className={styles.categoriesSkeleton}>
               <ChipRowSkeleton count={5} />
@@ -484,19 +485,35 @@ const DiscoverPage = observer(function DiscoverPage() {
             <CategoriesScroll active={active} onChange={handleQuickCategory} />
           ))}
 
-        <ProductFilterChips
-          chips={chips}
-          onRemove={handleRemoveChip}
-          onReset={resetFilters}
-        />
+        {!loadError && (
+          <ProductFilterChips
+            chips={chips}
+            onRemove={handleRemoveChip}
+            onReset={resetFilters}
+          />
+        )}
 
-        {showCatalogExtras && (
+        {showCatalogExtras && !loadError && (
           <div className={styles.banners}>
             {loading ? <PromoSliderSkeleton /> : <PromoSlider />}
           </div>
         )}
 
-        {loading ? (
+        {loadError ? (
+          <div className={styles.errorState}>
+            <p className={styles.errorTitle}>Не удалось загрузить</p>
+            <p className={styles.errorText}>
+              Проверьте подключение к интернету и попробуйте ещё раз.
+            </p>
+            <button
+              type="button"
+              className={styles.retryBtn}
+              onClick={() => void catalogStore.load(true)}
+            >
+              Повторить
+            </button>
+          </div>
+        ) : loading ? (
           <section className={styles.gridSection}>
             <Skeleton
               width={172}

@@ -3,8 +3,9 @@ import { useNavigate } from "react-router-dom";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, Pagination } from "swiper/modules";
 import { observer } from "mobx-react-lite";
-import { FiActivity, FiCheck, FiGrid } from "react-icons/fi";
+import { FiActivity, FiGrid } from "react-icons/fi";
 import { catalogStore } from "@shared/stores/catalogStore";
+import StoreVerifiedSeal from "@shared/ui/store/StoreVerifiedSeal";
 import styles from "./PromoSlider.module.scss";
 import "swiper/css";
 import "swiper/css/pagination";
@@ -70,11 +71,7 @@ function PromoSlider() {
                 <div className={styles.info}>
                   <div className={styles.nameRow}>
                     <span className={styles.name}>{store.name}</span>
-                    {store.verified && (
-                      <span className={styles.check}>
-                        <FiCheck size={12} />
-                      </span>
-                    )}
+                    {store.verified && <StoreVerifiedSeal size={18} className={styles.check} />}
                   </div>
                   <p className={styles.description}>
                     {store.description.length >= 75

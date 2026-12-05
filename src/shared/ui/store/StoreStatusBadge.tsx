@@ -4,7 +4,6 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   FiCheck,
   FiClock,
-  FiInfo,
   FiSlash,
   FiX,
   FiXCircle,
@@ -13,6 +12,7 @@ import {
 import type { Seller, StoreModerationStatus } from "@shared/api/models";
 import { STORE_STATUSES, statusMeta } from "@shared/lib/admin";
 import { accountStore } from "@shared/stores/accountStore";
+import StoreVerifiedSeal from "./StoreVerifiedSeal";
 import styles from "./StoreStatusBadge.module.scss";
 
 const STATUS_ICONS: Record<StoreModerationStatus, ReactNode> = {
@@ -151,19 +151,24 @@ const StoreStatusBadge = observer(function StoreStatusBadge({ seller }: Props) {
     };
   }, [open]);
 
+  const isVerified = status === "verified";
+
   return (
     <>
       <button
         type="button"
-        className={`${styles.badge} ${styles[meta.tone]}`}
+        className={styles.badge}
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={`Статус магазина: ${meta.label}. Подробнее`}
+        title={meta.label}
       >
-        <span className={styles.badgeIcon}>{STATUS_ICONS[status]}</span>
-        <span>{meta.label}</span>
-        <FiInfo size={12} className={styles.badgeInfo} />
+        <StoreVerifiedSeal
+          size={24}
+          variant={isVerified ? "verified" : "info"}
+          label=""
+        />
       </button>
 
       <AnimatePresence>
@@ -184,9 +189,9 @@ const StoreStatusBadge = observer(function StoreStatusBadge({ seller }: Props) {
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="store-status-title"
-                initial={{ opacity: 0, y: 16, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 16, scale: 0.98 }}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 12 }}
                 transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
               >
                 <div className={styles.hero}>

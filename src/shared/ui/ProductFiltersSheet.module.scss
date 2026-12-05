@@ -5,6 +5,7 @@
   inset: 0;
   background: rgba(0, 0, 0, 0.5);
   z-index: 200;
+  will-change: opacity;
 }
 
 .sheet {
@@ -20,6 +21,8 @@
   border-radius: 30px;
   overflow: hidden;
   box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.18);
+  will-change: transform;
+  backface-visibility: hidden;
 }
 
 .sheetHeader {
@@ -71,8 +74,7 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: var(--bg-surface-secondary);
-  color: $text-secondary;
+  color: $text-primary;
   display: grid;
   place-items: center;
   transition: transform 0.14s ease;

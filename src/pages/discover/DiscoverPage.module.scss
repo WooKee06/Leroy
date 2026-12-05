@@ -68,6 +68,13 @@
   gap: 8px;
 }
 
+.searchBarRow {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
 /* The search row floats above the blurred backdrop while hints are open. */
 .searchWrapActive {
   z-index: 120;
@@ -75,14 +82,7 @@
 
 /* Bar itself and the filter button must paint above the backdrop (z 110)
  * which is a positioned sibling inside the same stacking context. */
-.searchBarRow {
-  position: relative;
-  z-index: 140;
-  display: flex;
-  flex: 1;
-  min-width: 0;
-}
-
+.searchWrapActive .searchBarRow,
 .searchWrapActive .filterBtn {
   z-index: 140;
 }
@@ -110,10 +110,9 @@
   right: 0;
   max-width: 640px;
   box-sizing: border-box;
-  padding: $space-md;
+  padding: 15px;
   padding-bottom: calc($space-md + var(--safe-bottom));
   background: var(--bg-surface);
-  border: 1px solid var(--color-border);
   border-radius: $radius-lg;
   box-shadow: 0 18px 48px rgb(0 0 0 / 22%);
   max-height: min(62vh, 540px);
@@ -257,6 +256,50 @@
 
 .storesBlock {
   margin-top: $space-xl;
+}
+
+.errorState {
+  padding: 72px 20px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+
+.errorTitle {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: $text-primary;
+}
+
+.errorText {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: $text-tertiary;
+  max-width: 280px;
+}
+
+.retryBtn {
+  margin-top: 10px;
+  padding: 12px 22px;
+  border: none;
+  border-radius: $radius-pill;
+  background: $text-primary;
+  color: var(--bg-primary);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 0.14s ease,
+    opacity 0.14s ease;
+
+  &:active {
+    transform: scale(0.96);
+    opacity: 0.88;
+  }
 }
 
 .empty {

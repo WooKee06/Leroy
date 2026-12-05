@@ -2,8 +2,9 @@ import { useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { observer } from "mobx-react-lite";
-import { FiCheck, FiArrowRight } from "react-icons/fi";
+import { FiArrowRight } from "react-icons/fi";
 import { catalogStore } from "@shared/stores/catalogStore";
+import StoreVerifiedSeal from "@shared/ui/store/StoreVerifiedSeal";
 import styles from "./PopularStores.module.scss";
 
 function PopularStores() {
@@ -51,9 +52,7 @@ function PopularStores() {
                 loading="lazy"
               />
               {store.verified && (
-                <span className={styles.storeVerified} aria-label="Проверенный магазин">
-                  <FiCheck size={10} />
-                </span>
+                <StoreVerifiedSeal size={16} className={styles.storeVerified} />
               )}
             </span>
             <span className={styles.storeName}>{store.name}</span>

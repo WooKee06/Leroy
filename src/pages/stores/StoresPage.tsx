@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  FiCheck,
   FiChevronRight,
   FiStar,
   FiTrendingUp,
@@ -16,6 +15,7 @@ import {
 import { RiSearch2Line } from "react-icons/ri";
 import { catalogStore } from "@shared/stores/catalogStore";
 import PageContainer from "@shared/ui/PageContainer";
+import StoreVerifiedSeal from "@shared/ui/store/StoreVerifiedSeal";
 import {
   ChipRowSkeleton,
   StoreCardsSkeleton,
@@ -131,9 +131,7 @@ function StoresPage() {
 
                   <span className={styles.popularName}>
                     {s.name}
-                    {s.verified && (
-                      <FiCheck className={styles.popularVerified} size={11} />
-                    )}
+                    {s.verified && <StoreVerifiedSeal size={16} className={styles.popularVerified} />}
                   </span>
                   <span className={styles.popularMeta}>
                     <FiStar size={12} fill="currentColor" /> {s.rating} ·{" "}
@@ -215,12 +213,7 @@ function StoresPage() {
                     <span className={styles.storeRowInfo}>
                       <span className={styles.storeRowName}>
                         {s.name}
-                        {s.verified && (
-                          <FiCheck
-                            className={styles.storeRowVerified}
-                            size={11}
-                          />
-                        )}
+                        {s.verified && <StoreVerifiedSeal size={16} className={styles.storeRowVerified} />}
                       </span>
                       <span className={styles.storeRowMeta}>
                         {catLabel} · {s.productCount} товаров

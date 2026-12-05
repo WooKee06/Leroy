@@ -9,6 +9,8 @@ class CatalogStore {
   stores: Seller[] = [];
   loaded = false;
   loading = false;
+  /** Set when the last load failed. Prevents auto-retry loops on mount. */
+  error: string | null = null;
 
   constructor() {
     makeAutoObservable(this);
@@ -17,7 +19,10 @@ class CatalogStore {
   async load(force = false) {
     if (this.loaded && !force) return;
     if (this.loading) return;
+    // Don't auto-retry after a failure; manual retry passes force=true.
+    if (this.error && !force) return;
     this.loading = true;
+    this.error = null;
     try {
       const [productPage, categoryList, storePage] = await Promise.all([
         leroyApi.products({ sort: 'popular', limit: 20 }),
@@ -38,9 +43,13 @@ class CatalogStore {
           .map((s) => mapSeller(s))
           .filter((s) => Boolean(s.id));
         this.loaded = true;
+        this.error = null;
       });
     } catch {
-      // сервер недоступен
+      runInAction(() => {
+        // Keep loaded=false so the UI can show an explicit retry action.
+        this.error = 'Не удалось загрузить каталог';
+      });
     } finally {
       runInAction(() => {
         this.loading = false;

@@ -73,17 +73,9 @@
 
 .storeVerified {
   position: absolute;
-  right: -1px;
-  bottom: -1px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  border: 2px solid #ffffff;
-  background: #3b82f6;
-  color: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  right: -2px;
+  bottom: -2px;
+  z-index: 1;
 }
 
 .storeName {

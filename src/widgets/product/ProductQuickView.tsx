@@ -81,9 +81,24 @@ function ProductQuickView() {
   }, [location.pathname]);
 
   useEffect(() => {
-    document.body.style.overflow = product ? "hidden" : "";
+    if (!product) return;
+    const body = document.body;
+    const scrollY = window.scrollY;
+    const prev = {
+      position: body.style.position,
+      top: body.style.top,
+      left: body.style.left,
+      right: body.style.right,
+      width: body.style.width,
+    };
+    body.style.position = "fixed";
+    body.style.top = `-${scrollY}px`;
+    body.style.left = "0";
+    body.style.right = "0";
+    body.style.width = "100%";
     return () => {
-      document.body.style.overflow = "";
+      Object.assign(body.style, prev);
+      window.scrollTo(0, scrollY);
     };
   }, [product]);
 
@@ -98,7 +113,7 @@ function ProductQuickView() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.16 }}
+            transition={{ duration: 0.2 }}
             onClick={close}
             aria-hidden="true"
           />
@@ -107,10 +122,10 @@ function ProductQuickView() {
             role="dialog"
             aria-modal="true"
             aria-label={`${product.name} — предпросмотр`}
-            initial={{ y: "100%", scale: 0.98 }}
-            animate={{ y: 0, scale: 1 }}
-            exit={{ y: "100%", scale: 0.98 }}
-            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ y: "100%" }}
+            animate={{ y: 0 }}
+            exit={{ y: "100%" }}
+            transition={{ type: "tween", duration: 0.24, ease: [0.32, 0.72, 0, 1] }}
           >
             <div className={styles.handle} />
             <button
