@@ -1,6 +1,6 @@
 export const API_BASE: string =
   (import.meta.env.VITE_API_BASE as string | undefined) ??
-  "https://leroyserver.onrender.com/api";
+  "https://api.avelonstore.ru/api";
 
 const TOKEN_KEY = "leroy_auth_token";
 
