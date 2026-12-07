@@ -1,6 +1,6 @@
 import { Suspense, useLayoutEffect, type CSSProperties } from 'react';
 import { AnimatePresence } from 'framer-motion';
-import { useLocation, useOutlet } from 'react-router-dom';
+import { Link, useLocation, useOutlet } from 'react-router-dom';
 import BottomNav from './BottomNav/BottomNav';
 import BottomActionBar from './BottomActionBar/BottomActionBar';
 import PersistentHeader from './PersistentHeader/PersistentHeader';
@@ -54,6 +54,23 @@ export default function Layout() {
       <AnimatePresence>
         {showBottomNav && <BottomNav key="bottom-nav" />}
       </AnimatePresence>
+
+      <footer className={styles.desktopFooter}>
+        <div className={styles.desktopFooterInner}>
+          <div className={styles.desktopFooterBrand}>
+            <span className={styles.desktopFooterMark}>A</span>
+            <div>
+              <div className={styles.desktopFooterName}>Avelon Marketplace</div>
+              <div className={styles.desktopFooterNote}>Маркетплейс уникальных товаров</div>
+            </div>
+          </div>
+          <nav className={styles.desktopFooterLinks} aria-label="Ссылки">
+            <Link className={styles.desktopFooterLink} to="/offer">Оферта</Link>
+            <Link className={styles.desktopFooterLink} to="/requisites">Реквизиты</Link>
+            <a className={styles.desktopFooterLink} href="https://t.me/leroy_marketplace_bot" target="_blank" rel="noreferrer">Telegram</a>
+          </nav>
+        </div>
+      </footer>
 
       <BottomActionBar />
       <ProductQuickView />

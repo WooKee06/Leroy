@@ -488,3 +488,13 @@
     transition: none;
   }
 }
+
+@media (min-width: 1024px) {
+  .sheet {
+    left: 0;
+    right: 0;
+    bottom: 24px;
+    width: min(560px, calc(100% - 48px));
+    margin-inline: auto;
+  }
+}

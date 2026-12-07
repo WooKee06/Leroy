@@ -133,3 +133,124 @@
 .favActive {
   color: #ff3b30;
 }
+
+/* ── Desktop marketplace header ───────────────────────────── */
+.brand {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  color: $text-primary;
+  flex-shrink: 0;
+}
+
+.brandMark {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: $text-primary;
+  color: var(--bg-primary);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.brandName {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+  color: $text-primary;
+  line-height: 1;
+}
+
+.brandTag {
+  font-size: 12px;
+  font-weight: 600;
+  color: $text-secondary;
+  margin-left: -4px;
+  align-self: flex-end;
+  padding-bottom: 2px;
+}
+
+.desktopNav {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.desktopNavLink {
+  border: none;
+  background: transparent;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: $text-secondary;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+  white-space: nowrap;
+
+  &:hover {
+    color: $text-primary;
+    background: var(--bg-surface-secondary);
+  }
+}
+
+.desktopNavLinkActive {
+  color: $text-primary;
+  background: var(--bg-surface-secondary);
+}
+
+.desktopAccountBtn {
+  display: none;
+  align-items: center;
+  border: none;
+  background: transparent;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: $text-secondary;
+  cursor: pointer;
+  white-space: nowrap;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 0.15s ease, background-color 0.15s ease;
+
+  &:hover {
+    color: $text-primary;
+    background: var(--bg-surface-secondary);
+  }
+}
+
+@media (min-width: 1024px) {
+  .brand {
+    display: inline-flex;
+  }
+
+  .mobileLeftHome {
+    display: none !important;
+  }
+
+  .desktopNav {
+    display: flex;
+  }
+
+  .desktopAccountBtn {
+    display: inline-flex;
+  }
+
+  .titleSlot {
+    display: none;
+  }
+}

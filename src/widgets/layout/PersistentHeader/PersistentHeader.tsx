@@ -197,14 +197,46 @@ function PersistentHeader() {
     </>
   );
 
+  const desktopLinks = [
+    { path: "/", label: "Главная" },
+    { path: "/discover", label: "Каталог" },
+    { path: "/stores", label: "Магазины" },
+  ];
+
   return (
     <header className={styles.header}>
       <div className={styles.row}>
         <div className={`${styles.slot} ${styles.leftSlot}`}>
-          <div key={`left-${shape.left}`} className={styles.content}>
+          <button className={styles.brand} onClick={() => navigate("/")} aria-label="Avelon Marketplace — на главную">
+            <span className={styles.brandMark}>A</span>
+            <span className={styles.brandName}>Avelon</span>
+            <span className={styles.brandTag}>Marketplace</span>
+          </button>
+          <div
+            key={`left-${shape.left}`}
+            className={`${styles.content} ${styles.mobileLeft} ${shape.left === "profile" ? styles.mobileLeftHome : ""}`}
+          >
             {renderLeft()}
           </div>
         </div>
+
+        <nav className={styles.desktopNav} aria-label="Основная навигация">
+          {desktopLinks.map((link) => {
+            const active = link.path === "/"
+              ? location.pathname === "/"
+              : location.pathname.startsWith(link.path);
+            return (
+              <button
+                key={link.path}
+                className={active ? `${styles.desktopNavLink} ${styles.desktopNavLinkActive}` : styles.desktopNavLink}
+                onClick={() => navigate(link.path)}
+                aria-current={active ? "page" : undefined}
+              >
+                {link.label}
+              </button>
+            );
+          })}
+        </nav>
 
         {pageTitle && (
           <div className={`${styles.titleSlot} ${showTitle ? styles.titleSlotVisible : ""}`}>
@@ -217,6 +249,17 @@ function PersistentHeader() {
             key={`right-${shape.right.join("+")}`}
             className={styles.content}
           >
+            <button
+              className={styles.desktopAccountBtn}
+              onClick={() =>
+                accountStore.isAuthenticated
+                  ? navigate("/profile")
+                  : accountStore.openLoginPrompt()
+              }
+              aria-label={accountStore.isAuthenticated ? "Профиль" : "Войти"}
+            >
+              {accountStore.isAuthenticated ? accountStore.displayName : "Войти"}
+            </button>
             {renderRight()}
           </div>
         </div>

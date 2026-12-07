@@ -5,22 +5,57 @@
   padding-top: $space-lg;
 }
 
+.heroSectionEyebrow {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: $text-secondary;
+}
+
 .heroSectionTitle {
   font-size: 32px;
-  font-weight: 700;
-  letter-spacing: -0.5px;
-  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.8px;
+  line-height: 1.1;
   color: $text-primary;
-  margin-bottom: 10px;
+  margin: 0 0 10px;
+  max-width: 760px;
 }
 
 .heroSectionSubtitle {
-  margin-top: $space-sm;
+  margin: 0 0 18px;
   font-size: 15px;
+  line-height: 1.5;
   color: $text-secondary;
   font-weight: 400;
+  max-width: 560px;
 }
 
 .heroSectionSearch {
   margin-top: $space-2xl;
+}
+
+@media (min-width: 1024px) {
+  .heroSection {
+    padding-top: 24px;
+    padding-bottom: 8px;
+  }
+
+  .heroSectionEyebrow {
+    display: none;
+  }
+
+  .heroSectionTitle {
+    font-size: 48px;
+    letter-spacing: -1.4px;
+    margin-bottom: 14px;
+  }
+
+  .heroSectionSubtitle {
+    font-size: 17px;
+    margin-bottom: 24px;
+    max-width: 620px;
+  }
 }

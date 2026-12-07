@@ -11,6 +11,27 @@
   background: var(--bg-primary);
 }
 
+@media (min-width: 1024px) {
+  .gate {
+    background: rgba(0, 0, 0, 0.35);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
+  .gateInner {
+    max-width: 420px;
+    padding: 40px 36px 32px;
+    border-radius: 28px;
+    background: var(--bg-surface);
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.22);
+  }
+
+  .closeBtn {
+    top: 24px;
+    right: 24px;
+  }
+}
+
 .closeBtn {
   position: absolute;
   top: calc(env(safe-area-inset-top, 0px) + 16px);

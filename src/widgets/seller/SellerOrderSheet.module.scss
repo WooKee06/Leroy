@@ -252,3 +252,15 @@
     transform: rotate(360deg);
   }
 }
+
+@media (min-width: 1024px) {
+  .sheet {
+    left: 0;
+    right: 0;
+    bottom: 24px;
+    width: min(640px, calc(100% - 48px));
+    margin-inline: auto;
+    border-radius: 24px;
+    max-height: calc(90dvh - 48px);
+  }
+}
