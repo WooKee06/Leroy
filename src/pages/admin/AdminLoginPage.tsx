@@ -81,7 +81,7 @@ function AdminLoginPage() {
         <div className={styles.mark}>
           <FiShield size={22} />
         </div>
-        <h1 className={styles.title}>Avilon Admin</h1>
+        <h1 className={styles.title}>Avelon Admin</h1>
         <p className={styles.subtitle}>
           Вход в административную панель маркетплейса
         </p>

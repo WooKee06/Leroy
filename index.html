@@ -4,6 +4,12 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0c0d12" />
+    <meta name="description" content="Avelon Marketplace — маркетплейс уникальных товаров от проверенных продавцов." />
+    <meta property="og:title" content="Avelon Marketplace" />
+    <meta property="og:description" content="Маркетплейс уникальных товаров от проверенных продавцов." />
+    <meta property="og:type" content="website" />
+    <meta name="apple-mobile-web-app-title" content="Avelon" />
     <link
       rel="preload"
       href="/src/app/styles/fonts/manrope-cyrillic.woff2"
@@ -18,7 +24,7 @@
       type="font/woff2"
       crossorigin
     />
-    <title>leroy</title>
+    <title>Avelon Marketplace</title>
     <!-- Статичный splash: виден сразу, пока грузится JS-бандл. React заменит
          его при монтировании, так что белого экрана при старте нет. -->
     <style>
@@ -58,6 +64,18 @@
         background: #1a1a1a;
         color: #ffffff;
       }
+      .boot-name {
+        margin: 2px 0 0;
+        font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+          sans-serif;
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 0.2px;
+        color: #f2f3f7;
+      }
+      html[data-theme='light'] .boot-name {
+        color: #1a1a1a;
+      }
       .boot-spinner {
         width: 22px;
         height: 22px;
@@ -94,7 +112,8 @@
   <body>
     <div id="root">
       <div class="boot-splash" aria-hidden="true">
-        <div class="boot-logo">L</div>
+        <div class="boot-logo">A</div>
+        <p class="boot-name">Avelon Marketplace</p>
         <div class="boot-spinner"></div>
       </div>
     </div>

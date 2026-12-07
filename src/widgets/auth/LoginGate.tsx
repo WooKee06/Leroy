@@ -109,8 +109,8 @@ function LoginGate() {
         <FiX size={22} />
       </button>
       <div className={styles.gateInner}>
-        <div className={styles.logo}>L</div>
-        <h1 className={styles.title}>Leroy</h1>
+        <div className={styles.logo}>A</div>
+        <h1 className={styles.title}>Avelon Marketplace</h1>
         <p className={styles.subtitle}>
           {mode === "login"
             ? "Вход через аккаунт Telegram"

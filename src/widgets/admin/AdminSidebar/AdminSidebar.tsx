@@ -46,7 +46,7 @@ export default function AdminSidebar({ onNavigate }: { onNavigate?: () => void }
         </NavLink>
       ))}
       <div className={styles.navFooter}>
-        <span>Avilon Admin</span>
+        <span>Avelon Admin</span>
       </div>
     </nav>
   );

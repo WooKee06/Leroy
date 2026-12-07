@@ -24,7 +24,7 @@ const methods: PaymentMethod[] = [
     id: "balance",
     icon: <span className={styles.ruble}>₽</span>,
     label: "Официальный баланс",
-    desc: "Оплата с внутреннего счёта Leroy",
+    desc: "Оплата с внутреннего счёта Avelon",
     tint: "var(--tint-green)",
     color: "#34c759",
     available: true,

@@ -21,7 +21,7 @@ function AdminLayout() {
         <div className={styles.brand}>
           <span className={styles.logo}>A</span>
           <div>
-            <strong>Avilon</strong>
+            <strong>Avelon</strong>
             <span>Админ-панель</span>
           </div>
           <button

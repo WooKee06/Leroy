@@ -55,7 +55,7 @@ describe("StoreStatusBadge", () => {
     expect(await screen.findByRole("dialog")).toBeTruthy();
     expect(screen.getByText("Некорректное описание")).toBeTruthy();
     expect(
-      screen.getByText(/Магазин не прошёл проверку администрации Avilon/),
+      screen.getByText(/Магазин не прошёл проверку администрации Avelon/),
     ).toBeTruthy();
   });
 });
