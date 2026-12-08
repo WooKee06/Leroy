@@ -55,7 +55,7 @@
 | Модерация | ~98% | Статусы, связь товар↔магазин, жалобы, order state machine и жёсткие таблицы переходов закрыты |
 | Безопасность | ~98% | P0 закрыты, включая прод-логин; audit с `ip`/`requestId`, проверка свежести `initData`, mock-оплата отключена в проде, CDEK-webhook fail-closed. Осталось DB-enforcement append-only |
 | Тесты/QA | ~85% | 52 client-теста (13 файлов), 13 server e2e (включая security/orders/phase-b/admin-login), smoke ручной |
-| Деплой/миграции | ~88% | 12 миграций, индексы и FK готовы и проверены на чистых БД; Render env и staging-проверки за пользователем |
+| Деплой/миграции | ~92% | 17 миграций применены; прод на VPS + pm2 (Render удалён из инфраструктуры), деплой задокументирован в `LeroyServer/docs/deploy.md`; хвосты: CDEK-webhook секрет (5 симв.), root-пароль VPS по почте |
 
 ---
 
@@ -660,34 +660,35 @@ Guard'ы:
 - [x] Push в `origin/main`: сервер `b0f231e..277553a` (включая docs-коммит `8b38dad`), клиент `b85c110..00e5e04`.
 - [x] Снять галочку «все изменения uncommitted».
 
-### Деплой-конфигурация (прочитано из файлов репозиториев)
+### Деплой-конфигурация (актуализировано 08.12.2026: VPS + pm2, Render удалён из цепочки)
 
-**Render (`LeroyServer/render.yaml`)** — `autoDeploy: true`, поэтому push в `main` уже запускает деплой:
+**Бэкенд — VPS is*hosting (`38.180.105.236`, Ubuntu 22.04)**, не Render и не SmartApe:
 
-- build: `npm ci && npm run build`
-- start: `npm run migration:run:prod && node dist/main` — неприменённые миграции накатываются при каждом старте, применённые TypeORM пропускает
-- health: `GET /health` (глобального префикса `api` в `main.ts` нет; `/api/health` вернёт 404)
-- ручная проверка в Render Shell: `npm run migration:show:prod` → все 12 строк `[X]`; при необходимости `npm run migration:run:prod`
-- локально `migration:show:prod` уже PASS 12/12 на чистых БД (src и dist) — см. §4
+- Render остановлен 05.12.2026; следующий VPS (SmartApe) умер 07.12.2026; прод поднят заново на is*hosting. `render.yaml` удалён из репозитория LeroyServer.
+- Приложение: `/opt/apps/leroy-server` (не git-репозиторий), pm2-процесс `leroy-api` (`node dist/main.js`), порт 4001; автозапуск через systemd (`pm2-root`).
+- nginx: `/etc/nginx/sites-enabled/leroy` — `api.avelonstore.ru` → `127.0.0.1:4001`, TLS Let's Encrypt (certbot).
+- БД: PostgreSQL 18 локально на VPS (база `leroy`, роль `leroy`); миграций **17/17** applied (было 12 на момент Render), накатываются только вручную.
+- Деплой: rsync из репо → (при новых миграциях) `npm run migration:run` → `pm2 restart leroy-api --update-env` → health-проверка. Полная процедура и чек-лист эксплуатации: **`LeroyServer/docs/deploy.md`**.
+- health: `GET /health` (глобального префикса `api` в `main.ts` нет; `/api/health` вернёт 404).
 
-**Vercel (`Leroy/vercel.json`)** — framework `vite`, `buildCommand: npm run build`, `outputDirectory: dist`:
+**Vercel (`Leroy/vercel.json`)** — фронт **остался на Vercel**, на VPS не переезжал:
 
+- `app.avelonstore.ru` и `www.avelonstore.ru` обслуживают один и тот же деплой Vercel; оба домена обязаны быть в CORS-allowlist бэкенда (через www заходит заметная часть пользователей — без него вечный лоадер).
 - rewrite `/(.*) → /index.html` обеспечивает прямую навигацию и refresh на любом `/admin/*`
 - rewrite `/uploads/:path*` → публичный R2-домен
-- `API_BASE` берётся из `VITE_API_BASE`. В `.env.production` уже явно задано `https://leroyserver.onrender.com/api` (совпадает с дефолтом в коде). Кастомный домен опционален: чтобы использовать его, задать `VITE_API_BASE=https://api.avelonstore.ru/api` и пересобрать клиент
-- `VITE_PUBLIC_URL` переопределяет origin в TonConnect-манифесте (`vite.config.ts`); без него используется `VERCEL_PROJECT_PRODUCTION_URL` / `VERCEL_URL`, которые Vercel задаёт автоматически
+- `API_BASE` берётся из `VITE_API_BASE`; в `.env.production` задан **`https://api.avelonstore.ru/api`** (fallback в `client.ts` тот же). Историческая сноска: до 05.12.2026 там был `https://leroyserver.onrender.com/api` — из-за остановки Render мини-апп не мог войти, пока URL не переподписали.
+- `VITE_PUBLIC_URL` переопределяет origin манифеста (`vite.config.ts`); без него Vercel подставляет `VERCEL_*` автоматически.
 
-### Staging — требуется доступ (в harness не проверено)
+### Staging/прод — проверено снаружи
 
-- [x] Деплои после push поднялись (21.11.2026): `GET https://api.avelonstore.ru/health` → 200 `{"status":"ok"}`, `GET https://app.avelonstore.ru/admin/login` → SPA 200; в главном бандле клиента есть строка «Проверяем доступ» из новых guards, значит Vercel собрал актуальный код.
-- [ ] Render Shell: `npm run migration:show:prod` → 12/12 applied; при росте — `npm run migration:run:prod` (нужен доступ к Render).
-- [x] `ALLOW_DEV_AUTH=false` подтверждено внешним запросом: `POST /api/auth/dev` → 404 (роут спрятан). `DEV_ADMIN_TELEGRAM_IDS` и `DEV_AUTH_ALLOWED_IPS` визуально проверить в Render.
-- [x] Новый админ-логин задеплоен: `POST /api/auth/admin/telegram` с пустым телом → 400 (роут есть), `GET /api/admin/dashboard` без токена → 401.
-- [x] CORS allowlist работает: `Origin: https://app.avelonstore.ru` → `access-control-allow-origin` в ответе; `Origin: https://evil.example.com` → заголовка нет.
-- [ ] Остальные Render env визуально: `NODE_ENV=production`, `PAYMENTS_MOCK_ENABLED=false`, `MINI_APP_URL=https://app.avelonstore.ru`, `PUBLIC_URL=https://api.avelonstore.ru`, `TRUST_PROXY_HOPS=1`, `DATABASE_SSL=true`, `DATABASE_SYNCHRONIZE=false`, непустой `CDEK_WEBHOOK_SECRET` (без него webhook возвращает 400). `NODE_ENV`/`PAYMENTS_MOCK_ENABLED` уже прописаны в `render.yaml`; `CDEK_WEBHOOK_SECRET` нужно заполнить вручную.
+- [x] Прод жив (08.12.2026): `GET https://api.avelonstore.ru/health` → 200; каталог 200 за ~0.15–0.25 с (локальная БД вместо Supabase-Ирландии).
+- [x] `ALLOW_DEV_AUTH=false`: `POST /api/auth/dev` → 404 (роут спрятан).
+- [x] Админ-логин: `POST /api/auth/admin/telegram` с пустым телом → 400 (роут есть), `GET /api/admin/dashboard` без токена → 401.
+- [x] CORS allowlist: `Origin: https://app.avelonstore.ru` и `https://www.avelonstore.ru` → `access-control-allow-origin` в ответе; посторонний origin → заголовка нет.
+- [x] CDEK webhook закрыт: без `X-Secret` → 400.
+- [ ] `CDEK_WEBHOOK_SECRET` всё ещё слабый (5 символов) — усилить и обновить кабинет СДЭК (см. `LeroyServer/docs/deploy.md`, «хвосты»).
 - [ ] BotFather: домен `https://app.avelonstore.ru` привязан к боту; Mini App открывается с этого домена и присылает подписанный `initData`.
-- [x] Vercel env: `VITE_API_BASE=https://leroyserver.onrender.com/api` задан в `.env.production`, деплой использует именно его. Оба домена здоровы (health 200). Переход на `https://api.avelonstore.ru/api` опционален и требует явной переменной окружения Vercel + пересборки. `VITE_PUBLIC_URL` задавать не обязательно: Vercel подставляет `VERCEL_*` автоматически.
-- [ ] В БД staging есть хотя бы один аккаунт с `role = admin` (назначается в БД/сидом; админка роли не повышает). Проверить входом через Mini App.
+- [ ] В prod-БД есть хотя бы один аккаунт с `role = admin`; проверить входом через Mini App.
 
 ### Smoke из раздела 4 + browser smoke (вручную)
 
