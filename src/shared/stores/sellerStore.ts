@@ -24,6 +24,9 @@ class SellerStore {
   loaded = false;
   loading = false;
 
+  /** False until the seller enabled CDEK sender settings (overview flag). */
+  deliveryConfigured = true;
+
   balanceLoading = false;
   analyticsLoading = false;
   ordersLoading = false;
@@ -63,6 +66,8 @@ class SellerStore {
         this.seller = mapSeller(overview.store);
         this.dashboard = overview.dashboard;
         this.products = overview.products.items;
+        // Older servers omit the flag — keep the prompt hidden for them.
+        this.deliveryConfigured = overview.deliveryConfigured ?? true;
         this.loaded = true;
       });
     } catch {

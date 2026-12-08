@@ -90,6 +90,11 @@ class DeliveryStore {
       .map((s) => s.storeName);
   }
 
+  /** Sellers that ship themselves without configured CDEK sender settings. */
+  get unconfiguredSellers(): DeliverySellerQuoteDto[] {
+    return this.sellers.filter((s) => s.unconfigured);
+  }
+
   get selectedOptions(): DeliveryQuoteOptionDto[] {
     return this.sellers
       .map((s) => this.selectedOptionFor(s.storeId))

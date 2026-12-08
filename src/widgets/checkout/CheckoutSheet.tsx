@@ -141,7 +141,13 @@ function CheckoutSheet() {
                             </div>
                           )}
                           <div className={styles.deliveryOptions}>
-                            {seller.options.map((option) => {
+                            {seller.unconfigured ? (
+                              <p className={styles.deliveryWarn}>
+                                Продавец ещё не настроил доставку СДЭК —
+                                оформить заказ пока нельзя.
+                              </p>
+                            ) : (
+                              seller.options.map((option) => {
                               const active = selected?.id === option.id;
                               return (
                                 <button
@@ -169,9 +175,10 @@ function CheckoutSheet() {
                                   </span>
                                 </button>
                               );
-                            })}
+                              })
+                            )}
                           </div>
-                          {seller.fallback && (
+                          {!seller.unconfigured && seller.fallback && (
                             <p className={styles.deliveryWarn}>
                               Предварительная цена: СДЭК временно недоступен.
                             </p>

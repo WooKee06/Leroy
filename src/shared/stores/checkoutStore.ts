@@ -132,6 +132,16 @@ class CheckoutStore {
         await deliveryStore.ensureFreshQuote();
       }
 
+      // Check before the generic "select delivery" message: an unconfigured
+      // seller has no options at all, so the generic message would mislead.
+      const unconfigured = deliveryStore.unconfiguredSellers;
+      if (unconfigured.length > 0) {
+        const names = unconfigured.map((s) => s.storeName).join(", ");
+        this.error = `Продавец ещё не настроил доставку: ${names}. Удалите его товары из корзины, чтобы оформить заказ.`;
+        this.step = "form";
+        return;
+      }
+
       if (!deliveryStore.isSelectionComplete) {
         const missing = deliveryStore.missingSellerNames;
         this.error = missing.length

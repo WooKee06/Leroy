@@ -588,6 +588,8 @@ export interface SellerOverviewDto {
   store: StoreDto;
   dashboard: SellerDashboardDto;
   products: Paginated<ProductDto>;
+  /** False until the seller enabled CDEK sender settings. */
+  deliveryConfigured?: boolean;
 }
 
 export interface SellerBalanceDto {
@@ -894,6 +896,8 @@ export interface DeliverySellerQuoteDto {
   options: DeliveryQuoteOptionDto[];
   fallback: boolean;
   fallbackReason?: string;
+  /** Store ships itself but never configured sender settings — no options. */
+  unconfigured?: boolean;
 }
 
 export interface DeliveryQuoteDto {

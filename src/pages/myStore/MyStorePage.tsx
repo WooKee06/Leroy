@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { observer } from "mobx-react-lite";
 import { FiRefreshCw } from "react-icons/fi";
 import type { ProductDto, RawSellerOrder } from "@shared/api/models";
@@ -152,6 +153,17 @@ const MyStorePage = observer(function MyStorePage() {
         </div>
 
         <div className={styles.statsGrid}>
+          {sellerStore.deliveryConfigured === false && (
+            <div className={styles.deliveryNotice}>
+              <span className={styles.deliveryNoticeText}>
+                Настройте доставку СДЭК — без неё покупатели не смогут оформить
+                ваши товары.
+              </span>
+              <Link to="/my-store/edit" className={styles.deliveryNoticeLink}>
+                Настроить
+              </Link>
+            </div>
+          )}
           {stats.map((s) => (
             <div className={styles.statCard} key={s.label}>
               <div className={styles.statCardValue}>{s.value}</div>
