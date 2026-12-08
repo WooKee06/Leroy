@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { observer } from "mobx-react-lite";
-import { FiEdit2, FiRefreshCw } from "react-icons/fi";
+import { FiRefreshCw } from "react-icons/fi";
 import type { ProductDto, RawSellerOrder } from "@shared/api/models";
 import { lazy, Suspense } from "react";
 
@@ -27,7 +26,6 @@ const SellerOrderSheet = lazy(() => import("@widgets/seller/SellerOrderSheet"));
 type Tab = "items" | "orders" | "balance";
 
 const MyStorePage = observer(function MyStorePage() {
-  const navigate = useNavigate();
   const [tab, setTab] = useState<Tab>("items");
   const [storeOpen, setStoreOpen] = useState(false);
   const [productOpen, setProductOpen] = useState(false);
@@ -101,7 +99,8 @@ const MyStorePage = observer(function MyStorePage() {
 
   const handleProductDone = () => {
     setProductOpen(false);
-    void sellerStore.refreshProducts();
+    // Refresh products and dashboard counters so the new/updated item appears immediately.
+    void sellerStore.refresh();
   };
 
   if (sellerStore.loading && !sellerStore.loaded) {
@@ -150,12 +149,6 @@ const MyStorePage = observer(function MyStorePage() {
             </div>
             <p className={styles.sellerDesc}>{seller.description}</p>
           </div>
-          <button
-            className={styles.editStoreBtn}
-            onClick={() => navigate("/my-store/edit")}
-          >
-            <FiEdit2 size={16} /> Редактировать
-          </button>
         </div>
 
         <div className={styles.statsGrid}>

@@ -78,7 +78,7 @@ class SellerStore {
   }
 
   async refresh() {
-    this.loaded = false;
+    // Soft refresh: keep current content visible while reloading.
     await this.ensureLoaded(true);
   }
 

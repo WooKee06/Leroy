@@ -257,7 +257,7 @@ export default function StoreDeliverySettings({ storeId }: Props) {
             className={styles.input}
             value={senderAddress}
             onChange={(e) => setSenderAddress(e.target.value)}
-            placeholder="Москва, ул. Примерная, 1"
+            placeholder="Улица, дом, квартира"
           />
         </div>
       ) : (
@@ -281,6 +281,7 @@ export default function StoreDeliverySettings({ storeId }: Props) {
                   key={p.code}
                   type="button"
                   className={styles.suggestion}
+                  onMouseDown={(e) => e.preventDefault()}
                   onClick={() => selectPvz(p)}
                 >
                   <strong>{p.code}</strong> {p.address || p.name}

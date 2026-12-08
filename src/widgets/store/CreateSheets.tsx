@@ -716,19 +716,9 @@ export const ProductFormSheet = observer(function ProductFormSheet({
                         updateVariant(index, { value: e.target.value })
                       }
                       placeholder={
-                        variant.type === "color" ? "Красный" : "XL"
+                        variant.type === "color" ? "Напр. Красный" : "Напр. XL"
                       }
                     />
-                    {variant.type === "color" && (
-                      <input
-                        className={styles.input}
-                        value={variant.hex ?? ""}
-                        onChange={(e) =>
-                          updateVariant(index, { hex: e.target.value })
-                        }
-                        placeholder="#FF0000"
-                      />
-                    )}
                     <input
                       className={styles.input}
                       inputMode="numeric"
