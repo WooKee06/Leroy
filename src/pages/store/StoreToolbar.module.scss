@@ -1,21 +1,7 @@
 @use "../../app/styles/variables" as *;
 
 .toolbar {
-  position: fixed;
-  left: 0;
-  right: 0;
-  z-index: 55; // ниже шапки (60): панель выезжает из-под неё
-  padding: $space-sm $padding-page $space-md;
-  background: var(--bg-primary);
-  border-bottom: 1px solid $color-divider;
-  box-shadow: 0 6px 20px rgb(0 0 0 / 8%);
-  will-change: transform;
-  backface-visibility: hidden;
-}
-
-.inner {
-  max-width: $content-max-width;
-  margin: 0 auto;
+  margin-bottom: $space-lg;
 }
 
 .row {
@@ -64,8 +50,4 @@
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.chipsWrap {
-  padding-top: $space-sm;
 }

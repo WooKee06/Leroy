@@ -166,12 +166,6 @@
   }
 }
 
-/* Якорь появления тулбара: нулевую высоту IntersectionObserver
- * в Chromium игнорирует, поэтому даём минимальную. */
-.productsAnchor {
-  min-height: 1px;
-}
-
 .resultCount {
   margin: 0 0 $space-md;
   font-size: 13px;

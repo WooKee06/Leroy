@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { observer } from "mobx-react-lite";
 import { FiActivity, FiBarChart2, FiGrid } from "react-icons/fi";
@@ -71,10 +71,6 @@ function StorePage() {
   // загруженным страницам бесконечного скролла.
   const [allProducts, setAllProducts] = useState<Product[]>([]);
 
-  // Появление панели поиска/фильтров: доскроллил до товаров — въехала.
-  const [toolbarVisible, setToolbarVisible] = useState(false);
-  const productsAnchorRef = useRef<HTMLDivElement | null>(null);
-
   const loadMore = useCallback(async () => {
     if (!id) return;
     if (loadingMore) return;
@@ -122,7 +118,6 @@ function StorePage() {
     setFilters(DEFAULT_PRODUCT_FILTERS);
     setFiltersOpen(false);
     setAllProducts([]);
-    setToolbarVisible(false);
 
     Promise.all([
       leroyApi.store(id).then(mapSeller),
@@ -195,26 +190,6 @@ function StorePage() {
     setFilters(DEFAULT_PRODUCT_FILTERS);
     setQuery("");
   };
-
-  // Панель появляется, когда пользователь доскроллил до сетки товаров
-  // (якорь перед сеткой вошёл в верхние 65% экрана) и остаётся прилипшей
-  // под шапкой, пока пользователь выше якоря не вернётся.
-  useEffect(() => {
-    const anchor = productsAnchorRef.current;
-    if (!anchor || tab !== "items") {
-      setToolbarVisible(false);
-      return;
-    }
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        const scrolledPast = entry.boundingClientRect.top < 0;
-        setToolbarVisible(entry.isIntersecting || scrolledPast);
-      },
-      { rootMargin: "0px 0px -35% 0px" },
-    );
-    observer.observe(anchor);
-    return () => observer.disconnect();
-  }, [tab, seller, id]);
 
   if (notFound) {
     return (
@@ -324,7 +299,17 @@ function StorePage() {
               </div>
             ) : (
               <>
-                <div ref={productsAnchorRef} className={styles.productsAnchor} />
+                <StoreToolbar
+                  query={query}
+                  onQueryChange={setQuery}
+                  activeFilters={chips.length}
+                  onOpenFilters={() => setFiltersOpen(true)}
+                  chips={chips}
+                  onRemoveChip={(chip) =>
+                    setFilters((f) => removeFilterChip(f, chip))
+                  }
+                  onResetFilters={resetFilters}
+                />
 
                 {isFiltering && visibleProducts.length > 0 && (
                   <p className={styles.resultCount}>
@@ -368,17 +353,6 @@ function StorePage() {
           </div>
         </div>
       </PageContainer>
-
-      <StoreToolbar
-        visible={toolbarVisible && tab === "items"}
-        query={query}
-        onQueryChange={setQuery}
-        activeFilters={chips.length}
-        onOpenFilters={() => setFiltersOpen(true)}
-        chips={chips}
-        onRemoveChip={(chip) => setFilters((f) => removeFilterChip(f, chip))}
-        onResetFilters={resetFilters}
-      />
 
       <ProductFiltersSheet
         open={filtersOpen}
