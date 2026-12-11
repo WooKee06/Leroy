@@ -1,18 +1,31 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { observer } from "mobx-react-lite";
 import { FiActivity, FiBarChart2, FiGrid } from "react-icons/fi";
 import type { Product, Seller } from "@shared/api/models";
 import { mapProduct, mapSeller } from "@shared/api/models";
 import { leroyApi } from "@shared/api/leroyApi";
 import { favoritesStore } from "@shared/stores/favoritesStore";
+import { catalogStore } from "@shared/stores/catalogStore";
 import PageContainer from "@shared/ui/PageContainer";
 import { StorePageSkeleton } from "@shared/ui/Skeletons";
 import Tabs from "@shared/ui/Tabs/Tabs";
 import type { TabItem } from "@shared/ui/Tabs/Tabs";
+import ProductFiltersSheet from "@shared/ui/ProductFiltersSheet";
+import {
+  DEFAULT_PRODUCT_FILTERS,
+  applyProductFilters,
+  buildFilterChips,
+  hasActiveFilters,
+  pluralizeProducts,
+  removeFilterChip,
+  type ProductFilters,
+} from "@shared/lib/productFilters";
 import ProductCard from "@widgets/product/ProductCard";
 import StoreStatusBadge from "@shared/ui/store/StoreStatusBadge";
 import styles from "./StorePage.module.scss";
 import { useInfiniteScroll } from "@/shared/lib/hooks/useInfiniteScroll";
+import StoreToolbar from "./StoreToolbar";
 
 type Tab = "items" | "analytics" | "activity";
 
@@ -31,7 +44,9 @@ const avatarFit = (url: string) =>
 const formatCompact = (n: number) =>
   n >= 1000 ? `${(n / 1000).toFixed(1)}K` : String(n);
 
-export default function StorePage() {
+const PAGE_SIZE = 20;
+
+function StorePage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [tab, setTab] = useState<Tab>("items");
@@ -43,6 +58,23 @@ export default function StorePage() {
   const [totalPages, setTotalPages] = useState(1);
   const [loadingMore, setLoadingMore] = useState(false);
 
+  // Поиск и фильтры живут локально на странице магазина: у каждого
+  // магазина свой набор, при переходе к другому — сбрасывается.
+  const [query, setQuery] = useState("");
+  const [filters, setFilters] = useState<ProductFilters>(
+    DEFAULT_PRODUCT_FILTERS,
+  );
+  const [filtersOpen, setFiltersOpen] = useState(false);
+
+  // Полный ассортимент магазина, дочитанный в фоне. Нужен, чтобы поиск
+  // и фильтры работали по всему каталогу магазина, а не только по
+  // загруженным страницам бесконечного скролла.
+  const [allProducts, setAllProducts] = useState<Product[]>([]);
+
+  // Появление панели поиска/фильтров: доскроллил до товаров — въехала.
+  const [toolbarVisible, setToolbarVisible] = useState(false);
+  const productsAnchorRef = useRef<HTMLDivElement | null>(null);
+
   const loadMore = useCallback(async () => {
     if (!id) return;
     if (loadingMore) return;
@@ -52,7 +84,7 @@ export default function StorePage() {
     const requestedId = id;
     try {
       const next = page + 1;
-      const res = await leroyApi.storeProducts(id, next, 20);
+      const res = await leroyApi.storeProducts(id, next, PAGE_SIZE);
 
       if (id !== requestedId) return;
 
@@ -67,7 +99,12 @@ export default function StorePage() {
     }
   }, [id, page, totalPages, loadingMore, seller]);
 
-  const sentinelRef = useInfiniteScroll(loadMore, page < totalPages);
+  const isFiltering = query.trim().length > 0 || hasActiveFilters(filters);
+
+  const sentinelRef = useInfiniteScroll(
+    loadMore,
+    page < totalPages && !isFiltering,
+  );
 
   useEffect(() => {
     if (!id) {
@@ -81,16 +118,39 @@ export default function StorePage() {
     setTotalPages(1);
     setLoadingMore(false);
     setNotFound(false);
+    setQuery("");
+    setFilters(DEFAULT_PRODUCT_FILTERS);
+    setFiltersOpen(false);
+    setAllProducts([]);
+    setToolbarVisible(false);
 
     Promise.all([
       leroyApi.store(id).then(mapSeller),
-      leroyApi.storeProducts(id, 1, 20),
+      leroyApi.storeProducts(id, 1, PAGE_SIZE),
     ])
-      .then(([store, products]) => {
+      .then(async ([store, products]) => {
         if (!alive) return;
         setSeller(store);
-        setSellerProducts(products.items.map((p) => mapProduct(p, store)));
+        const firstPage = products.items.map((p) => mapProduct(p, store));
+        setSellerProducts(firstPage);
         setTotalPages(products.totalPages);
+        void catalogStore.load();
+
+        // Тихо дочитываем остальной ассортимент: поиск и фильтры
+        // должны находить товары по всему каталогу магазина. Пока
+        // дочитка идёт, поиск работает по уже загруженным товарам.
+        setAllProducts(firstPage);
+        const rest: Product[] = [];
+        for (let p = 2; p <= products.totalPages; p++) {
+          try {
+            const res = await leroyApi.storeProducts(id, p, PAGE_SIZE);
+            if (!alive) return;
+            rest.push(...res.items.map((x) => mapProduct(x, store)));
+            setAllProducts([...firstPage, ...rest]);
+          } catch {
+            break;
+          }
+        }
       })
       .catch(() => {
         if (alive) setNotFound(true);
@@ -100,6 +160,61 @@ export default function StorePage() {
       alive = false;
     };
   }, [id]);
+
+  /** Результат: обычный режим — лента пагинации, при поиске/фильтрах — отбор по магазину. */
+  const visibleProducts = useMemo(() => {
+    if (!isFiltering) return sellerProducts;
+    const q = query.trim().toLowerCase();
+    const source = allProducts.length > 0 ? allProducts : sellerProducts;
+    const searched = q
+      ? source.filter(
+          (p) =>
+            p.name.toLowerCase().includes(q) ||
+            (p.description ?? "").toLowerCase().includes(q),
+        )
+      : source;
+    return applyProductFilters(searched, filters);
+  }, [isFiltering, query, filters, sellerProducts, allProducts]);
+
+  // Категории, реально представленные в этом магазине — их и показываем в шторке.
+  const storeCategories = useMemo(() => {
+    const source = allProducts.length > 0 ? allProducts : sellerProducts;
+    const present = new Set(source.map((p) => p.category));
+    return catalogStore.categories.filter(
+      (c) => c.id !== "all" && present.has(c.id),
+    );
+  }, [allProducts, sellerProducts, catalogStore.categories]);
+
+  const categories = catalogStore.categories;
+  const chips = useMemo(
+    () => buildFilterChips(filters, catalogStore.categoryName),
+    [filters, categories],
+  );
+
+  const resetFilters = () => {
+    setFilters(DEFAULT_PRODUCT_FILTERS);
+    setQuery("");
+  };
+
+  // Панель появляется, когда пользователь доскроллил до сетки товаров
+  // (якорь перед сеткой вошёл в верхние 65% экрана) и остаётся прилипшей
+  // под шапкой, пока пользователь выше якоря не вернётся.
+  useEffect(() => {
+    const anchor = productsAnchorRef.current;
+    if (!anchor || tab !== "items") {
+      setToolbarVisible(false);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const scrolledPast = entry.boundingClientRect.top < 0;
+        setToolbarVisible(entry.isIntersecting || scrolledPast);
+      },
+      { rootMargin: "0px 0px -35% 0px" },
+    );
+    observer.observe(anchor);
+    return () => observer.disconnect();
+  }, [tab, seller, id]);
 
   if (notFound) {
     return (
@@ -180,7 +295,9 @@ export default function StorePage() {
                   <span className={styles.analyticsValue}>
                     {formatCompact(seller.orderCount)}
                   </span>
-                  <span className={styles.analyticsLabel}>Заказов всего</span>
+                  <span className={styles.analyticsLabel}>
+                    Заказов всего
+                  </span>
                 </div>
                 <div className={styles.analyticsRow}>
                   <span className={styles.analyticsValue}>
@@ -194,7 +311,9 @@ export default function StorePage() {
                   <span className={styles.analyticsValue}>
                     {seller.rating.toFixed(1)}
                   </span>
-                  <span className={styles.analyticsLabel}>Средний рейтинг</span>
+                  <span className={styles.analyticsLabel}>
+                    Средний рейтинг
+                  </span>
                 </div>
               </div>
             ) : tab === "activity" ? (
@@ -204,21 +323,74 @@ export default function StorePage() {
                 </span>
               </div>
             ) : (
-              <div className={styles.grid}>
-                {sellerProducts.map((product) => (
-                  <ProductCard
-                    key={product.id}
-                    product={product}
-                    variant="medium"
-                  />
-                ))}
-                {loadingMore && <div className={styles.spinner}>Загрузка…</div>}
-                <div ref={sentinelRef} />
-              </div>
+              <>
+                <div ref={productsAnchorRef} className={styles.productsAnchor} />
+
+                {isFiltering && visibleProducts.length > 0 && (
+                  <p className={styles.resultCount}>
+                    Найдено {visibleProducts.length}{" "}
+                    {pluralizeProducts(visibleProducts.length)}
+                  </p>
+                )}
+
+                <div className={styles.grid}>
+                  {visibleProducts.map((product) => (
+                    <ProductCard
+                      key={product.id}
+                      product={product}
+                      variant="medium"
+                    />
+                  ))}
+                  {isFiltering && visibleProducts.length === 0 && (
+                    <div className={styles.empty}>
+                      <span className={styles.emptyTitle}>
+                        Ничего не найдено
+                      </span>
+                      <span className={styles.emptyText}>
+                        Попробуйте изменить запрос или сбросить фильтры
+                      </span>
+                      <button
+                        type="button"
+                        className={styles.emptyBtn}
+                        onClick={resetFilters}
+                      >
+                        Сбросить
+                      </button>
+                    </div>
+                  )}
+                  {!isFiltering && loadingMore && (
+                    <div className={styles.spinner}>Загрузка…</div>
+                  )}
+                  {!isFiltering && <div ref={sentinelRef} />}
+                </div>
+              </>
             )}
           </div>
         </div>
       </PageContainer>
+
+      <StoreToolbar
+        visible={toolbarVisible && tab === "items"}
+        query={query}
+        onQueryChange={setQuery}
+        activeFilters={chips.length}
+        onOpenFilters={() => setFiltersOpen(true)}
+        chips={chips}
+        onRemoveChip={(chip) => setFilters((f) => removeFilterChip(f, chip))}
+        onResetFilters={resetFilters}
+      />
+
+      <ProductFiltersSheet
+        open={filtersOpen}
+        onClose={() => setFiltersOpen(false)}
+        products={allProducts.length > 0 ? allProducts : sellerProducts}
+        categories={storeCategories}
+        filters={filters}
+        onChange={setFilters}
+        resultCount={visibleProducts.length}
+      />
     </div>
   );
 }
+
+export default observer(StorePage);

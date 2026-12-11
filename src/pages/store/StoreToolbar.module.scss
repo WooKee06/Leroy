@@ -1,0 +1,71 @@
+@use "../../app/styles/variables" as *;
+
+.toolbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 55; // ниже шапки (60): панель выезжает из-под неё
+  padding: $space-sm $padding-page $space-md;
+  background: var(--bg-primary);
+  border-bottom: 1px solid $color-divider;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 8%);
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+.inner {
+  max-width: $content-max-width;
+  margin: 0 auto;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: $space-sm;
+}
+
+.filterBtn {
+  position: relative;
+  width: 50px;
+  height: 50px;
+  flex-shrink: 0;
+  border-radius: $radius-lg;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: $text-primary;
+  background: var(--bg-surface-secondary);
+  transition:
+    transform 0.14s ease,
+    background 0.18s ease,
+    color 0.18s ease;
+
+  &:active {
+    transform: scale(0.92);
+  }
+}
+
+.filterBtnActive {
+  color: var(--text-accent);
+}
+
+.filterBadge {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: #ff3b30;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chipsWrap {
+  padding-top: $space-sm;
+}
