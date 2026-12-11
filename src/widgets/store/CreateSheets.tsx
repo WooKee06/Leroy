@@ -1,6 +1,4 @@
-import { AnimatePresence, motion } from "framer-motion";
-import { Swiper, SwiperSlide } from "swiper/react";
-import { Pagination } from "swiper/modules";
+
 import { FiImage, FiPlus, FiX } from "react-icons/fi";
 import { observer } from "mobx-react-lite";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
@@ -9,9 +7,8 @@ import { leroyApi } from "@shared/api/leroyApi";
 import { fileUrlFromApi } from "@shared/api/client";
 import type { ProductDto, StoreDto } from "@shared/api/models";
 import ImageCropModal from "@shared/ui/ImageCropModal";
+import ModalSheet from "@shared/ui/ModalSheet/ModalSheet";
 import styles from "./CreateSheets.module.scss";
-import "swiper/css";
-import "swiper/css/pagination";
 
 interface SheetProps {
   open: boolean;
@@ -33,6 +30,8 @@ function GalleryField({
   onChangeNewFiles: (files: File[]) => void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [index, setIndex] = useState(0);
   const visibleExisting = existingImages.filter((u) => !removedImages.has(u));
   const newPreviews = useMemo(
     () => newFiles.map((f) => URL.createObjectURL(f)),
@@ -50,6 +49,13 @@ function GalleryField({
 
   const total = visibleExisting.length + newFiles.length;
 
+  const handleScroll = () => {
+    const track = trackRef.current;
+    if (!track) return;
+    const next = Math.round(track.scrollLeft / Math.max(track.clientWidth, 1));
+    setIndex((prev) => (prev === next ? prev : next));
+  };
+
   return (
     <div className={styles.galleryWrap}>
       <span className={styles.fieldLabel}>Фотографии</span>
@@ -66,23 +72,29 @@ function GalleryField({
       ) : (
         <>
           <div className={styles.galleryPreview}>
-            <Swiper
-              modules={[Pagination]}
-              pagination={{ clickable: true }}
-              grabCursor
-              className={styles.gallerySwiper}
+            <div
+              ref={trackRef}
+              className={styles.galleryTrack}
+              onScroll={handleScroll}
             >
               {visibleExisting.map((src, i) => (
-                <SwiperSlide key={`existing-${i}-${src}`}>
-                  <img src={src} className={styles.galleryImage} alt="" />
-                </SwiperSlide>
+                <div className={styles.gallerySlide} key={`existing-${i}-${src}`}>
+                  <img src={src} className={styles.galleryImage} alt="" loading="lazy" decoding="async" />
+                </div>
               ))}
               {newPreviews.map((src, i) => (
-                <SwiperSlide key={`new-${i}-${src}`}>
-                  <img src={src} className={styles.galleryImage} alt="" />
-                </SwiperSlide>
+                <div className={styles.gallerySlide} key={`new-${i}-${src}`}>
+                  <img src={src} className={styles.galleryImage} alt="" loading="lazy" decoding="async" />
+                </div>
               ))}
-            </Swiper>
+            </div>
+            {total > 1 && (
+              <div className={styles.galleryDots}>
+                {Array.from({ length: total }, (_, i) => (
+                  <span key={i} className={i === index ? styles.galleryDotActive : styles.galleryDot} />
+                ))}
+              </div>
+            )}
             <span className={styles.galleryCount}>
               {total} {total === 1 ? "фото" : "фото"}
             </span>
@@ -231,27 +243,14 @@ export const StoreCreateSheet = observer(function StoreCreateSheet({
   };
 
   return (
-    <AnimatePresence>
-      {open && (
-        <>
-          <motion.div
-            className={styles.backdrop}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={onClose}
-            aria-hidden="true"
-          />
-          <motion.div
-            className={styles.sheet}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Создание магазина"
-            initial={{ y: "100%", scale: 0.98 }}
-            animate={{ y: 0, scale: 1 }}
-            exit={{ y: "100%", scale: 0.98 }}
-            transition={{ type: "spring", stiffness: 320, damping: 34 }}
-          >
+    <>
+    <ModalSheet
+      open={open}
+      onClose={onClose}
+      ariaLabel="Создание магазина"
+      className={styles.sheet}
+      zIndex={100}
+    >
             <div className={styles.handle} />
             <button
               className={styles.closeBtn}
@@ -347,25 +346,19 @@ export const StoreCreateSheet = observer(function StoreCreateSheet({
             >
               {saving ? "Создаём…" : "Создать магазин"}
             </button>
-          </motion.div>
+    </ModalSheet>
 
-          <ImageCropModal
-            open={cropRequest !== null}
-            file={cropRequest?.file ?? null}
-            title={
-              cropRequest?.target === "cover"
-                ? "Обрезка шапки"
-                : "Обрезка аватарки"
-            }
-            aspect={cropRequest?.target === "cover" ? 16 / 9 : 1}
-            cropShape={cropRequest?.target === "cover" ? "rect" : "round"}
-            outputWidth={cropRequest?.target === "cover" ? 1440 : 512}
-            onCancel={() => setCropRequest(null)}
-            onApply={applyCrop}
-          />
-        </>
-      )}
-    </AnimatePresence>
+    <ImageCropModal
+      open={cropRequest !== null}
+      file={cropRequest?.file ?? null}
+      title={cropRequest?.target === "cover" ? "Обрезка шапки" : "Обрезка аватарки"}
+      aspect={cropRequest?.target === "cover" ? 16 / 9 : 1}
+      cropShape={cropRequest?.target === "cover" ? "rect" : "round"}
+      outputWidth={cropRequest?.target === "cover" ? 1440 : 512}
+      onCancel={() => setCropRequest(null)}
+      onApply={applyCrop}
+    />
+    </>
   );
 });
 
@@ -562,27 +555,13 @@ export const ProductFormSheet = observer(function ProductFormSheet({
   };
 
   return (
-    <AnimatePresence>
-      {open && (
-        <>
-          <motion.div
-            className={styles.backdrop}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={onClose}
-            aria-hidden="true"
-          />
-          <motion.div
-            className={styles.sheet}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Добавление товара"
-            initial={{ y: "100%", scale: 0.98 }}
-            animate={{ y: 0, scale: 1 }}
-            exit={{ y: "100%", scale: 0.98 }}
-            transition={{ type: "spring", stiffness: 320, damping: 34 }}
-          >
+    <ModalSheet
+      open={open}
+      onClose={onClose}
+      ariaLabel={mode === "edit" ? "Редактирование товара" : "Добавление товара"}
+      className={styles.sheet}
+      zIndex={100}
+    >
             <div className={styles.handle} />
             <button
               className={styles.closeBtn}
@@ -849,9 +828,6 @@ export const ProductFormSheet = observer(function ProductFormSheet({
                   ? "Сохранить изменения"
                   : "Добавить товар"}
             </button>
-          </motion.div>
-        </>
-      )}
-    </AnimatePresence>
+    </ModalSheet>
   );
 });

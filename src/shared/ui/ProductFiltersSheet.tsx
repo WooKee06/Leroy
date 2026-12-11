@@ -1,6 +1,6 @@
 import { useMemo } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { FiCheck, FiX } from "react-icons/fi";
+import ModalSheet from "@shared/ui/ModalSheet/ModalSheet";
 import type { Category, Product } from "@shared/api/models";
 import {
   DEFAULT_PRODUCT_FILTERS,
@@ -82,28 +82,13 @@ export default function ProductFiltersSheet({
   };
 
   return (
-    <AnimatePresence>
-      {open && (
-        <>
-          <motion.div
-            className={styles.overlay}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            onClick={onClose}
-            aria-hidden="true"
-          />
-          <motion.div
-            className={styles.sheet}
-            initial={{ y: "100%" }}
-            animate={{ y: 0 }}
-            exit={{ y: "100%" }}
-            transition={{ type: "tween", duration: 0.24, ease: [0.32, 0.72, 0, 1] }}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Фильтры и сортировка"
-          >
+    <ModalSheet
+      open={open}
+      onClose={onClose}
+      ariaLabel="Фильтры и сортировка"
+      className={styles.sheet}
+      zIndex={100}
+    >
             <div className={styles.sheetHeader}>
               <span className={styles.sheetHandle} />
               <div className={styles.sheetTitleRow}>
@@ -354,9 +339,6 @@ export default function ProductFiltersSheet({
                 Показать {resultCount} {pluralizeProducts(resultCount)}
               </button>
             </div>
-          </motion.div>
-        </>
-      )}
-    </AnimatePresence>
+    </ModalSheet>
   );
 }

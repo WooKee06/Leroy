@@ -11,6 +11,7 @@ import {
 import type { OrderItemView } from "@shared/api/models";
 import { ApiError, fileUrlFromApi } from "@shared/api/client";
 import { leroyApi } from "@shared/api/leroyApi";
+import ModalSheet from "@shared/ui/ModalSheet/ModalSheet";
 import styles from "./OrderReviewSheet.module.scss";
 
 const MAX_PHOTOS = 4;
@@ -132,28 +133,14 @@ export default function OrderReviewSheet({
   };
 
   return (
-    <AnimatePresence>
-      {open && item && (
-        <>
-          <motion.div
-            className={styles.overlay}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            onClick={onClose}
-            aria-hidden="true"
-          />
-          <motion.div
-            className={styles.sheet}
-            initial={{ y: "100%", scale: 0.985 }}
-            animate={{ y: 0, scale: 1 }}
-            exit={{ y: "100%", scale: 0.985 }}
-            transition={{ type: "spring", stiffness: 320, damping: 32 }}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Отзыв о товаре"
-          >
+    <ModalSheet
+      open={open && !!item}
+      onClose={onClose}
+      ariaLabel="Отзыв о товаре"
+      className={styles.sheet}
+      zIndex={100}
+    >
+      {item && (<>
             <div className={styles.top}>
               <span className={styles.handle} />
               <div className={styles.headRow}>
@@ -382,9 +369,7 @@ export default function OrderReviewSheet({
                 </>
               )}
             </div>
-          </motion.div>
-        </>
-      )}
-    </AnimatePresence>
+      </>)}
+    </ModalSheet>
   );
 }

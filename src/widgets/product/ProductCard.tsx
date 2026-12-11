@@ -21,9 +21,7 @@ type PendingAction = "add" | "remove";
 function ProductCard({ product, variant, showSeller = false }: Props) {
   const filledStars = Math.round(product.rating);
   const isFav = favoritesStore.isFavorite(product.id);
-  const actualInCart = cartStore.items.some(
-    (item) => item.product.id === product.id,
-  );
+  const actualInCart = cartStore.isInCart(product.id);
 
   // Optimistic pending action for rapid toggles. UI updates immediately,
   // but the server request is debounced so fast clicks don't spam the API.

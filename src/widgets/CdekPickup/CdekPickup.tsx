@@ -1,6 +1,4 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { createPortal } from "react-dom";
 import { FiChevronLeft, FiSearch, FiX } from "react-icons/fi";
 import { useDebounce } from "@shared/lib/hooks/useDebounce";
 import {
@@ -9,6 +7,7 @@ import {
   type CdekCity,
   type CdekOffice,
 } from "@shared/api/cdekApi";
+import ModalSheet from "@shared/ui/ModalSheet/ModalSheet";
 import styles from "./CdekPickup.module.scss";
 
 export interface PickupPoint {
@@ -73,29 +72,24 @@ export function CdekPickup({
         </div>
       )}
 
-      {createPortal(
-        <AnimatePresence>
-          {open && (
-            <CdekPicker
-              onClose={() => setOpen(false)}
-              onSelect={handleSelect}
-              onCityChange={onCityChange}
-            />
-          )}
-        </AnimatePresence>,
-        document.body,
-      )}
+      <CdekPicker
+        open={open}
+        onClose={() => setOpen(false)}
+        onSelect={handleSelect}
+        onCityChange={onCityChange}
+      />
     </div>
   );
 }
 
 interface PickerProps {
+  open: boolean;
   onClose: () => void;
   onSelect: (point: PickupPoint) => void;
   onCityChange?: (city: CdekCity) => void;
 }
 
-function CdekPicker({ onClose, onSelect, onCityChange }: PickerProps) {
+function CdekPicker({ open, onClose, onSelect, onCityChange }: PickerProps) {
   const [query, setQuery] = useState("");
   const [cities, setCities] = useState<CdekCity[]>([]);
   const [selectedCity, setSelectedCity] = useState<CdekCity | null>(null);
@@ -109,8 +103,11 @@ function CdekPicker({ onClose, onSelect, onCityChange }: PickerProps) {
 
   const handleQueryChange = useCallback((value: string) => {
     setQuery(value);
-    if (value.trim().length < 2) {
+    const trimmed = value.trim();
+    if (trimmed.length < 2) {
       setCities([]);
+      setError("");
+      setLoading(false);
     }
   }, []);
 
@@ -121,7 +118,9 @@ function CdekPicker({ onClose, onSelect, onCityChange }: PickerProps) {
 
   useEffect(() => {
     const trimmed = debouncedQuery.trim();
-    if (trimmed.length < 2) return;
+    if (trimmed.length < 2) {
+      return;
+    }
 
     let alive = true;
     setLoading(true);
@@ -132,6 +131,7 @@ function CdekPicker({ onClose, onSelect, onCityChange }: PickerProps) {
       })
       .catch((e) => {
         if (alive) {
+          setCities([]);
           setError(
             e instanceof Error ? e.message : "Не удалось найти город",
           );
@@ -183,21 +183,7 @@ function CdekPicker({ onClose, onSelect, onCityChange }: PickerProps) {
   );
 
   return (
-    <>
-      <motion.div
-        className={styles.backdrop}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        onClick={onClose}
-      />
-      <motion.div
-        className={styles.sheet}
-        initial={{ y: "100%", scale: 0.98 }}
-        animate={{ y: 0, scale: 1 }}
-        exit={{ y: "100%", scale: 0.98 }}
-        transition={{ type: "spring", stiffness: 320, damping: 34 }}
-      >
+    <ModalSheet open={open} onClose={onClose} ariaLabel="Пункты выдачи СДЭК" className={styles.sheet} zIndex={110}>
         <div className={styles.handle} />
         <button
           type="button"
@@ -213,7 +199,11 @@ function CdekPicker({ onClose, onSelect, onCityChange }: PickerProps) {
             <button
               type="button"
               className={styles.back}
-              onClick={() => setSelectedCity(null)}
+              onClick={() => {
+                setSelectedCity(null);
+                setOffices([]);
+                setError("");
+              }}
               aria-label="Назад"
             >
               <FiChevronLeft size={20} />
@@ -233,6 +223,9 @@ function CdekPicker({ onClose, onSelect, onCityChange }: PickerProps) {
             onSelectCity={(city) => {
               onCityChange?.(city);
               setSelectedCity(city);
+              setQuery(city.city);
+              setCities([]);
+              setError("");
             }}
           />
         ) : (
@@ -246,8 +239,7 @@ function CdekPicker({ onClose, onSelect, onCityChange }: PickerProps) {
             onSelect={onSelect}
           />
         )}
-      </motion.div>
-    </>
+    </ModalSheet>
   );
 }
 
@@ -270,7 +262,9 @@ function CitySearch({
   onRetry,
   onSelectCity,
 }: CitySearchProps) {
-  const showEmpty = !loading && query.trim().length >= 2 && cities.length === 0;
+  const trimmed = query.trim();
+  const showHint = trimmed.length > 0 && trimmed.length < 2;
+  const showEmpty = !loading && trimmed.length >= 2 && cities.length === 0 && !error;
 
   return (
     <>
@@ -286,6 +280,7 @@ function CitySearch({
         />
       </div>
 
+      {showHint && <p className={styles.empty}>Введите минимум 2 символа</p>}
       {loading && <div className={styles.spinner} />}
       {error && (
         <div className={styles.errorBox}>
@@ -295,27 +290,29 @@ function CitySearch({
           </button>
         </div>
       )}
-      {showEmpty && !error && <p className={styles.empty}>Город не найден</p>}
+      {showEmpty && <p className={styles.empty}>Город не найден</p>}
 
-      <ul className={styles.list}>
-        {cities.map((city) => (
-          <li
-            key={city.code}
-            className={styles.cityItem}
-            onClick={() => onSelectCity(city)}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") onSelectCity(city);
-            }}
-          >
-            <span className={styles.cityName}>{city.city}</span>
-            {city.region && (
-              <span className={styles.cityRegion}>{city.region}</span>
-            )}
-          </li>
-        ))}
-      </ul>
+      {!loading && cities.length > 0 && (
+        <ul className={styles.list}>
+          {cities.map((city) => (
+            <li
+              key={city.code}
+              className={styles.cityItem}
+              onClick={() => onSelectCity(city)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") onSelectCity(city);
+              }}
+            >
+              <span className={styles.cityName}>{city.city}</span>
+              {city.region && (
+                <span className={styles.cityRegion}>{city.region}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
     </>
   );
 }

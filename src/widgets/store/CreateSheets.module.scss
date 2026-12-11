@@ -9,6 +9,8 @@
 
 .sheet {
   position: fixed;
+  will-change: transform;
+  backface-visibility: hidden;
   left: 0;
   right: 0;
   bottom: 0;
@@ -181,42 +183,60 @@
   margin-bottom: 12px;
 }
 
-.gallerySwiper {
+.galleryTrack {
   width: 100%;
   aspect-ratio: 4 / 3;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  background: $bg-surface-secondary;
 
-  :global(.swiper-slide) {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: $bg-surface-secondary;
+  &::-webkit-scrollbar {
+    display: none;
   }
+}
 
-  :global(.swiper-pagination) {
-    position: absolute;
-    bottom: 10px;
-    left: 0;
-    right: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
+.gallerySlide {
+  flex: 0 0 100%;
+  min-width: 100%;
+  height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: $bg-surface-secondary;
+}
 
-  :global(.swiper-pagination-bullet) {
-    width: 5px;
-    height: 5px;
-    border-radius: 3px;
-    background: var(--text-primary);
-    opacity: 0.6;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-    margin: 0 3px;
-    transition: all 0.25s ease;
-  }
+.galleryDots {
+  position: absolute;
+  bottom: 10px;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  pointer-events: none;
+}
 
-  :global(.swiper-pagination-bullet-active) {
-    opacity: 1;
-    width: 15px;
-  }
+.galleryDot,
+.galleryDotActive {
+  width: 5px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--text-primary);
+  opacity: 0.6;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  transition: width 0.2s ease, opacity 0.2s ease;
+}
+
+.galleryDotActive {
+  opacity: 1;
+  width: 15px;
 }
 
 .galleryImage {

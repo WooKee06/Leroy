@@ -1,5 +1,5 @@
-import { AnimatePresence, motion } from "framer-motion";
 import { FiCheck, FiLoader, FiMapPin, FiPackage, FiTruck, FiX } from "react-icons/fi";
+import ModalSheet from "@shared/ui/ModalSheet/ModalSheet";
 import type { RawSellerOrder } from "@shared/api/models";
 import { statusInfo } from "@shared/lib/orders";
 import styles from "./SellerOrderSheet.module.scss";
@@ -43,34 +43,19 @@ export default function SellerOrderSheet({
   onStatusChange,
   loading,
 }: Props) {
-  if (!order) return null;
-
-  const actions = SELLER_ACTIONS[order.status] ?? [];
-  const user = order.order?.user;
-  const items = order.items ?? [];
+  const actions = order ? (SELLER_ACTIONS[order.status] ?? []) : [];
+  const user = order?.order?.user;
+  const items = order?.items ?? [];
 
   return (
-    <AnimatePresence>
-      {order && (
-        <>
-          <motion.div
-            className={styles.backdrop}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={onClose}
-            aria-hidden="true"
-          />
-          <motion.div
-            className={styles.sheet}
-            role="dialog"
-            aria-modal="true"
-            aria-label={`Заказ №${order.order?.orderNumber}`}
-            initial={{ y: "100%", scale: 0.98 }}
-            animate={{ y: 0, scale: 1 }}
-            exit={{ y: "100%", scale: 0.98 }}
-            transition={{ type: "spring", stiffness: 320, damping: 34 }}
-          >
+    <ModalSheet
+      open={!!order}
+      onClose={onClose}
+      ariaLabel={order ? `Заказ №${order.order?.orderNumber}` : "Заказ"}
+      className={styles.sheet}
+      zIndex={100}
+    >
+      {order && (<>
             <div className={styles.handle} />
             <button
               className={styles.closeBtn}
@@ -221,9 +206,7 @@ export default function SellerOrderSheet({
                 ))}
               </div>
             )}
-          </motion.div>
-        </>
-      )}
-    </AnimatePresence>
+      </>)}
+    </ModalSheet>
   );
 }

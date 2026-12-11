@@ -61,8 +61,7 @@
   z-index: 10;
   padding: 5px 10px;
   color: #fff;
-  background: rgba(168, 168, 168, 0.21);
-  backdrop-filter: blur(15px);
+  background: rgba(70, 70, 70, 0.42);
   border-radius: 12px;
 }
 
@@ -162,8 +161,7 @@
   align-items: center;
   justify-content: center;
   color: #fff;
-  background: rgb(168 168 168 / 21%);
-  backdrop-filter: blur(15px);
+  background: rgba(70, 70, 70, 0.42);
   transition: transform 0.14s ease;
 
   &:active {

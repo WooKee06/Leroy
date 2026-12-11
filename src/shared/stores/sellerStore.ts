@@ -48,8 +48,11 @@ class SellerStore {
     if (this.loaded && !force) return;
     if (this.loading) {
       await this.loadPromise;
-      return;
+      // If a forced refresh was requested while a load was in flight,
+      // run one more load so we don't miss just-created/updated data.
+      if (!force || this.loading) return;
     }
+    if (this.loading) return;
 
     this.loading = true;
     const promise = this.loadCore();

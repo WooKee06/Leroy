@@ -23,6 +23,14 @@ class CartStore {
     makeAutoObservable(this);
   }
 
+  get cartProductIds(): Set<string> {
+    return new Set(this.items.map((i) => i.product.id));
+  }
+
+  isInCart(productId: string): boolean {
+    return this.cartProductIds.has(productId);
+  }
+
   private get shopId(): string | null {
     return getAuthToken();
   }

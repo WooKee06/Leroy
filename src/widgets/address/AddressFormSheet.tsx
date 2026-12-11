@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import ModalSheet from '@shared/ui/ModalSheet/ModalSheet';
 import { observer } from 'mobx-react-lite';
 import { FiX } from 'react-icons/fi';
 import {
@@ -187,25 +187,13 @@ function AddressFormSheet() {
   };
 
   return (
-    <AnimatePresence>
-      {addressStore.formOpen && (
-        <>
-          <motion.div
-            className={styles.backdrop}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => addressStore.closeForm()}
-          />
-          <motion.div
-            className={styles.sheet}
-            initial={{ y: '100%', scale: 0.98 }}
-            animate={{ y: 0, scale: 1 }}
-            exit={{ y: '100%', scale: 0.98 }}
-            transition={{ type: 'spring', stiffness: 320, damping: 34 }}
-            role="dialog"
-            aria-modal="true"
-          >
+    <ModalSheet
+      open={addressStore.formOpen}
+      onClose={() => addressStore.closeForm()}
+      ariaLabel={addressStore.editingId ? 'Редактирование адреса' : 'Новый адрес'}
+      className={styles.sheet}
+      zIndex={100}
+    >
             <div className={styles.handle} />
             <button
               className={styles.close}
@@ -323,10 +311,7 @@ function AddressFormSheet() {
                   ? 'Сохранить'
                   : 'Добавить адрес'}
             </button>
-          </motion.div>
-        </>
-      )}
-    </AnimatePresence>
+    </ModalSheet>
   );
 }
 
