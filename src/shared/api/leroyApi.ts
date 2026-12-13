@@ -1,4 +1,5 @@
 import { http } from "./client";
+import { compressImage } from "@shared/lib/compressImage";
 import type {
   AddressDto,
   AdminAuditLogDto,
@@ -402,14 +403,19 @@ export const leroyApi = {
     size: number;
     mimetype: string;
   }> {
-    const form = new FormData();
-    form.append("file", file);
-    return http.postForm<{
-      url: string;
-      originalName: string;
-      size: number;
-      mimetype: string;
-    }>("/upload", form);
+    // Все картинки жмутся на клиенте до отправки: длинная сторона ≤1600px,
+    // webp с fallback. Иначе «сырые» фото по 10+ МБ умирают на слабых
+    // сетях/прокси ещё до того, как сервер их увидит.
+    return compressImage(file).then((optimized) => {
+      const form = new FormData();
+      form.append("file", optimized);
+      return http.postForm<{
+        url: string;
+        originalName: string;
+        size: number;
+        mimetype: string;
+      }>("/upload", form);
+    });
   },
 
   createProduct(dto: {
