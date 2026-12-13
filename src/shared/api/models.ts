@@ -614,6 +614,15 @@ export interface PayoutMethodDto {
   createdAt: string;
 }
 
+/** GET /seller/payout-methods: список + конфиг привязки (виджет ЮKassa). */
+export interface PayoutMethodsConfigDto {
+  items: PayoutMethodDto[];
+  /** live: привязка карты через виджет; mock: по номеру карты (e2e). */
+  mode: "mock" | "live";
+  /** agentId шлюза выплат — публичное значение для инициализации виджета. */
+  gatewayId: string;
+}
+
 export interface PayoutRequestResultDto extends PayoutDto {
   /** Итог авто-отправки в шлюз (у старых серверов поле отсутствует). */
   autoPayout?: {

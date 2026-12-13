@@ -3,7 +3,7 @@ import styles from "./Balance.module.scss";
 import { FiDollarSign, FiPlus, FiTrash2, FiX } from "react-icons/fi";
 import { PayoutRow } from "./PayoutRow";
 import Skeleton from "@/shared/ui/Skeleton";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { observer } from "mobx-react-lite";
 import { leroyApi } from "@shared/api/leroyApi";
 import type {
@@ -11,6 +11,8 @@ import type {
   PayoutMethodType,
   WalletTransactionDto,
 } from "@shared/api/models";
+import type { PayoutWidgetResult } from "./PayoutCardWidget";
+import PayoutCardWidget from "./PayoutCardWidget";
 
 type Props = {
   formatMoney: (value: number | string) => string;
@@ -70,11 +72,44 @@ const MethodsBlock = observer(() => {
   const [formError, setFormError] = useState("");
   const [saving, setSaving] = useState(false);
 
+  // Режим привязки: live — виджет ЮKassa (токен), mock — номер карты (e2e).
+  const mode = sellerStore.payoutMode;
+  const gatewayId = sellerStore.payoutGatewayId;
+  const useWidget = mode === "live" && type === "bank_card";
+  const holderRef = useRef(holder);
+  holderRef.current = holder;
+
   const methods = sellerStore.payoutMethods;
   const loading = sellerStore.payoutMethodsLoading;
 
   useEffect(() => {
     void sellerStore.loadPayoutMethods();
+  }, []);
+
+  /** Привязка по токену из виджета: PAN на сервер не попадает вовсе. */
+  const bindFromWidget = useCallback(async (result: PayoutWidgetResult) => {
+    setSaving(true);
+    setFormError("");
+    try {
+      await sellerStore.addPayoutMethod({
+        type: "bank_card",
+        externalToken: result.payoutToken,
+        maskedLast4: result.last4,
+        holderName: holderRef.current.trim() || undefined,
+      });
+      setHolder("");
+      setFormOpen(false);
+    } catch (e) {
+      setFormError(
+        e instanceof Error && e.message ? e.message : "Не удалось привязать карту",
+      );
+    } finally {
+      setSaving(false);
+    }
+  }, []);
+
+  const onWidgetError = useCallback((message: string) => {
+    setFormError(message);
   }, []);
 
   const submit = async () => {
@@ -197,19 +232,33 @@ const MethodsBlock = observer(() => {
             ))}
           </div>
 
-          <input
-            className={styles.input}
-            inputMode="numeric"
-            autoComplete="off"
-            placeholder={
-              type === "yoo_money" ? "4100…" : "Номер карты"
-            }
-            value={formatNumber(number)}
-            onChange={(e) => {
-              setNumber(e.target.value);
-              setFormError("");
-            }}
-          />
+          {useWidget ? (
+            gatewayId ? (
+              <PayoutCardWidget
+                gatewayId={gatewayId}
+                onToken={(result) => void bindFromWidget(result)}
+                onError={onWidgetError}
+              />
+            ) : (
+              <p className={styles.payoutError}>
+                Шлюз выплат не настроен. Сообщите администрации магазина.
+              </p>
+            )
+          ) : (
+            <input
+              className={styles.input}
+              inputMode="numeric"
+              autoComplete="off"
+              placeholder={
+                type === "yoo_money" ? "4100…" : "Номер карты"
+              }
+              value={formatNumber(number)}
+              onChange={(e) => {
+                setNumber(e.target.value);
+                setFormError("");
+              }}
+            />
+          )}
           {type === "bank_card" && (
             <input
               className={styles.input}
@@ -222,15 +271,20 @@ const MethodsBlock = observer(() => {
 
           {formError && <p className={styles.payoutError}>{formError}</p>}
 
-          <button
-            type="button"
-            className={styles.payoutBtn}
-            disabled={saving || !number}
-            onClick={() => void submit()}
-          >
-            <FiPlus size={16} />
-            {saving ? "Привязываем…" : "Привязать"}
-          </button>
+          {!useWidget && (
+            <button
+              type="button"
+              className={styles.payoutBtn}
+              disabled={saving || !number}
+              onClick={() => void submit()}
+            >
+              <FiPlus size={16} />
+              {saving ? "Привязываем…" : "Привязать"}
+            </button>
+          )}
+          {useWidget && saving && (
+            <p className={styles.payoutSuccess}>Привязываем карту…</p>
+          )}
         </div>
       ) : (
         <button

@@ -37,6 +37,7 @@ import type {
   PayoutDto,
   PayoutMethodDto,
   PayoutMethodType,
+  PayoutMethodsConfigDto,
   PayoutRequestResultDto,
   ProductDto,
   ReviewDto,
@@ -266,8 +267,8 @@ export const leroyApi = {
 
   // ── Способы вывода средств ────────────────────────────────────────────────
 
-  getPayoutMethods(): Promise<PayoutMethodDto[]> {
-    return http.get<PayoutMethodDto[]>("/seller/payout-methods");
+  getPayoutMethods(): Promise<PayoutMethodsConfigDto> {
+    return http.get<PayoutMethodsConfigDto>("/seller/payout-methods");
   },
 
   createPayoutMethod(body: {

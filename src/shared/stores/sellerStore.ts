@@ -24,6 +24,10 @@ class SellerStore {
   orders: RawSellerOrder[] = [];
   /** Способы вывода средств (привязанные карты/кошельки). */
   payoutMethods: PayoutMethodDto[] = [];
+  /** Режим привязки: live — виджет ЮKassa, mock — номер карты (e2e). */
+  payoutMode: "mock" | "live" = "live";
+  /** agentId шлюза выплат для инициализации виджета на фронте. */
+  payoutGatewayId = "";
 
   loaded = false;
   loading = false;
@@ -168,9 +172,11 @@ class SellerStore {
     if (this.payoutMethodsLoading) return;
     this.payoutMethodsLoading = true;
     try {
-      const methods = await leroyApi.getPayoutMethods();
+      const config = await leroyApi.getPayoutMethods();
       runInAction(() => {
-        this.payoutMethods = methods;
+        this.payoutMethods = config.items;
+        this.payoutMode = config.mode;
+        this.payoutGatewayId = config.gatewayId;
       });
     } catch {
       // Пустой список — продавец увидит форму привязки.
@@ -185,6 +191,10 @@ class SellerStore {
     type: PayoutMethodType;
     holderName?: string;
     cardNumber?: string;
+    /** Синоним карты из виджета ЮKassa (live-режим). */
+    externalToken?: string;
+    /** Последние 4 цифры вместе с токеном (для маски). */
+    maskedLast4?: string;
   }): Promise<PayoutMethodDto> {
     const created = await leroyApi.createPayoutMethod(body);
     runInAction(() => {
