@@ -14,6 +14,11 @@ import type { WalletTransactionDto } from "@shared/api/models";
 import { leroyApi } from "@shared/api/leroyApi";
 import { accountStore } from "@shared/stores/accountStore";
 import {
+  getReceiptEmail,
+  isValidReceiptEmail,
+  saveReceiptEmail,
+} from "@shared/lib/receiptContact";
+import {
   formatSignedWalletAmount,
   formatWalletAmount,
   formatWalletDate,
@@ -57,7 +62,7 @@ const BalancePage = observer(function BalancePage() {
   );
   const [error, setError] = useState("");
   /** Email для чека 54-ФЗ (передаётся в ЮKassa на API-платежах). */
-  const [receiptEmail, setReceiptEmail] = useState("");
+  const [receiptEmail, setReceiptEmail] = useState(() => getReceiptEmail());
 
   const [transactions, setTransactions] = useState<WalletTransactionDto[]>([]);
   const [txLoading, setTxLoading] = useState(true);
@@ -205,8 +210,15 @@ const BalancePage = observer(function BalancePage() {
         return;
       }
 
+      const email = receiptEmail.trim();
+      if (!isValidReceiptEmail(email)) {
+        setError("Укажите корректный email для чека");
+        setSubmitting(false);
+        return;
+      }
+      saveReceiptEmail(email);
       const topUp = await leroyApi.createTopUp(selected, "yookassa", {
-        email: receiptEmail.trim() || undefined,
+        email,
       });
       if (!topUp.confirmationUrl) {
         throw new Error("ЮKassa не вернула ссылку на оплату");

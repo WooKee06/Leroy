@@ -676,10 +676,17 @@ export const leroyApi = {
   pay(
     order: OrderView,
     provider: "balance" | "mock" | "stars" | "yookassa" = "balance",
+    contact?: { email?: string; phone?: string },
   ): Promise<PaymentView> {
     return http.post<PaymentView>("/payments", {
       orderId: order.id,
       provider,
+      ...(provider === "yookassa" && contact?.email
+        ? { email: contact.email }
+        : {}),
+      ...(provider === "yookassa" && contact?.phone
+        ? { phone: contact.phone }
+        : {}),
     });
   },
 
