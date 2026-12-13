@@ -322,17 +322,18 @@ const BalancePage = observer(function BalancePage() {
             {error && <p className={styles.error}>{error}</p>}
             {result.status === "awaiting" && (
               <>
-                {result.confirmationUrl && (
-                  <a
-                    className={styles.confirmBtn}
-                    href={result.confirmationUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Перейти к оплате
-                    <FiArrowRight size={16} />
-                  </a>
-                )}
+                {result.confirmationUrl &&
+                  /^https:\/\//i.test(result.confirmationUrl) && (
+                    <a
+                      className={styles.confirmBtn}
+                      href={result.confirmationUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Перейти к оплате
+                      <FiArrowRight size={16} />
+                    </a>
+                  )}
                 <button
                   type="button"
                   className={styles.checkBtn}

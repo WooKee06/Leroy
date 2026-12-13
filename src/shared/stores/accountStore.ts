@@ -59,7 +59,15 @@ class AccountStore {
 
   constructor() {
     makeAutoObservable(this);
+    // API-клиент сообщает об отклонённом токене (401 при живом токене):
+    // разлогиниваемся и показываем вход заново.
+    window.addEventListener('leroy:unauthorized', this.handleUnauthorized);
   }
+
+  private handleUnauthorized = () => {
+    this.logout();
+    this.openLoginPrompt();
+  };
 
   initialize() {
     if (this.initialized || this.initializing) return;

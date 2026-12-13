@@ -246,6 +246,13 @@
   margin-bottom: $space-lg;
 }
 
+.loadMoreSpinner {
+  margin: $space-xl 0 0;
+  text-align: center;
+  font-size: 13px;
+  color: $text-secondary;
+}
+
 .storesBlock {
   margin-top: $space-xl;
 }

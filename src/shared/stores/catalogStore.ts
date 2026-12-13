@@ -11,6 +11,10 @@ class CatalogStore {
   loading = false;
   /** Set when the last load failed. Prevents auto-retry loops on mount. */
   error: string | null = null;
+  /** Пагинация каталога для бесконечной подгрузки. */
+  productsPage = 1;
+  productsTotalPages = 1;
+  productsLoadingMore = false;
 
   constructor() {
     makeAutoObservable(this);
@@ -33,6 +37,8 @@ class CatalogStore {
         this.products = productPage.items
           .map((p) => mapProduct(p))
           .filter((p) => Boolean(p.id));
+        this.productsPage = productPage.page;
+        this.productsTotalPages = productPage.totalPages;
         this.categories = categoryList.map((c) => ({
           id: c.slug || c.id,
           name: c.name,
@@ -69,6 +75,39 @@ class CatalogStore {
     return this.products.length > 0
       ? this.products.filter((p) => p.isFeatured)
       : [];
+  }
+
+  get hasMoreProducts(): boolean {
+    return this.productsPage < this.productsTotalPages;
+  }
+
+  /** Подгружает следующую страницу каталога (бесконечный скролл). */
+  async loadMoreProducts(): Promise<void> {
+    if (this.loading || this.productsLoadingMore) return;
+    if (!this.hasMoreProducts) return;
+    this.productsLoadingMore = true;
+    try {
+      const next = await leroyApi.products({
+        sort: 'popular',
+        limit: 20,
+        page: this.productsPage + 1,
+      });
+      runInAction(() => {
+        const mapped = next.items
+          .map((p) => mapProduct(p))
+          .filter((p) => Boolean(p.id));
+        const known = new Set(this.products.map((p) => p.id));
+        this.products = [...this.products, ...mapped.filter((p) => !known.has(p.id))];
+        this.productsPage = next.page;
+        this.productsTotalPages = next.totalPages;
+      });
+    } catch {
+      // Тихо: пользователь просто может проскроллить ещё раз.
+    } finally {
+      runInAction(() => {
+        this.productsLoadingMore = false;
+      });
+    }
   }
 }
 

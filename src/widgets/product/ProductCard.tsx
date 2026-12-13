@@ -6,6 +6,7 @@ import type { Product } from "@shared/api/models";
 import { quickViewStore } from "@shared/stores/quickViewStore";
 import { favoritesStore } from "@shared/stores/favoritesStore";
 import { cartStore } from "@shared/stores/cartStore";
+import { buildImageVariants } from "@shared/lib/imageVariants";
 import styles from "./ProductCard.module.scss";
 
 interface Props {
@@ -15,6 +16,20 @@ interface Props {
 }
 
 const DEBOUNCE_MS = 300;
+
+/** Ширины candidates для srcSet под размер варианта карточки. */
+const IMAGE_WIDTHS: Record<Props["variant"], number[]> = {
+  large: [736, 1200],
+  medium: [474, 736],
+  small: [236, 474],
+};
+
+/** sizes: сколько места картинка занимает в сетке на разных экранах. */
+const IMAGE_SIZES: Record<Props["variant"], string> = {
+  large: "80vw",
+  medium: "(max-width: 767px) 50vw, (max-width: 1199px) 33vw, 25vw",
+  small: "(max-width: 767px) 45vw, 220px",
+};
 
 type PendingAction = "add" | "remove";
 
@@ -103,12 +118,19 @@ function ProductCard({ product, variant, showSeller = false }: Props) {
     }, DEBOUNCE_MS);
   };
 
+  const variants = buildImageVariants(
+    product.images[0],
+    IMAGE_WIDTHS[variant],
+  );
+
   return (
     <div className={cardClass} onClick={open}>
       <div className={styles.imageWrap}>
         <div className={styles.imageBox}>
           <img
-            src={product.images[0]}
+            src={variants?.src ?? product.images[0]}
+            srcSet={variants?.srcSet}
+            sizes={IMAGE_SIZES[variant]}
             alt={product.name}
             className={styles.image}
             loading="lazy"

@@ -34,6 +34,13 @@
       crossorigin
     />
     <title>Avelon Marketplace</title>
+    <!-- Основные хосты картинок товаров: согреваем соединение заранее,
+         чтобы первые карточки не ждали TCP+TLS. -->
+    <link rel="preconnect" href="https://i.pinimg.com" />
+    <link
+      rel="preconnect"
+      href="https://pub-ac957f695dd74378a4f8bb8a94466193.r2.dev"
+    />
     <!-- Статичный splash: виден сразу, пока грузится JS-бандл. React заменит
          его при монтировании, так что белого экрана при старте нет. -->
     <style>

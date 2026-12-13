@@ -11,6 +11,7 @@ import {
   type Product,
 } from "@shared/api/models";
 import PageContainer from "@shared/ui/PageContainer";
+import { useInfiniteScroll } from "@/shared/lib/hooks/useInfiniteScroll";
 
 import SearchBar from "@shared/ui/SearchBar";
 import Skeleton from "@shared/ui/Skeleton";
@@ -247,6 +248,18 @@ const DiscoverPage = observer(function DiscoverPage() {
 
   const isSearching = query.trim() !== "";
   const source = isSearching ? results : catalogStore.products;
+
+  // Бесконечная подгрузка каталога: работает в обычном режиме и с
+  // фильтрами/категорией (догруженные товары проходят локальный отбор),
+  // но не в режиме серверного поиска — там своя выдача.
+  const loadMoreProducts = useCallback(() => {
+    if (isSearching) return;
+    void catalogStore.loadMoreProducts();
+  }, [isSearching]);
+  const sentinelRef = useInfiniteScroll(
+    loadMoreProducts,
+    !isSearching && catalogStore.hasMoreProducts,
+  );
 
   const filtered = useMemo(
     () => applyProductFilters(source, filters, isSearching ? "all" : active),
@@ -533,6 +546,10 @@ const DiscoverPage = observer(function DiscoverPage() {
                   : "Популярное"}
             </h2>
             <FeaturedProducts products={filtered} variant="grid" />
+            <div ref={sentinelRef} />
+            {catalogStore.productsLoadingMore && (
+              <p className={styles.loadMoreSpinner}>Загрузка…</p>
+            )}
           </section>
         ) : (
           <div className={styles.empty}>

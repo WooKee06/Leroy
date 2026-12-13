@@ -12,6 +12,15 @@ dist
 dist-ssr
 *.local
 
+# Bundle analysis artifacts
+stats.html
+
+# Local env files (committed .env.development/.env.production contain
+# only public VITE_* values — never put secrets in VITE_* vars, they
+# end up in the client bundle anyway)
+.env.local
+.env.*.local
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

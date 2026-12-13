@@ -89,6 +89,12 @@ async function request<T>(path: string, options: RequestOptions): Promise<T> {
   }
 
   if (!res.ok) {
+    // Истёкший/отозванный токен: чистим сессию и сообщаем об этом,
+    // иначе клиент циклит запросы с «мёртвым» токеном вечно.
+    if (res.status === 401 && getAuthToken()) {
+      setAuthToken(null);
+      window.dispatchEvent(new CustomEvent("leroy:unauthorized"));
+    }
     const data = body as { message?: string | string[] } | null;
     const message = Array.isArray(data?.message)
       ? data!.message.join(", ")

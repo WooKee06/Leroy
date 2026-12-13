@@ -8,6 +8,7 @@ import { cartStore } from "@shared/stores/cartStore";
 import { favoritesStore } from "@shared/stores/favoritesStore";
 import FavoriteButton from "@shared/ui/FavoriteButton";
 import ModalSheet from "@shared/ui/ModalSheet/ModalSheet";
+import { buildImageVariants } from "@shared/lib/imageVariants";
 import styles from "./ProductQuickView.module.scss";
 
 function QuickViewGallery({ product }: { product: Product }) {
@@ -30,17 +31,22 @@ function QuickViewGallery({ product }: { product: Product }) {
   return (
     <div className={styles.galleryWrap}>
       <div ref={trackRef} className={styles.gallery} onScroll={handleScroll}>
-        {product.images.map((src, i) => (
-          <div className={styles.gallerySlide} key={i}>
-            <img
-              className={styles.image}
-              src={src}
-              alt={`${product.name} — фото ${i + 1}`}
-              loading={i === 0 ? "eager" : "lazy"}
-              decoding="async"
-            />
-          </div>
-        ))}
+        {product.images.map((src, i) => {
+          const variants = buildImageVariants(src, [736, 1200]);
+          return (
+            <div className={styles.gallerySlide} key={i}>
+              <img
+                className={styles.image}
+                src={variants?.src ?? src}
+                srcSet={variants?.srcSet}
+                sizes="(max-width: 767px) 100vw, 480px"
+                alt={`${product.name} — фото ${i + 1}`}
+                loading={i === 0 ? "eager" : "lazy"}
+                decoding="async"
+              />
+            </div>
+          );
+        })}
       </div>
 
       {product.images.length > 1 && (
