@@ -19,6 +19,23 @@ if (tg) {
     onActivated: () => void sellerStore.loadOrders(true),
   });
 
+  // Запуск из кнопки меню чата («Открыть Avelon» внизу) открывает приложение
+  // в компактном окне, в отличие от Main Mini App из профиля бота. Просим тот
+  // же фуллскрин (Bot API 8.0+); клиенты постарше и запуски, где фуллскрин
+  // недоступен, это просто игнорируют — окно остаётся как было.
+  if (tg.isVersionAtLeast?.("8.0")) {
+    try {
+      tg.requestFullscreen?.();
+    } catch {
+      /* fullscreen не поддержан для этого способа запуска */
+    }
+    // В фуллскрине шапка прозрачная: задаём цвет, чтобы статус-бар
+    // оставался контрастным.
+    tg.onEvent("fullscreenChanged", () => {
+      tg.setHeaderColor?.("bg_color");
+    });
+  }
+
   const webApp = tg as typeof tg & {
     disableVerticalSwipes?: () => void;
   };

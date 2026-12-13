@@ -26,6 +26,12 @@ interface TelegramWebApp {
   expand: () => void;
   close: () => void;
   colorScheme?: "light" | "dark";
+  /** Bot API 8.0+. */
+  isVersionAtLeast?: (version: string) => boolean;
+  /** Bot API 8.0+. Старые клиенты метода не имеют — вызываем опционально. */
+  requestFullscreen?: () => void;
+  /** Bot API 6.1+. */
+  setHeaderColor?: (color: string) => void;
 }
 
 declare global {
