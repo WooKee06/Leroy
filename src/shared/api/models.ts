@@ -601,11 +601,33 @@ export interface SellerBalanceDto {
   recentPayouts: PayoutDto[];
 }
 
+export type PayoutMethodType = "bank_card" | "yoo_money" | "sbp";
+
+/** Способ вывода: наружу отдаётся только маска, PAN не покидает шлюз. */
+export interface PayoutMethodDto {
+  id: string;
+  storeId: string;
+  type: PayoutMethodType;
+  holderName: string | null;
+  maskedNumber: string;
+  isDefault: boolean;
+  createdAt: string;
+}
+
+export interface PayoutRequestResultDto extends PayoutDto {
+  /** Итог авто-отправки в шлюз (у старых серверов поле отсутствует). */
+  autoPayout?: {
+    state: "sent" | "manual" | "skipped";
+    message?: string;
+  };
+}
+
 export interface PayoutDto {
   id: string;
   storeId: string;
   amount: number | string;
   status: "pending" | "processing" | "completed" | "failed";
+  failureReason?: string | null;
   createdAt: string;
 }
 

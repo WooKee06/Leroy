@@ -1,6 +1,8 @@
 import { makeAutoObservable, runInAction } from "mobx";
 import type {
   ProductDto,
+  PayoutMethodDto,
+  PayoutMethodType,
   RawSellerOrder,
   Seller,
   SellerAnalyticsDto,
@@ -20,6 +22,8 @@ class SellerStore {
   balance: SellerBalanceDto | null = null;
   analytics: SellerAnalyticsDto | null = null;
   orders: RawSellerOrder[] = [];
+  /** Способы вывода средств (привязанные карты/кошельки). */
+  payoutMethods: PayoutMethodDto[] = [];
 
   loaded = false;
   loading = false;
@@ -28,6 +32,7 @@ class SellerStore {
   deliveryConfigured = true;
 
   balanceLoading = false;
+  payoutMethodsLoading = false;
   analyticsLoading = false;
   ordersLoading = false;
 
@@ -153,6 +158,63 @@ class SellerStore {
         this.balancePromise = null;
       });
     }
+  }
+
+  // ── Способы вывода средств ────────────────────────────────────────────────
+
+  async loadPayoutMethods(force = false) {
+    if (!this.available) return;
+    if (this.payoutMethods.length > 0 && !force) return;
+    if (this.payoutMethodsLoading) return;
+    this.payoutMethodsLoading = true;
+    try {
+      const methods = await leroyApi.getPayoutMethods();
+      runInAction(() => {
+        this.payoutMethods = methods;
+      });
+    } catch {
+      // Пустой список — продавец увидит форму привязки.
+    } finally {
+      runInAction(() => {
+        this.payoutMethodsLoading = false;
+      });
+    }
+  }
+
+  async addPayoutMethod(body: {
+    type: PayoutMethodType;
+    holderName?: string;
+    cardNumber?: string;
+  }): Promise<PayoutMethodDto> {
+    const created = await leroyApi.createPayoutMethod(body);
+    runInAction(() => {
+      if (created.isDefault) {
+        this.payoutMethods = [
+          created,
+          ...this.payoutMethods.map((m) => ({ ...m, isDefault: false })),
+        ];
+      } else {
+        this.payoutMethods = [created, ...this.payoutMethods];
+      }
+    });
+    return created;
+  }
+
+  async removePayoutMethod(id: string): Promise<void> {
+    await leroyApi.deletePayoutMethod(id);
+    runInAction(() => {
+      this.payoutMethods = this.payoutMethods.filter((m) => m.id !== id);
+    });
+  }
+
+  async makeDefaultPayoutMethod(id: string): Promise<void> {
+    await leroyApi.setDefaultPayoutMethod(id, true);
+    runInAction(() => {
+      this.payoutMethods = this.payoutMethods.map((m) => ({
+        ...m,
+        isDefault: m.id === id,
+      }));
+    });
   }
 
   async loadAnalytics(period: "day" | "week" | "month" = "month") {

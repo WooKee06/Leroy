@@ -9,6 +9,7 @@ export function PayoutRow({
     id: string;
     amount: number | string;
     status: string;
+    failureReason?: string | null;
     createdAt: string;
   };
   formatMoney: (value: number | string) => string;
@@ -18,8 +19,12 @@ export function PayoutRow({
     pending: "В очереди",
     processing: "В обработке",
     completed: "Выплачено",
-    failed: "Ошибка",
+    failed: "Не удалось",
   };
+  const label =
+    payout.status === "failed" && payout.failureReason
+      ? `${statusLabels.failed} — ${payout.failureReason}`
+      : (statusLabels[payout.status] ?? payout.status);
   return (
     <div className={styles.recentRow}>
       <span className={styles.recentAmount}>{formatMoney(payout.amount)}</span>
@@ -34,7 +39,7 @@ export function PayoutRow({
                 : "#f5a623",
         }}
       >
-        {statusLabels[payout.status] ?? payout.status}
+        {label}
       </span>
       <span className={styles.recentDate}>{formatDate(payout.createdAt)}</span>
     </div>

@@ -1,19 +1,263 @@
 import { sellerStore } from "@/shared/stores/sellerStore";
 import styles from "./Balance.module.scss";
-import { FiDollarSign } from "react-icons/fi";
+import { FiDollarSign, FiPlus, FiTrash2, FiX } from "react-icons/fi";
 import { PayoutRow } from "./PayoutRow";
 import Skeleton from "@/shared/ui/Skeleton";
 import { useEffect, useState } from "react";
+import { observer } from "mobx-react-lite";
 import { leroyApi } from "@shared/api/leroyApi";
-import type { WalletTransactionDto } from "@shared/api/models";
+import type {
+  PayoutMethodDto,
+  PayoutMethodType,
+  WalletTransactionDto,
+} from "@shared/api/models";
 
 type Props = {
   formatMoney: (value: number | string) => string;
   formatDate: (value?: string | undefined) => string;
 };
 
+/** Номер карты/кошелька: цифры и пробелы. */
+const formatNumber = (raw: string) =>
+  raw.replace(/[^\d]/g, "").replace(/(\d{4})(?=\d)/g, "$1 ");
+
+/** Проверка Луна (та же, что на сервере). */
+function isLuhnValid(digits: string): boolean {
+  let sum = 0;
+  let double = false;
+  for (let i = digits.length - 1; i >= 0; i--) {
+    let d = digits.charCodeAt(i) - 48;
+    if (d < 0 || d > 9) return false;
+    if (double) {
+      d *= 2;
+      if (d > 9) d -= 9;
+    }
+    sum += d;
+    double = !double;
+  }
+  return sum % 10 === 0;
+}
+
+function validateNumber(type: PayoutMethodType, raw: string): string {
+  const digits = raw.replace(/\D/g, "");
+  if (type === "yoo_money") {
+    if (!/^4100\d{7,12}$/.test(digits)) {
+      return "Номер кошелька ЮMoney должен начинаться с 4100 (11–16 цифр)";
+    }
+    return "";
+  }
+  if (!/^\d+$/.test(digits)) return "Номер карты должен состоять из цифр";
+  if (digits.length < 16 || digits.length > 19) {
+    return "Номер карты должен содержать 16–19 цифр";
+  }
+  const first = digits.charCodeAt(0) - 48;
+  if (first < 2 || first > 6) return "Неизвестный тип карты";
+  if (!isLuhnValid(digits)) return "Неверный номер карты";
+  return "";
+}
+
+const METHOD_LABELS: Record<PayoutMethodType, string> = {
+  bank_card: "Карта",
+  yoo_money: "ЮMoney",
+  sbp: "СБП",
+};
+
+const MethodsBlock = observer(() => {
+  const [formOpen, setFormOpen] = useState(false);
+  const [type, setType] = useState<PayoutMethodType>("bank_card");
+  const [number, setNumber] = useState("");
+  const [holder, setHolder] = useState("");
+  const [formError, setFormError] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  const methods = sellerStore.payoutMethods;
+  const loading = sellerStore.payoutMethodsLoading;
+
+  useEffect(() => {
+    void sellerStore.loadPayoutMethods();
+  }, []);
+
+  const submit = async () => {
+    const error = validateNumber(type, number);
+    if (error) {
+      setFormError(error);
+      return;
+    }
+    setSaving(true);
+    setFormError("");
+    try {
+      await sellerStore.addPayoutMethod({
+        type,
+        cardNumber: number.replace(/\D/g, ""),
+        holderName: holder.trim() || undefined,
+      });
+      setNumber("");
+      setHolder("");
+      setFormOpen(false);
+    } catch (e) {
+      setFormError(
+        e instanceof Error && e.message ? e.message : "Не удалось привязать способ",
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const remove = async (id: string) => {
+    try {
+      await sellerStore.removePayoutMethod(id);
+    } catch {
+      // Ошибка удаления не критична — список обновится при перезагрузке.
+    }
+  };
+
+  const makeDefault = async (id: string) => {
+    try {
+      await sellerStore.makeDefaultPayoutMethod(id);
+    } catch {
+      // ignore
+    }
+  };
+
+  return (
+    <div className={styles.recentList}>
+      <h3 className={styles.sectionTitle}>Способы вывода</h3>
+
+      {loading && methods.length === 0 ? (
+        <div className={styles.recentRow}>
+          <Skeleton width={140} height={16} radius={6} />
+          <Skeleton width={60} height={14} radius={4} />
+        </div>
+      ) : (
+        methods.map((m: PayoutMethodDto) => (
+          <div key={m.id} className={styles.methodRow}>
+            <div className={styles.methodInfo}>
+              <span className={styles.methodTitle}>
+                {METHOD_LABELS[m.type] ?? m.type} {m.maskedNumber}
+              </span>
+              <span className={styles.methodSub}>
+                {m.holderName ? `${m.holderName} · ` : ""}
+                {m.isDefault ? "По умолчанию" : formatDateSafe(m.createdAt)}
+              </span>
+            </div>
+            <div className={styles.methodActions}>
+              {!m.isDefault && (
+                <button
+                  type="button"
+                  className={styles.methodBtn}
+                  onClick={() => void makeDefault(m.id)}
+                >
+                  Сделать основным
+                </button>
+              )}
+              <button
+                type="button"
+                className={styles.methodIconBtn}
+                onClick={() => void remove(m.id)}
+                aria-label="Удалить способ вывода"
+              >
+                <FiTrash2 size={15} />
+              </button>
+            </div>
+          </div>
+        ))
+      )}
+
+      {formOpen ? (
+        <div className={styles.methodForm}>
+          <div className={styles.methodFormHead}>
+            <span className={styles.methodFormTitle}>Привязать способ вывода</span>
+            <button
+              type="button"
+              className={styles.methodIconBtn}
+              onClick={() => {
+                setFormOpen(false);
+                setFormError("");
+              }}
+              aria-label="Отмена"
+            >
+              <FiX size={16} />
+            </button>
+          </div>
+
+          <div className={styles.methodTypeRow}>
+            {(["bank_card", "yoo_money"] as PayoutMethodType[]).map((t) => (
+              <button
+                key={t}
+                type="button"
+                className={type === t ? styles.methodTypeActive : styles.methodType}
+                onClick={() => {
+                  setType(t);
+                  setNumber("");
+                  setFormError("");
+                }}
+              >
+                {METHOD_LABELS[t]}
+              </button>
+            ))}
+          </div>
+
+          <input
+            className={styles.input}
+            inputMode="numeric"
+            autoComplete="off"
+            placeholder={
+              type === "yoo_money" ? "4100…" : "Номер карты"
+            }
+            value={formatNumber(number)}
+            onChange={(e) => {
+              setNumber(e.target.value);
+              setFormError("");
+            }}
+          />
+          {type === "bank_card" && (
+            <input
+              className={styles.input}
+              placeholder="Имя держателя (необязательно)"
+              value={holder}
+              maxLength={128}
+              onChange={(e) => setHolder(e.target.value)}
+            />
+          )}
+
+          {formError && <p className={styles.payoutError}>{formError}</p>}
+
+          <button
+            type="button"
+            className={styles.payoutBtn}
+            disabled={saving || !number}
+            onClick={() => void submit()}
+          >
+            <FiPlus size={16} />
+            {saving ? "Привязываем…" : "Привязать"}
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          className={styles.addMethodBtn}
+          onClick={() => setFormOpen(true)}
+        >
+          <FiPlus size={16} />
+          Привязать карту
+        </button>
+      )}
+    </div>
+  );
+});
+
+/** Дата привязки в подписи способа. */
+function formatDateSafe(iso: string): string {
+  try {
+    return new Date(iso).toLocaleDateString("ru-RU");
+  } catch {
+    return "";
+  }
+}
+
 const Balance = ({ formatMoney, formatDate }: Props) => {
   const [payoutAmount, setPayoutAmount] = useState("");
+  const [payoutMethodId, setPayoutMethodId] = useState("");
   const [payoutLoading, setPayoutLoading] = useState(false);
   const [payoutError, setPayoutError] = useState("");
   const [payoutSuccess, setPayoutSuccess] = useState("");
@@ -21,6 +265,7 @@ const Balance = ({ formatMoney, formatDate }: Props) => {
   const [earningsLoading, setEarningsLoading] = useState(false);
 
   const balance = sellerStore.balance;
+  const methods = sellerStore.payoutMethods;
 
   useEffect(() => {
     let alive = true;
@@ -71,14 +316,29 @@ const Balance = ({ formatMoney, formatDate }: Props) => {
       setPayoutError("Сумма превышает доступный баланс");
       return;
     }
+    if (methods.length > 0 && !payoutMethodId) {
+      setPayoutError("Выберите способ вывода");
+      return;
+    }
 
     setPayoutLoading(true);
     setPayoutError("");
     setPayoutSuccess("");
     try {
-      await leroyApi.requestPayout(amount);
+      const result = await leroyApi.requestPayout(amount, payoutMethodId || undefined);
       setPayoutAmount("");
-      setPayoutSuccess("Запрос на выплату отправлен. Ожидайте обработки.");
+      const state = result.autoPayout?.state;
+      if (state === "sent") {
+        setPayoutSuccess(
+          result.status === "completed"
+            ? "Выплата отправлена на выбранный способ — деньги придут в течение пары минут."
+            : "Заявка отправлена в банк. Статус обновится автоматически.",
+        );
+      } else if (result.autoPayout?.message) {
+        setPayoutSuccess(result.autoPayout.message);
+      } else {
+        setPayoutSuccess("Запрос на выплату отправлен. Ожидайте обработки.");
+      }
       // available и список выплат обновляются с сервера
       await sellerStore.loadBalance(true);
     } catch (e) {
@@ -120,6 +380,29 @@ const Balance = ({ formatMoney, formatDate }: Props) => {
         <span className={styles.metricLabel}>В обработке</span>
       </div>
 
+      {methods.length > 0 && (
+        <div className={styles.payoutForm}>
+          <select
+            className={styles.select}
+            value={payoutMethodId}
+            onChange={(e) => {
+              setPayoutMethodId(e.target.value);
+              setPayoutError("");
+              setPayoutSuccess("");
+            }}
+            aria-label="Способ вывода"
+          >
+            <option value="">Выберите способ вывода</option>
+            {methods.map((m) => (
+              <option key={m.id} value={m.id}>
+                {METHOD_LABELS[m.type] ?? m.type} {m.maskedNumber}
+                {m.isDefault ? " (по умолчанию)" : ""}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+
       <div className={styles.payoutForm}>
         <input
           className={styles.input}
@@ -149,6 +432,8 @@ const Balance = ({ formatMoney, formatDate }: Props) => {
       {payoutSuccess && (
         <p className={styles.payoutSuccess}>{payoutSuccess}</p>
       )}
+
+      <MethodsBlock />
 
       {(earningsLoading || earnings.length > 0) && (
         <div className={styles.recentList}>
@@ -218,4 +503,4 @@ const Balance = ({ formatMoney, formatDate }: Props) => {
   );
 };
 
-export default Balance;
+export default observer(Balance);

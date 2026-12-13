@@ -35,6 +35,9 @@ import type {
   PaymentView,
   PopularCategoryDto,
   PayoutDto,
+  PayoutMethodDto,
+  PayoutMethodType,
+  PayoutRequestResultDto,
   ProductDto,
   ReviewDto,
   SearchResultDto,
@@ -247,12 +250,50 @@ export const leroyApi = {
     });
   },
 
-  requestPayout(amount: number): Promise<PayoutDto> {
-    return http.post<PayoutDto>("/seller/payout", { amount });
+  requestPayout(
+    amount: number,
+    payoutMethodId?: string,
+  ): Promise<PayoutRequestResultDto> {
+    return http.post<PayoutRequestResultDto>("/seller/payout", {
+      amount,
+      ...(payoutMethodId ? { payoutMethodId } : {}),
+    });
   },
 
   sellerPayouts(): Promise<PayoutDto[]> {
     return http.get<PayoutDto[]>("/seller/payouts");
+  },
+
+  // ── Способы вывода средств ────────────────────────────────────────────────
+
+  getPayoutMethods(): Promise<PayoutMethodDto[]> {
+    return http.get<PayoutMethodDto[]>("/seller/payout-methods");
+  },
+
+  createPayoutMethod(body: {
+    type: PayoutMethodType;
+    holderName?: string;
+    /** PAN — только в dev/mock-режиме; в live используется токен виджета. */
+    cardNumber?: string;
+    externalToken?: string;
+    maskedLast4?: string;
+    isDefault?: boolean;
+  }): Promise<PayoutMethodDto> {
+    return http.post<PayoutMethodDto>("/seller/payout-methods", body);
+  },
+
+  deletePayoutMethod(id: string): Promise<{ ok: boolean }> {
+    return http.delete<{ ok: boolean }>(`/seller/payout-methods/${id}`);
+  },
+
+  setDefaultPayoutMethod(
+    id: string,
+    isDefault: boolean,
+  ): Promise<{ id: string; isDefault: boolean }> {
+    return http.patch<{ id: string; isDefault: boolean }>(
+      `/seller/payout-methods/${id}/default`,
+      { isDefault },
+    );
   },
 
   trackAnalytics(events: AnalyticsEventInput[]): Promise<{ success: boolean }> {
@@ -667,10 +708,16 @@ export const leroyApi = {
     return http.get<TopUpDto>(`/wallet/topup/${id}`);
   },
 
-  createTopUp(amount: number, provider: TopUpProvider = "yookassa"): Promise<TopUpDto> {
+  createTopUp(
+    amount: number,
+    provider: TopUpProvider = "yookassa",
+    contact?: { email?: string; phone?: string },
+  ): Promise<TopUpDto> {
     return http.post<TopUpDto>("/wallet/topup", {
       amount,
       provider,
+      ...(contact?.email ? { email: contact.email } : {}),
+      ...(contact?.phone ? { phone: contact.phone } : {}),
     });
   },
 

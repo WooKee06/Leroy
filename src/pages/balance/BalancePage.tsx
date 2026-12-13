@@ -56,6 +56,8 @@ const BalancePage = observer(function BalancePage() {
     localStorage.getItem(PENDING_TOPUP_KEY),
   );
   const [error, setError] = useState("");
+  /** Email для чека 54-ФЗ (передаётся в ЮKassa на API-платежах). */
+  const [receiptEmail, setReceiptEmail] = useState("");
 
   const [transactions, setTransactions] = useState<WalletTransactionDto[]>([]);
   const [txLoading, setTxLoading] = useState(true);
@@ -188,8 +190,7 @@ const BalancePage = observer(function BalancePage() {
       // Dev fast path: manual topup + self-confirm, no YooKassa involved.
       if (DEV_TOPUP) {
         const topUp = await leroyApi.createTopUp(selected, "manual");
-        await leroyApi.confirmTopUp(topUp.id);
-        localStorage.removeItem(PENDING_TOPUP_KEY);
+        await leroyApi.confirmTopUp(topUp.id);        localStorage.removeItem(PENDING_TOPUP_KEY);
         setPendingId(null);
         await accountStore.loadWallet(true);
         try {
@@ -204,7 +205,9 @@ const BalancePage = observer(function BalancePage() {
         return;
       }
 
-      const topUp = await leroyApi.createTopUp(selected, "yookassa");
+      const topUp = await leroyApi.createTopUp(selected, "yookassa", {
+        email: receiptEmail.trim() || undefined,
+      });
       if (!topUp.confirmationUrl) {
         throw new Error("ЮKassa не вернула ссылку на оплату");
       }
@@ -263,6 +266,7 @@ const BalancePage = observer(function BalancePage() {
     setCustom("");
     setResult(null);
     setError("");
+    setReceiptEmail("");
   };
 
   const balanceLoading = accountStore.walletLoading && !accountStore.walletLoaded;
@@ -394,6 +398,19 @@ const BalancePage = observer(function BalancePage() {
                   setCustom(e.target.value.replace(/\D/g, ""));
                   setAmount(null);
                 }}
+              />
+            </label>
+
+            <label className={styles.field}>
+              <span className={styles.fieldLabel}>Email для чека (необязательно)</span>
+              <input
+                className={styles.input}
+                type="email"
+                inputMode="email"
+                autoComplete="email"
+                placeholder="you@example.com"
+                value={receiptEmail}
+                onChange={(e) => setReceiptEmail(e.target.value.trim())}
               />
             </label>
 
