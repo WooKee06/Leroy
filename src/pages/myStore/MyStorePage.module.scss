@@ -1,7 +1,7 @@
 @use "../../app/styles/variables" as *;
 c .page {
   min-height: 100dvh;
-  padding-bottom: var(--bottom-nav-space);
+  padding-bottom: calc(var(--bottom-nav-space) + 24px);
 }
 
 .addBtn {
