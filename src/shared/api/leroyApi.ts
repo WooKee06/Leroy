@@ -209,6 +209,10 @@ export const leroyApi = {
     description?: string;
     logoUrl?: string;
     coverUrl?: string;
+    /** Акцепт оферты — обязателен, сервер отклоняет создание без него. */
+    offerAccepted: boolean;
+    /** Принятая редакция (сервер сверяет с действующей). */
+    offerVersion?: string;
   }): Promise<StoreDto> {
     return http.post<StoreDto>("/stores", dto);
   },

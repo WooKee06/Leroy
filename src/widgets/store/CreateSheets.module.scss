@@ -469,3 +469,33 @@
     max-height: calc(90dvh - 48px);
   }
 }
+
+/* ── Акцепт оферты ─────────────────────────────────────────────────────── */
+.offerRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: $space-md;
+  border-radius: 12px;
+  background: var(--bg-surface-secondary);
+  cursor: pointer;
+
+  input[type='checkbox'] {
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    flex-shrink: 0;
+    accent-color: var(--text-accent);
+  }
+
+  span {
+    font-size: 12px;
+    line-height: 1.5;
+    color: $text-secondary;
+  }
+
+  a {
+    color: var(--text-accent);
+    text-decoration: underline;
+  }
+}

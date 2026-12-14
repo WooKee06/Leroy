@@ -32,6 +32,7 @@ const pageLoaders = {
   gifts: () => import('@pages/gifts/GiftsPage'),
   paymentMethods: () => import('@pages/paymentMethods/PaymentMethodsPage'),
   offer: () => import('@pages/offer/OfferPage'),
+  oferta: () => import('@pages/oferta/OfertaPage'),
   requisites: () => import('@pages/requisites/RequisitesPage'),
   adminLogin: () => import('@pages/admin/AdminLoginPage'),
   adminOverview: () => import('@pages/admin/AdminOverviewPage'),
@@ -67,7 +68,7 @@ const DiscoverPage = lazy(pageLoaders.discover);
 const BalancePage = lazy(pageLoaders.balance);
 const GiftsPage = lazy(pageLoaders.gifts);
 const PaymentMethodsPage = lazy(pageLoaders.paymentMethods);
-const OfferPage = lazy(pageLoaders.offer);
+const OfertaPage = lazy(pageLoaders.oferta);
 const RequisitesPage = lazy(pageLoaders.requisites);
 const AdminLoginPage = lazy(pageLoaders.adminLogin);
 const AdminOverviewPage = lazy(pageLoaders.adminOverview);
@@ -154,7 +155,10 @@ export default function App() {
           <Route path="/product/:id" element={<ProductPage />} />
           <Route path="/store/:id" element={<StorePage />} />
           <Route path="/cart" element={<CartPage />} />
-          <Route path="/offer" element={<OfferPage />} />
+          <Route path="/offer" element={<OfertaPage />} />
+          {/* Публичная оферта: постоянный URL + архивная редакция v1 */}
+          <Route path="/oferta" element={<OfertaPage />} />
+          <Route path="/oferta/v1" element={<OfertaPage />} />
           <Route path="/requisites" element={<RequisitesPage />} />
 
           {/* Действия, требующие аккаунт: избранное, заказы, профиль, баланс и т.д. */}

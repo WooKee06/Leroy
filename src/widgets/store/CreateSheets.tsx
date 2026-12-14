@@ -8,6 +8,7 @@ import { fileUrlFromApi } from "@shared/api/client";
 import type { ProductDto, StoreDto } from "@shared/api/models";
 import ImageCropModal from "@shared/ui/ImageCropModal";
 import ModalSheet from "@shared/ui/ModalSheet/ModalSheet";
+import { CURRENT_OFFER_VERSION } from "@shared/lib/offer";
 import styles from "./CreateSheets.module.scss";
 
 interface SheetProps {
@@ -211,10 +212,16 @@ export const StoreCreateSheet = observer(function StoreCreateSheet({
     setCropRequest(null);
   };
 
+  const [offerAccepted, setOfferAccepted] = useState(false);
+
   const submit = async () => {
     const sellerName = name.trim();
     if (!sellerName) {
       setError("Укажите название магазина");
+      return;
+    }
+    if (!offerAccepted) {
+      setError("Примите условия публичной оферты, чтобы создать магазин");
       return;
     }
     setSaving(true);
@@ -233,10 +240,16 @@ export const StoreCreateSheet = observer(function StoreCreateSheet({
         description: description.trim() || undefined,
         logoUrl,
         coverUrl,
+        offerAccepted,
+        offerVersion: CURRENT_OFFER_VERSION,
       });
       onDone(store);
-    } catch {
-      setError("Не удалось создать магазин. Попробуйте ещё раз");
+    } catch (e) {
+      setError(
+        e instanceof Error && e.message
+          ? e.message
+          : "Не удалось создать магазин. Попробуйте ещё раз",
+      );
     } finally {
       setSaving(false);
     }
@@ -339,10 +352,26 @@ export const StoreCreateSheet = observer(function StoreCreateSheet({
 
             {error && <p className={styles.error}>{error}</p>}
 
+            <label className={styles.offerRow}>
+              <input
+                type="checkbox"
+                checked={offerAccepted}
+                onChange={(e) => setOfferAccepted(e.target.checked)}
+              />
+              <span>
+                С условиями{" "}
+                <a href="/oferta" target="_blank" rel="noreferrer">
+                  публичной оферты № 1
+                </a>{" "}
+                ознакомлен и согласен (акцепт оферты фиксируется вместе с
+                датой и принятой редакцией)
+              </span>
+            </label>
+
             <button
               className={styles.submitBtn}
               onClick={() => void submit()}
-              disabled={saving}
+              disabled={saving || !offerAccepted}
             >
               {saving ? "Создаём…" : "Создать магазин"}
             </button>
