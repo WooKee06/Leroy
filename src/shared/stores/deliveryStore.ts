@@ -109,7 +109,10 @@ class DeliveryStore {
   }
 
   get isFallback(): boolean {
-    if (!this.quote) return true;
+    // Цитата ещё не загружена — расчёта не было, «предварительным» он не
+    // является: баннер об этом рисовать нельзя (иначе «СДЭК недоступен»
+    // мигает при каждом открытии оформления до выбора города).
+    if (!this.quote) return false;
     if (this.quote.fallback) return true;
     return this.sellers.some((s) => s.fallback);
   }

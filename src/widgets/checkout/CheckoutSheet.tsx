@@ -192,11 +192,19 @@ function CheckoutSheet() {
                   {deliveryStore.loading && deliveryStore.quote && (
                     <p className={styles.deliveryHint}>Обновляем расчёт…</p>
                   )}
-                  {!deliveryStore.loading && deliveryStore.isFallback && (
+                  {!deliveryStore.loading && deliveryStore.error && (
                     <p className={styles.deliveryWarn}>
-                      СДЭК временно недоступен. Цена доставки предварительная.
+                      Не удалось рассчитать доставку: {deliveryStore.error}
                     </p>
                   )}
+                  {!deliveryStore.loading &&
+                    !deliveryStore.error &&
+                    deliveryStore.quote?.fallback && (
+                      <p className={styles.deliveryWarn}>
+                        СДЭК временно недоступен. Цена доставки
+                        предварительная.
+                      </p>
+                    )}
                   {deliveryStore.isExpired && (
                     <p className={styles.deliveryWarn}>Расчёт устарел, обновляем…</p>
                   )}
