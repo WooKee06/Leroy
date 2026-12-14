@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { FiSave } from "react-icons/fi";
 import { leroyApi } from "@shared/api/leroyApi";
 import type {
@@ -24,6 +24,7 @@ export default function StoreDeliverySettings({ storeId }: Props) {
   const [handoffType, setHandoffType] = useState<HandoffType>("COURIER");
   const [senderCityCode, setSenderCityCode] = useState<number | null>(null);
   const [senderCityName, setSenderCityName] = useState("");
+  const [senderCityRegion, setSenderCityRegion] = useState<string | undefined>();
   const [cityQuery, setCityQuery] = useState("");
   const [cities, setCities] = useState<CdekCityLookupDto[]>([]);
   const [cityLoading, setCityLoading] = useState(false);
@@ -126,9 +127,21 @@ export default function StoreDeliverySettings({ storeId }: Props) {
     };
   }, [debouncedPvz, handoffType, senderCityCode]);
 
-  const selectCity = (city: CdekCityLookupDto) => {
-    setSenderCityCode(city.code);
+  /**
+   * Российские города — первыми: в справочнике СДЭК есть одноимённые
+   * локации в Польше и Таджикистане, для продавца из РФ это шум.
+   */
+  const sortedCities = useMemo(
+    () =>
+      [...cities].sort((a, b) =>
+        Number(b.countryCode === "RU") - Number(a.countryCode === "RU"),
+      ),
+    [cities],
+  );
+
+  const selectCity = (city: CdekCityLookupDto) => {    setSenderCityCode(city.code);
     setSenderCityName(city.name);
+    setSenderCityRegion(city.region);
     setCityQuery(city.name);
     setCities([]);
     setSenderPvzCode("");
@@ -230,13 +243,21 @@ export default function StoreDeliverySettings({ storeId }: Props) {
           onChange={(e) => {
             setCityQuery(e.target.value);
             setSenderCityCode(null);
+            setSenderCityRegion(undefined);
           }}
           placeholder="Начните вводить город"
         />
         {cityLoading && <p className={styles.hint}>Поиск городов…</p>}
+        {senderCityCode && !cityLoading && (
+          <p className={styles.cityConfirmed}>
+            <b>{senderCityName || cityQuery}</b>
+            {senderCityRegion && <> — {senderCityRegion}</>}
+            <span className={styles.cityCodeTag}>код СДЭК {senderCityCode}</span>
+          </p>
+        )}
         {cities.length > 0 && (
           <div className={styles.suggestions}>
-            {cities.map((city) => (
+            {sortedCities.map((city) => (
               <button
                 key={city.code}
                 type="button"
@@ -246,6 +267,11 @@ export default function StoreDeliverySettings({ storeId }: Props) {
                 {city.name}
                 {city.region && (
                   <span className={styles.suggestionRegion}>{city.region}</span>
+                )}
+                {city.countryCode && city.countryCode !== "RU" && (
+                  <span className={styles.suggestionRegion}>
+                    {city.countryCode}
+                  </span>
                 )}
               </button>
             ))}
