@@ -179,6 +179,26 @@ class DeliveryStore {
     if (nextCity === this.city && nextCode === this.cityCode) return;
     this.city = nextCity;
     this.cityCode = nextCode ?? null;
+    // Сохранённые адреса профиля содержат только текст города — кода СДЭК
+    // в них нет. Без кода квоты падают с 400 «Укажите код города СДЭК»,
+    // поэтому резолвим код по справочнику и только потом считаем доставку.
+    if (this.city && this.cityCode == null) {
+      void this.resolveCityCode(this.city);
+      return;
+    }
+    void this.loadQuote(true);
+  }
+
+  private async resolveCityCode(city: string): Promise<void> {
+    let code: number | undefined;
+    try {
+      code = (await leroyApi.cdekCities(city, 1))?.[0]?.code;
+    } catch {
+      // Справочник недоступен — ниже будет читаемая ошибка квот.
+    }
+    if (this.city === city && this.cityCode == null && code) {
+      this.cityCode = code;
+    }
     void this.loadQuote(true);
   }
 
