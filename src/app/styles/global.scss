@@ -158,6 +158,15 @@ html {
   text-size-adjust: 100%;
 }
 
+/* Prevent iOS focus zoom in mini app / mobile web when inputs are < 16px */
+@media (max-width: 1024px) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
 body {
   font-family: $font-family;
   background-color: $bg-primary;
