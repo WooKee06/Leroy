@@ -617,8 +617,13 @@ export interface PayoutMethodDto {
 /** GET /seller/payout-methods: список + конфиг привязки (виджет ЮKassa). */
 export interface PayoutMethodsConfigDto {
   items: PayoutMethodDto[];
-  /** live: привязка карты через виджет; mock: по номеру карты (e2e). */
-  mode: "mock" | "live";
+  /**
+   * mock: привязка карты по номеру (e2e/dev);
+   * live: привязка через виджет ЮKassa;
+   * unconfigured: шлюз выплат ещё не настроен платформой —
+   * привязка карты недоступна, доступен кошелёк ЮMoney.
+   */
+  mode: "mock" | "live" | "unconfigured";
   /** agentId шлюза выплат — публичное значение для инициализации виджета. */
   gatewayId: string;
 }

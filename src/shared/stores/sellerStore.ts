@@ -24,8 +24,9 @@ class SellerStore {
   orders: RawSellerOrder[] = [];
   /** Способы вывода средств (привязанные карты/кошельки). */
   payoutMethods: PayoutMethodDto[] = [];
-  /** Режим привязки: live — виджет ЮKassa, mock — номер карты (e2e). */
-  payoutMode: "mock" | "live" = "live";
+  /** Режим привязки: live — виджет ЮKassa, mock — номер карты (e2e),
+   * unconfigured — шлюз выплат ещё не настроен платформой. */
+  payoutMode: "mock" | "live" | "unconfigured" = "unconfigured";
   /** agentId шлюза выплат для инициализации виджета на фронте. */
   payoutGatewayId = "";
 

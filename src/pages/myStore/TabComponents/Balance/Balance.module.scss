@@ -441,3 +441,13 @@
   line-height: 1.45;
   color: $text-secondary;
 }
+
+.cardUnavailable {
+  font-size: 12px;
+  line-height: 1.5;
+  color: $text-secondary;
+  padding: $space-sm;
+  border-radius: 10px;
+  background: var(--bg-surface-secondary);
+  margin: 0;
+}

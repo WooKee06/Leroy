@@ -87,6 +87,7 @@ const MethodsBlock = observer(() => {
   const mode = sellerStore.payoutMode;
   const gatewayId = sellerStore.payoutGatewayId;
   const useWidget = mode === "live" && type === "bank_card";
+  const cardUnavailable = mode === "unconfigured" && type === "bank_card";
   const holderRef = useRef(holder);
   holderRef.current = holder;
 
@@ -354,7 +355,7 @@ const MethodsBlock = observer(() => {
 
           {formError && <p className={styles.payoutError}>{formError}</p>}
 
-          {!useWidget && (() => {
+          {!useWidget && !cardUnavailable && (() => {
             const digits = normalizeNumber(number, type);
             const minLen = type === "yoo_money" ? 11 : 16;
             const canSubmit = !saving && digits.length >= minLen;
