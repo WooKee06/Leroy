@@ -691,3 +691,124 @@
     transform: translateY(-50%) scale(0.92);
   }
 }
+
+/* ── Баланс на кармане кошелька (как «Total Balance» в референсе) ──────── */
+
+.pocketInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-right: 56px; // место под глазик
+}
+
+.pocketLabel {
+  font-size: 13px;
+  font-weight: 500;
+  color: rgb(255 255 255 / 75%);
+}
+
+.pocketBalance {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 30%);
+}
+
+/* ── История операций (как «Transactions» в референсе) ─────────────────── */
+
+.historyMonth {
+  margin: $space-md 0 $space-sm;
+  font-size: 13px;
+  font-weight: 600;
+  color: $text-tertiary;
+}
+
+.historyCard {
+  border-radius: 16px;
+  background: var(--bg-surface);
+  box-shadow: $shadow-soft;
+  overflow: hidden;
+}
+
+.historyRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--color-divider);
+}
+
+.historyRowLast {
+  border-bottom: none;
+}
+
+.historyIcon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.historyIconIn {
+  background: rgb(52 199 89 / 14%);
+}
+
+.historyIconPayout {
+  background: var(--bg-surface-secondary);
+  color: $text-primary;
+}
+
+.historyMain {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.historyTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: $text-primary;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.historySub {
+  font-size: 12px;
+  color: $text-tertiary;
+}
+
+.historyRight {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.historyAmount {
+  font-size: 14px;
+  font-weight: 700;
+  color: $text-primary;
+}
+
+.historyStatus {
+  font-size: 11px;
+  color: $text-tertiary;
+  max-width: 140px;
+  text-align: right;
+}
+
+.historyEmpty {
+  font-size: 13px;
+  color: $text-tertiary;
+  margin: 0;
+}

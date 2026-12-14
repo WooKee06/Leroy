@@ -1,13 +1,13 @@
 import { sellerStore } from "@/shared/stores/sellerStore";
 import styles from "./Balance.module.scss";
 import { FiCreditCard, FiDollarSign, FiEye, FiEyeOff, FiPlus, FiTrash2, FiX } from "react-icons/fi";
-import { PayoutRow } from "./PayoutRow";
 import Skeleton from "@/shared/ui/Skeleton";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { observer } from "mobx-react-lite";
 import { leroyApi } from "@shared/api/leroyApi";
 import type {
   PayoutMethodDto,
+  SellerBalanceDto,
   PayoutMethodType,
   WalletTransactionDto,
 } from "@shared/api/models";
@@ -89,7 +89,7 @@ const MethodsBlock = observer(() => {
   const gatewayId = sellerStore.payoutGatewayId;
   const useWidget = mode === "live" && type === "bank_card";
   const cardUnavailable = mode === "unconfigured" && type === "bank_card";
-  const [hideNumber, setHideNumber] = useState(true);
+  const [balanceHidden, setBalanceHidden] = useState(false);
   const holderRef = useRef(holder);
   holderRef.current = holder;
 
@@ -299,10 +299,7 @@ const MethodsBlock = observer(() => {
                   if (useWidget || !digits) {
                     return type === "yoo_money" ? "4100 •••• ••••" : "•••• •••• •••• ••••";
                   }
-                  if (hideNumber) {
-                    return `•••• ${digits.slice(-4)}`;
-                  }
-                  return formatNumber(number, type);
+                  return `•••• ${digits.slice(-4)}`;
                 })()}
               </div>
               <div className={styles.cardHolderRow}>
@@ -312,17 +309,26 @@ const MethodsBlock = observer(() => {
               </div>
             </div>
             <div className={styles.walletPocket}>
-              <span className={styles.pocketTitle}>Новый способ вывода</span>
-              {!useWidget && (
-                <button
-                  type="button"
-                  className={styles.pocketEye}
-                  onClick={() => setHideNumber((v) => !v)}
-                  aria-label={hideNumber ? "Показать номер" : "Скрыть номер"}
-                >
-                  {hideNumber ? <FiEye size={16} /> : <FiEyeOff size={16} />}
-                </button>
-              )}
+              <div className={styles.pocketInfo}>
+                <span className={styles.pocketLabel}>Баланс магазина</span>
+                <span className={styles.pocketBalance}>
+                  {balanceHidden
+                    ? "••••• ₽"
+                    : `${Math.round(
+                        Number(sellerStore.balance?.available ?? 0),
+                      ).toLocaleString("ru-RU")} ₽`}
+                </span>
+              </div>
+              <button
+                type="button"
+                className={styles.pocketEye}
+                onClick={() => setBalanceHidden((v) => !v)}
+                aria-label={
+                  balanceHidden ? "Показать баланс" : "Скрыть баланс"
+                }
+              >
+                {balanceHidden ? <FiEye size={18} /> : <FiEyeOff size={18} />}
+              </button>
             </div>
           </div>
 
@@ -466,14 +472,12 @@ const Balance = ({ formatMoney, formatDate }: Props) => {
   const [payoutError, setPayoutError] = useState("");
   const [payoutSuccess, setPayoutSuccess] = useState("");
   const [earnings, setEarnings] = useState<WalletTransactionDto[]>([]);
-  const [earningsLoading, setEarningsLoading] = useState(false);
 
   const balance = sellerStore.balance;
   const methods = sellerStore.payoutMethods;
 
   useEffect(() => {
     let alive = true;
-    setEarningsLoading(true);
     void leroyApi
       .walletTransactions({ limit: 20 })
       .then((res) => {
@@ -493,9 +497,6 @@ const Balance = ({ formatMoney, formatDate }: Props) => {
       })
       .catch(() => {
         // History is optional; balance summary is the primary signal.
-      })
-      .finally(() => {
-        if (alive) setEarningsLoading(false);
       });
     return () => {
       alive = false;
@@ -639,72 +640,196 @@ const Balance = ({ formatMoney, formatDate }: Props) => {
 
       <MethodsBlock />
 
-      {(earningsLoading || earnings.length > 0) && (
-        <div className={styles.recentList}>
-          <h3 className={styles.sectionTitle}>Начисления и выплаты</h3>
-          {earningsLoading && earnings.length === 0 ? (
-            Array.from({ length: 3 }, (_, i) => (
-              <div key={i} className={styles.recentRow}>
-                <Skeleton width={120} height={16} radius={4} />
-                <Skeleton width={70} height={14} radius={4} />
-              </div>
-            ))
-          ) : (
-            earnings.map((t) => {
-              const positive = Number(t.amount) >= 0;
-              return (
-                <div key={t.id} className={styles.recentRow}>
-                  <div>
-                    <div className={styles.recentAmount} style={{ color: positive ? '#34c759' : undefined }}>
-                      {positive ? '+' : ''}{formatMoney(t.amount)}
-                    </div>
-                    <div className={styles.recentDate}>
-                      {(() => {
-                        const reason = (t.meta as { reason?: string } | null | undefined)?.reason;
-                        if (reason === 'seller_earnings') return 'Начисление за заказ';
-                        if (reason === 'seller_earnings_reversed') return 'Возврат начисления';
-                        if (t.type === 'payout') return 'Выплата';
-                        if (t.type === 'refund') return 'Возврат';
-                        if (t.type === 'adjustment') return 'Корректировка';
-                        return t.type;
-                      })()}
-                      {t.referenceId ? ` · ${String(t.referenceId).slice(0, 8)}` : ''}
-                    </div>
-                  </div>
-                  <div className={styles.recentDate}>{formatDate(t.createdAt)}</div>
-                </div>
-              );
-            })
-          )}
-        </div>
-      )}
-
       {loading ? (
         <div className={styles.recentList}>
-          <h3 className={styles.sectionTitle}>Выплаты</h3>
+          <h3 className={styles.sectionTitle}>История</h3>
           {Array.from({ length: 3 }, (_, i) => (
             <div key={i} className={styles.recentRow}>
-              <Skeleton width={80} height={16} radius={4} />
-              <Skeleton width={60} height={14} radius={4} />
+              <Skeleton width={40} height={40} radius={20} />
+              <div>
+                <Skeleton width={110} height={14} radius={4} />
+                <Skeleton width={70} height={11} radius={4} />
+              </div>
               <Skeleton width={70} height={14} radius={4} />
             </div>
           ))}
         </div>
-      ) : balance && balance.recentPayouts.length > 0 ? (
-        <div className={styles.recentList}>
-          <h3 className={styles.sectionTitle}>Выплаты</h3>
-          {balance.recentPayouts.map((p) => (
-            <PayoutRow
-              key={p.id}
-              payout={p}
-              formatMoney={formatMoney}
-              formatDate={formatDate}
-            />
-          ))}
-        </div>
-      ) : null}
+      ) : (
+        <HistoryBlock
+          earnings={earnings}
+          payouts={balance?.recentPayouts ?? []}
+          formatMoney={formatMoney}
+          formatDate={formatDate}
+        />
+      )}
     </div>
   );
 };
+
+/** Элемент объединённой истории. */
+interface HistoryItem {
+  id: string;
+  title: string;
+  /** Строка даты и времени под названием. */
+  subtitle: string;
+  amount: number;
+  /** Статус — только у выплат. */
+  status?: "pending" | "processing" | "completed" | "failed";
+  statusReason?: string | null;
+  at: Date;
+}
+
+const STATUS_LABELS: Record<NonNullable<HistoryItem["status"]>, string> = {
+  pending: "В очереди",
+  processing: "В обработке",
+  completed: "Выплачено",
+  failed: "Не удалось",
+};
+
+const txTitle = (t: WalletTransactionDto): string => {
+  const reason = (t.meta as { reason?: string } | null | undefined)?.reason;
+  if (reason === "seller_earnings") return "Начисление за заказ";
+  if (reason === "seller_earnings_reversed") return "Возврат начисления";
+  if (t.type === "payout") return "Выплата";
+  if (t.type === "refund") return "Возврат";
+  if (t.type === "adjustment") return "Корректировка";
+  return t.type;
+};
+
+const monthLabel = (d: Date): string => {
+  const now = new Date();
+  const sameYear = d.getFullYear() === now.getFullYear();
+  return d.toLocaleDateString("ru-RU", {
+    month: "long",
+    ...(sameYear ? {} : { year: "numeric" }),
+  });
+};
+
+/**
+ * Объединённая история: начисления/возвраты из ledger + заявки на выплату
+ * (со статусами шлюза). Заявка и её списание показываются одной строкой —
+ * как в референсе «Transactions»: иконка, название, дата, сумма, статус.
+ */
+const HistoryBlock = observer(function HistoryBlock({
+  earnings,
+  payouts,
+  formatMoney,
+  formatDate,
+}: {
+  earnings: WalletTransactionDto[];
+  payouts: SellerBalanceDto["recentPayouts"];
+  formatMoney: (value: number | string) => string;
+  formatDate: (value?: string | undefined) => string;
+}) {
+  const items: HistoryItem[] = [
+    ...payouts.map((p) => ({
+      id: `p-${p.id}`,
+      title: "Выплата",
+      subtitle: formatDate(p.createdAt),
+      amount: Number(p.amount),
+      status: p.status,
+      statusReason: p.failureReason,
+      at: new Date(p.createdAt),
+    })),
+    ...earnings
+      .filter((t) => t.type !== "payout") // списание выплаты показываем строкой заявки
+      .map((t) => ({
+        id: `t-${t.id}`,
+        title: txTitle(t),
+        subtitle: formatDate(t.createdAt),
+        amount: Number(t.amount),
+        at: new Date(t.createdAt),
+      })),
+  ].sort((a, b) => b.at.getTime() - a.at.getTime());
+
+  if (items.length === 0) {
+    return (
+      <div className={styles.recentList}>
+        <h3 className={styles.sectionTitle}>История</h3>
+        <p className={styles.historyEmpty}>
+          Здесь появится история начислений и выплат
+        </p>
+      </div>
+    );
+  }
+
+  // Группировка по месяцам, как в референсе.
+  const groups: { label: string; items: HistoryItem[] }[] = [];
+  for (const item of items) {
+    const label = monthLabel(item.at);
+    const last = groups[groups.length - 1];
+    if (last && last.label === label) last.items.push(item);
+    else groups.push({ label, items: [item] });
+  }
+
+  return (
+    <div className={styles.recentList}>
+      <h3 className={styles.sectionTitle}>История</h3>
+      {groups.map((group) => (
+        <div key={group.label}>
+          <p className={styles.historyMonth}>{group.label}</p>
+          <div className={styles.historyCard}>
+            {group.items.map((item, idx) => {
+              const positive = item.amount >= 0;
+              const statusLabel =
+                item.status === undefined
+                  ? null
+                  : item.status === "failed" && item.statusReason
+                    ? `Не удалось — ${item.statusReason}`
+                    : STATUS_LABELS[item.status];
+              return (
+                <div
+                  key={item.id}
+                  className={
+                    idx === group.items.length - 1
+                      ? `${styles.historyRow} ${styles.historyRowLast}`
+                      : styles.historyRow
+                  }
+                >
+                  <span
+                    className={`${styles.historyIcon} ${
+                      item.status ? styles.historyIconPayout : styles.historyIconIn
+                    }`}
+                    style={
+                      !item.status
+                        ? { color: positive ? "#34c759" : "#ff3b30" }
+                        : undefined
+                    }
+                    aria-hidden="true"
+                  >
+                    {item.status ? <FiDollarSign size={15} /> : positive ? "+" : "−"}
+                  </span>
+                  <span className={styles.historyMain}>
+                    <span className={styles.historyTitle}>{item.title}</span>
+                    <span className={styles.historySub}>{item.subtitle}</span>
+                  </span>
+                  <span className={styles.historyRight}>
+                    <span
+                      className={styles.historyAmount}
+                      style={{ color: positive ? "#34c759" : undefined }}
+                    >
+                      {positive ? "+" : "−"}
+                      {formatMoney(Math.abs(item.amount))}
+                    </span>
+                    {statusLabel && (
+                      <span
+                        className={styles.historyStatus}
+                        style={{
+                          color: item.status === "completed" ? "#34c759" : undefined,
+                        }}
+                      >
+                        {statusLabel}
+                      </span>
+                    )}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+});
 
 export default observer(Balance);
