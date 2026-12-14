@@ -18,13 +18,16 @@
 
 .productGrid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  // minmax(0, …) обязателен: без него фото продавливает колонку своим
+  // натуральным размером и первая карточка съедает всю ширину (было
+  // 330px + 50px вместо двух равных). Так сделано во всех гридах каталога.
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
 
 @media (min-width: 640px) {
   .productGrid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
