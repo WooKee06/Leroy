@@ -217,6 +217,13 @@ export const leroyApi = {
     return http.post<StoreDto>("/stores", dto);
   },
 
+  /** Лог акцепта оферты покупателем (страница оплаты). */
+  acceptOffer(version: string): Promise<{ ok: boolean; version: string }> {
+    return http.post<{ ok: boolean; version: string }>("/offer/accept", {
+      version,
+    });
+  },
+
   // ── Seller ───────────────────────────────────────────────────────────────
 
   sellerDashboard(): Promise<SellerDashboardDto> {

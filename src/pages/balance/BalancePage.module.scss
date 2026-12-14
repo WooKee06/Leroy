@@ -411,3 +411,30 @@
   line-height: 1.4;
   color: $text-tertiary;
 }
+
+/* ── Акцепт оферты на странице пополнения ──────────────────────────────── */
+.offerRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  cursor: pointer;
+
+  input[type='checkbox'] {
+    width: 17px;
+    height: 17px;
+    margin-top: 1px;
+    flex-shrink: 0;
+    accent-color: var(--text-accent);
+  }
+
+  span {
+    font-size: 12px;
+    line-height: 1.5;
+    color: $text-secondary;
+  }
+
+  a {
+    color: var(--text-accent);
+    text-decoration: underline;
+  }
+}

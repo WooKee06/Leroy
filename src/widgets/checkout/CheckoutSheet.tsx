@@ -22,6 +22,8 @@ import {
 import styles from "./CheckoutSheet.module.scss";
 import { useCallback, useEffect, useState } from "react";
 import { CdekPickup, type PickupPoint } from "../CdekPickup/CdekPickup";
+import { acceptOffer, isOfferAcceptedByBuyer } from "@shared/lib/offer";
+import { leroyApi } from "@shared/api/leroyApi";
 import { formatAddress } from "@shared/lib/address";
 import type { DeliveryAddress } from "@shared/stores/addressStore";
 
@@ -32,6 +34,14 @@ const PAYMENT_METHODS = [
 
 function CheckoutSheet() {
   const navigate = useNavigate();
+  const [offerAccepted, setOfferAccepted] = useState(() =>
+    isOfferAcceptedByBuyer(),
+  );
+
+  const handleOfferAccept = useCallback(() => {
+    setOfferAccepted(true);
+    void acceptOffer(leroyApi.acceptOffer);
+  }, []);
 
   const handleSelect = useCallback((point: PickupPoint) => {
     deliveryStore.selectPoint({
@@ -256,6 +266,23 @@ function CheckoutSheet() {
                     Заказы оплачиваются только с баланса. Пополнить баланс можно
                     через ЮKassa.
                   </p>
+                  <label className={styles.offerRow}>
+                    <input
+                      type="checkbox"
+                      checked={offerAccepted}
+                      onChange={(e) => {
+                        if (e.target.checked) handleOfferAccept();
+                        else setOfferAccepted(false);
+                      }}
+                    />
+                    <span>
+                      С условиями{" "}
+                      <a href="/oferta" target="_blank" rel="noreferrer">
+                        публичной оферты № 1 от 14.12.2026
+                      </a>{" "}
+                      ознакомлен и согласен
+                    </span>
+                  </label>
                   <button
                     type="button"
                     className={styles.ghostBtn}
@@ -302,7 +329,11 @@ function CheckoutSheet() {
 
                 <button
                   className={styles.submitBtn}
-                  disabled={deliveryStore.sellers.length > 0 && !deliveryStore.isSelectionComplete}
+                  disabled={
+                    !offerAccepted ||
+                    (deliveryStore.sellers.length > 0 &&
+                      !deliveryStore.isSelectionComplete)
+                  }
                   onClick={() => void checkoutStore.submit()}
                 >
                   Оформить и оплатить

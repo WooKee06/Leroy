@@ -19,9 +19,20 @@ type Props = {
   formatDate: (value?: string | undefined) => string;
 };
 
-/** Номер карты/кошелька: цифры и пробелы. */
-const formatNumber = (raw: string) =>
-  raw.replace(/[^\d]/g, "").replace(/(\d{4})(?=\d)/g, "$1 ");
+const maxDigits = (type: PayoutMethodType) => (type === "yoo_money" ? 16 : 19);
+
+const normalizeNumber = (raw: string, type: PayoutMethodType) =>
+  raw.replace(/\D/g, "").slice(0, maxDigits(type));
+
+/** Номер карты/кошелька: только цифры, ограничение по длине, формат группами по 4. */
+const formatNumber = (raw: string, type: PayoutMethodType) =>
+  normalizeNumber(raw, type).replace(/(\d{4})(?=\d)/g, "$1 ");
+
+const formatHolder = (raw: string) =>
+  raw
+    .replace(/[^A-Za-zА-Яа-яЁё\s'.-]/g, "")
+    .replace(/\s{2,}/g, " ")
+    .slice(0, 64);
 
 /** Проверка Луна (та же, что на сервере). */
 function isLuhnValid(digits: string): boolean {
@@ -113,7 +124,8 @@ const MethodsBlock = observer(() => {
   }, []);
 
   const submit = async () => {
-    const error = validateNumber(type, number);
+    const normalized = normalizeNumber(number, type);
+    const error = validateNumber(type, normalized);
     if (error) {
       setFormError(error);
       return;
@@ -123,7 +135,7 @@ const MethodsBlock = observer(() => {
     try {
       await sellerStore.addPayoutMethod({
         type,
-        cardNumber: number.replace(/\D/g, ""),
+        cardNumber: normalized,
         holderName: holder.trim() || undefined,
       });
       setNumber("");
@@ -249,8 +261,8 @@ const MethodsBlock = observer(() => {
             </div>
             <div className={styles.cardPreviewNumber}>
               {type === "yoo_money"
-                ? (formatNumber(number) || "4100 •••• ••••")
-                : (formatNumber(number) || "•••• •••• •••• ••••")}
+                ? (formatNumber(number, type) || "4100 •••• •••• ••••")
+                : (formatNumber(number, type) || "•••• •••• •••• ••••")}
             </div>
             <div className={styles.cardPreviewBottom}>
               <div>
@@ -276,9 +288,11 @@ const MethodsBlock = observer(() => {
                     className={styles.input}
                     placeholder="IVAN IVANOV"
                     value={holder}
-                    maxLength={128}
-                    onChange={(e) => setHolder(e.target.value)}
+                    maxLength={64}
+                    autoComplete="cc-name"
+                    onChange={(e) => setHolder(formatHolder(e.target.value))}
                   />
+                  <span className={styles.fieldHint}>Как указано на карте.</span>
                 </div>
                 <div className={styles.widgetWrap}>
                   <p className={styles.secureNote}>
@@ -305,11 +319,12 @@ const MethodsBlock = observer(() => {
                 <input
                   className={styles.input}
                   inputMode="numeric"
-                  autoComplete="off"
+                  autoComplete={type === "yoo_money" ? "off" : "cc-number"}
                   placeholder={type === "yoo_money" ? "4100 1111 2222 333" : "0000 0000 0000 0000"}
-                  value={formatNumber(number)}
+                  value={formatNumber(number, type)}
+                  maxLength={type === "yoo_money" ? 19 : 23}
                   onChange={(e) => {
-                    setNumber(e.target.value);
+                    setNumber(normalizeNumber(e.target.value, type));
                     setFormError("");
                   }}
                 />
@@ -327,10 +342,11 @@ const MethodsBlock = observer(() => {
                     className={styles.input}
                     placeholder="IVAN IVANOV"
                     value={holder}
-                    maxLength={128}
-                    onChange={(e) => setHolder(e.target.value)}
+                    maxLength={64}
+                    autoComplete="cc-name"
+                    onChange={(e) => setHolder(formatHolder(e.target.value))}
                   />
-                  <span className={styles.fieldHint}>Как указано на карте — латиницей.</span>
+                  <span className={styles.fieldHint}>Как указано на карте.</span>
                 </label>
               )}
             </div>
@@ -338,17 +354,22 @@ const MethodsBlock = observer(() => {
 
           {formError && <p className={styles.payoutError}>{formError}</p>}
 
-          {!useWidget && (
-            <button
-              type="button"
-              className={styles.payoutBtn}
-              disabled={saving || !number}
-              onClick={() => void submit()}
-            >
-              <FiPlus size={16} />
-              {saving ? "Привязываем…" : "Привязать способ"}
-            </button>
-          )}
+          {!useWidget && (() => {
+            const digits = normalizeNumber(number, type);
+            const minLen = type === "yoo_money" ? 11 : 16;
+            const canSubmit = !saving && digits.length >= minLen;
+            return (
+              <button
+                type="button"
+                className={styles.payoutBtn}
+                disabled={!canSubmit}
+                onClick={() => void submit()}
+              >
+                <FiPlus size={16} />
+                {saving ? "Привязываем…" : "Привязать способ"}
+              </button>
+            );
+          })()}
           {useWidget && saving && (
             <p className={styles.payoutSuccess}>Привязываем карту…</p>
           )}

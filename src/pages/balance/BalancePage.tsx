@@ -18,6 +18,7 @@ import {
   isValidReceiptEmail,
   saveReceiptEmail,
 } from "@shared/lib/receiptContact";
+import { acceptOffer, isOfferAcceptedByBuyer } from "@shared/lib/offer";
 import {
   formatSignedWalletAmount,
   formatWalletAmount,
@@ -63,6 +64,9 @@ const BalancePage = observer(function BalancePage() {
   const [error, setError] = useState("");
   /** Email для чека 54-ФЗ (передаётся в ЮKassa на API-платежах). */
   const [receiptEmail, setReceiptEmail] = useState(() => getReceiptEmail());
+  const [offerAccepted, setOfferAccepted] = useState(() =>
+    isOfferAcceptedByBuyer(),
+  );
 
   const [transactions, setTransactions] = useState<WalletTransactionDto[]>([]);
   const [txLoading, setTxLoading] = useState(true);
@@ -413,6 +417,28 @@ const BalancePage = observer(function BalancePage() {
               />
             </label>
 
+            <label className={styles.offerRow}>
+              <input
+                type="checkbox"
+                checked={offerAccepted}
+                onChange={(e) => {
+                  if (e.target.checked) {
+                    setOfferAccepted(true);
+                    void acceptOffer(leroyApi.acceptOffer);
+                  } else {
+                    setOfferAccepted(false);
+                  }
+                }}
+              />
+              <span>
+                С условиями{" "}
+                <a href="/oferta" target="_blank" rel="noreferrer">
+                  публичной оферты № 1 от 14.12.2026
+                </a>{" "}
+                ознакомлен и согласен
+              </span>
+            </label>
+
             <label className={styles.field}>
               <span className={styles.fieldLabel}>Email для чека (необязательно)</span>
               <input
@@ -431,7 +457,7 @@ const BalancePage = observer(function BalancePage() {
             <button
               type="button"
               className={styles.confirmBtn}
-              disabled={!selected || submitting}
+              disabled={!selected || submitting || !offerAccepted}
               onClick={() => void confirm()}
             >
               {submitting
