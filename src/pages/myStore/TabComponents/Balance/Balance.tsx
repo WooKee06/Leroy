@@ -402,34 +402,48 @@ const MethodsBlock = observer(() => {
 
           {formError && <p className={styles.payoutError}>{formError}</p>}
 
-          {!useWidget && !cardUnavailable && (() => {
+          {/* Кнопка внизу формы — во всех режимах. В manual-режиме она
+              отправляет форму; в widget — подсказывает завершить ввод в
+              защищённой форме ЮKassa (карта привяжется сама); в
+              unconfigured — заблокирована с пояснением выше. */}
+          {(() => {
             const digits = normalizeNumber(number, type);
             const minLen = type === "yoo_money" ? 11 : 16;
-            const canSubmit = !saving && digits.length >= minLen;
+            const canSubmit =
+              !useWidget &&
+              !cardUnavailable &&
+              !saving &&
+              digits.length >= minLen;
+            const hint =
+              useWidget
+                ? "Завершите ввод карты в защищённой форме ЮKassa выше — карта привяжется автоматически"
+                : cardUnavailable
+                  ? "Станет доступной после подключения шлюза выплат"
+                  : !canSubmit && !saving
+                    ? type === "yoo_money"
+                      ? "Введите номер кошелька (от 11 цифр), чтобы активировать кнопку"
+                      : "Введите номер карты (от 16 цифр), чтобы активировать кнопку"
+                    : null;
             return (
               <div className={styles.submitWrap}>
                 <button
                   type="button"
-                  className={canSubmit ? styles.payoutBtn : styles.payoutBtnDisabled}
+                  className={
+                    canSubmit ? styles.payoutBtn : styles.payoutBtnDisabled
+                  }
                   disabled={!canSubmit}
                   onClick={() => void submit()}
                 >
                   <FiPlus size={16} />
                   {saving ? "Привязываем…" : "Привязать карту"}
                 </button>
-                {!canSubmit && !saving && (
-                  <p className={styles.submitHint}>
-                    {type === "yoo_money"
-                      ? "Введите номер кошелька (от 11 цифр), чтобы активировать кнопку"
-                      : "Введите номер карты (от 16 цифр), чтобы активировать кнопку"}
-                  </p>
+                {hint && <p className={styles.submitHint}>{hint}</p>}
+                {useWidget && saving && (
+                  <p className={styles.payoutSuccess}>Привязываем карту…</p>
                 )}
               </div>
             );
           })()}
-          {useWidget && saving && (
-            <p className={styles.payoutSuccess}>Привязываем карту…</p>
-          )}
         </div>
       </ModalSheet>
     </div>
