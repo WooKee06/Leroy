@@ -11,7 +11,7 @@ export interface Product {
   reviewCount: number;
   description: string;
   sizes?: string[];
-  colors?: { name: string; hex: string }[];
+  colors?: { name: string; hex: string; image?: string }[];
   isNew?: boolean;
   isFeatured?: boolean;
 }
@@ -174,6 +174,8 @@ export interface ProductVariantDto {
   type: "size" | "color";
   value: string;
   hex?: string;
+  /** Фото варианта: свотч с реальным видом товара (бэкенд отдаёт с 2026). */
+  imageUrl?: string;
   stock: number;
   price?: number | string;
 }
@@ -365,7 +367,14 @@ export function mapProduct(
     .map((v) => v.value);
   const colors = (product.variants ?? [])
     .filter((v) => v.type === "color")
-    .map((v) => ({ name: v.value, hex: v.hex ?? "#CCCCCC" }));
+    .map((v) => ({
+      name: v.value,
+      hex: v.hex ?? "#CCCCCC",
+      // Картинка варианта: свотч показывает реальный вид, а не только hex.
+      image: v.imageUrl
+        ? imageUrlWithCacheBust(v.imageUrl, product.createdAt)
+        : undefined,
+    }));
 
   return {
     id: product.id,

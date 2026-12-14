@@ -239,6 +239,17 @@
   transform: scale(1.12);
 }
 
+/* Вариант цвета с фото: картинка заполняет кружок-свотч, hex остаётся
+   подложкой на случай медленной загрузки. */
+.colorBtn img,
+.colorActive img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
 .sizes {
   display: flex;
   flex-wrap: wrap;

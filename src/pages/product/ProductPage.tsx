@@ -60,6 +60,20 @@ function ProductPage() {
   const [selectedSize, setSelectedSize] = useState<string | undefined>(undefined);
   const [colorName, setColorName] = useState<string | undefined>(undefined);
   const selectedColor = colorName ?? product?.colors?.[0]?.name;
+  /**
+   * Если у выбранного цвета есть своя картинка — ставим её первым слайдом
+   * галереи: покупатель сразу видит, как выглядит товар в этом цвете.
+   */
+  const selectedColorImage = product?.colors?.find(
+    (c) => c.name === selectedColor,
+  )?.image;
+  const galleryImages =
+    selectedColorImage && product
+      ? [
+          selectedColorImage,
+          ...product.images.filter((src) => src !== selectedColorImage),
+        ]
+      : (product?.images ?? []);
   const [activeTab, setActiveTab] = useState<"about" | "specs">("about");
   const swiperRef = useRef<SwiperClass | null>(null);
 
@@ -158,7 +172,7 @@ function ProductPage() {
               swiperRef.current = sw;
             }}
           >
-            {product.images.map((src, i) => (
+            {galleryImages.map((src, i) => (
               <SwiperSlide key={i}>
                 <img
                   className={styles.image}
@@ -170,7 +184,7 @@ function ProductPage() {
             ))}
           </Swiper>
 
-          {product.images.length > 1 && (
+          {galleryImages.length > 1 && (
             <>
               <button
                 className={`${styles.arrow} ${styles.arrowLeft}`}
@@ -242,10 +256,15 @@ function ProductPage() {
                       key={color.name}
                       aria-label={color.name}
                       aria-pressed={active}
+                      title={color.name}
                       className={active ? styles.colorActive : styles.colorBtn}
                       style={{ background: color.hex }}
                       onClick={() => setColorName(color.name)}
-                    />
+                    >
+                      {color.image && (
+                        <img src={color.image} alt={color.name} />
+                      )}
+                    </button>
                   );
                 })}
               </div>
