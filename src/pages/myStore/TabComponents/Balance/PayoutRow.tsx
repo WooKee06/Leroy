@@ -1,3 +1,4 @@
+import { FiAlertCircle, FiCheckCircle, FiClock } from "react-icons/fi";
 import styles from "./Balance.module.scss";
 
 export function PayoutRow({
@@ -19,27 +20,32 @@ export function PayoutRow({
     pending: "В очереди",
     processing: "В обработке",
     completed: "Выплачено",
-    failed: "Не удалось",
+    failed: "Ошибка выплаты",
   };
-  const label =
-    payout.status === "failed" && payout.failureReason
-      ? `${statusLabels.failed} — ${payout.failureReason}`
-      : (statusLabels[payout.status] ?? payout.status);
+  const label = statusLabels[payout.status] ?? payout.status;
+  const color =
+    payout.status === "completed"
+      ? "#34c759"
+      : payout.status === "failed"
+        ? "#ff3b30"
+        : "#f5a623";
+  const Icon =
+    payout.status === "completed"
+      ? FiCheckCircle
+      : payout.status === "failed"
+        ? FiAlertCircle
+        : FiClock;
+
   return (
     <div className={styles.recentRow}>
       <span className={styles.recentAmount}>{formatMoney(payout.amount)}</span>
       <span
         className={styles.recentStatus}
-        style={{
-          color:
-            payout.status === "completed"
-              ? "#34c759"
-              : payout.status === "failed"
-                ? "#ff3b30"
-                : "#f5a623",
-        }}
+        style={{ color, display: "inline-flex", alignItems: "center", gap: 6, minWidth: 0 }}
+        title={payout.status === "failed" ? (payout.failureReason || "Ошибка выплаты") : undefined}
       >
-        {label}
+        <Icon size={14} style={{ flexShrink: 0 }} />
+        <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{label}</span>
       </span>
       <span className={styles.recentDate}>{formatDate(payout.createdAt)}</span>
     </div>
