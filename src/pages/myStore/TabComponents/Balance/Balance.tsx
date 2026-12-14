@@ -1,6 +1,6 @@
 import { sellerStore } from "@/shared/stores/sellerStore";
 import styles from "./Balance.module.scss";
-import { FiDollarSign, FiPlus, FiTrash2, FiX } from "react-icons/fi";
+import { FiCreditCard, FiDollarSign, FiPlus, FiTrash2, FiX } from "react-icons/fi";
 import { PayoutRow } from "./PayoutRow";
 import Skeleton from "@/shared/ui/Skeleton";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -201,7 +201,14 @@ const MethodsBlock = observer(() => {
       {formOpen ? (
         <div className={styles.methodForm}>
           <div className={styles.methodFormHead}>
-            <span className={styles.methodFormTitle}>Привязать способ вывода</span>
+            <div>
+              <span className={styles.methodFormTitle}>Способ вывода</span>
+              <p className={styles.methodFormSub}>
+                {type === "yoo_money"
+                  ? "Привяжите кошелёк ЮMoney для получения выплат."
+                  : "Привяжите банковскую карту для получения выплат."}
+              </p>
+            </div>
             <button
               type="button"
               className={styles.methodIconBtn}
@@ -227,46 +234,106 @@ const MethodsBlock = observer(() => {
                   setFormError("");
                 }}
               >
+                <FiCreditCard size={16} />
                 {METHOD_LABELS[t]}
               </button>
             ))}
           </div>
 
+          <div className={type === "yoo_money" ? `${styles.cardPreview} ${styles.cardPreviewYoo}` : styles.cardPreview}>
+            <div className={styles.cardPreviewTop}>
+              <span className={styles.cardPreviewBrand}>
+                {type === "yoo_money" ? "ЮMoney" : "Bank card"}
+              </span>
+              <span className={styles.cardPreviewChip} aria-hidden="true" />
+            </div>
+            <div className={styles.cardPreviewNumber}>
+              {type === "yoo_money"
+                ? (formatNumber(number) || "4100 •••• ••••")
+                : (formatNumber(number) || "•••• •••• •••• ••••")}
+            </div>
+            <div className={styles.cardPreviewBottom}>
+              <div>
+                <span className={styles.cardPreviewLabel}>
+                  {type === "yoo_money" ? "Кошелёк" : "Держатель"}
+                </span>
+                <span className={styles.cardPreviewValue}>
+                  {type === "yoo_money" ? "ЮMoney кошелёк" : (holder.trim() || "ИМЯ ФАМИЛИЯ")}
+                </span>
+              </div>
+              <span className={styles.cardPreviewType}>
+                {type === "yoo_money" ? "YooMoney" : "CARD"}
+              </span>
+            </div>
+          </div>
+
           {useWidget ? (
             gatewayId ? (
-              <PayoutCardWidget
-                gatewayId={gatewayId}
-                onToken={(result) => void bindFromWidget(result)}
-                onError={onWidgetError}
-              />
+              <div className={styles.formFields}>
+                <div className={styles.field}>
+                  <span className={styles.fieldLabel}>Имя держателя (необязательно)</span>
+                  <input
+                    className={styles.input}
+                    placeholder="IVAN IVANOV"
+                    value={holder}
+                    maxLength={128}
+                    onChange={(e) => setHolder(e.target.value)}
+                  />
+                </div>
+                <div className={styles.widgetWrap}>
+                  <p className={styles.secureNote}>
+                    Номер карты вводится в защищённой форме ЮKassa. Мы не храним данные вашей карты.
+                  </p>
+                  <PayoutCardWidget
+                    gatewayId={gatewayId}
+                    onToken={(result) => void bindFromWidget(result)}
+                    onError={onWidgetError}
+                  />
+                </div>
+              </div>
             ) : (
               <p className={styles.payoutError}>
                 Шлюз выплат не настроен. Сообщите администрации магазина.
               </p>
             )
           ) : (
-            <input
-              className={styles.input}
-              inputMode="numeric"
-              autoComplete="off"
-              placeholder={
-                type === "yoo_money" ? "4100…" : "Номер карты"
-              }
-              value={formatNumber(number)}
-              onChange={(e) => {
-                setNumber(e.target.value);
-                setFormError("");
-              }}
-            />
-          )}
-          {type === "bank_card" && (
-            <input
-              className={styles.input}
-              placeholder="Имя держателя (необязательно)"
-              value={holder}
-              maxLength={128}
-              onChange={(e) => setHolder(e.target.value)}
-            />
+            <div className={styles.formFields}>
+              <label className={styles.field}>
+                <span className={styles.fieldLabel}>
+                  {type === "yoo_money" ? "Номер кошелька" : "Номер карты"}
+                </span>
+                <input
+                  className={styles.input}
+                  inputMode="numeric"
+                  autoComplete="off"
+                  placeholder={type === "yoo_money" ? "4100 1111 2222 333" : "0000 0000 0000 0000"}
+                  value={formatNumber(number)}
+                  onChange={(e) => {
+                    setNumber(e.target.value);
+                    setFormError("");
+                  }}
+                />
+                <span className={styles.fieldHint}>
+                  {type === "yoo_money"
+                    ? "11–16 цифр, номер начинается с 4100"
+                    : "16–19 цифр. Номер используется только для привязки способа вывода."}
+                </span>
+              </label>
+
+              {type === "bank_card" && (
+                <label className={styles.field}>
+                  <span className={styles.fieldLabel}>Имя держателя (необязательно)</span>
+                  <input
+                    className={styles.input}
+                    placeholder="IVAN IVANOV"
+                    value={holder}
+                    maxLength={128}
+                    onChange={(e) => setHolder(e.target.value)}
+                  />
+                  <span className={styles.fieldHint}>Как указано на карте — латиницей.</span>
+                </label>
+              )}
+            </div>
           )}
 
           {formError && <p className={styles.payoutError}>{formError}</p>}
@@ -279,7 +346,7 @@ const MethodsBlock = observer(() => {
               onClick={() => void submit()}
             >
               <FiPlus size={16} />
-              {saving ? "Привязываем…" : "Привязать"}
+              {saving ? "Привязываем…" : "Привязать способ"}
             </button>
           )}
           {useWidget && saving && (
@@ -293,7 +360,7 @@ const MethodsBlock = observer(() => {
           onClick={() => setFormOpen(true)}
         >
           <FiPlus size={16} />
-          Привязать карту
+          Добавить способ вывода
         </button>
       )}
     </div>

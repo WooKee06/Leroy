@@ -208,18 +208,18 @@
 .addMethodBtn {
   margin-top: 10px;
   width: 100%;
-  height: 44px;
-  border-radius: 12px;
+  height: 48px;
+  border-radius: 14px;
   border: 1px dashed var(--color-border);
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
   font-size: 14px;
   font-weight: 600;
   color: $text-secondary;
   background: transparent;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 
   &:active {
     background: var(--bg-surface-secondary);
@@ -228,46 +228,216 @@
 }
 
 .methodForm {
-  margin-top: 10px;
-  padding: 12px;
-  border-radius: 14px;
-  background: var(--bg-surface-secondary);
+  margin-top: 12px;
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--bg-surface);
+  border: 1px solid var(--color-border);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 14px;
 }
 
 .methodFormHead {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
+  gap: 12px;
 }
 
 .methodFormTitle {
-  font-size: 13px;
+  display: block;
+  font-size: 16px;
   font-weight: 700;
   color: $text-primary;
+  line-height: 1.2;
+}
+
+.methodFormSub {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: $text-secondary;
 }
 
 .methodTypeRow {
-  display: flex;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--bg-surface-secondary);
+}
+
+.methodType,
+.methodTypeActive {
+  min-height: 42px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .methodType {
-  flex: 1;
-  height: 36px;
-  border-radius: 10px;
-  font-size: 13px;
-  font-weight: 600;
   color: $text-secondary;
   background: transparent;
-  border: 1px solid var(--color-border);
-  transition: background 0.15s ease, color 0.15s ease;
 }
 
 .methodTypeActive {
-  background: var(--inverted);
-  color: var(--bg-primary);
-  border-color: transparent;
+  background: var(--bg-surface);
+  color: $text-primary;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.cardPreview {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  padding: 18px;
+  min-height: 160px;
+  background: linear-gradient(135deg, #1f2430 0%, #3a4356 52%, #1b1f2a 100%);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  box-shadow: 0 10px 24px rgba(20, 24, 35, 0.18);
+}
+
+.cardPreviewYoo {
+  background: linear-gradient(135deg, #7f2cff 0%, #a855f7 45%, #5b21b6 100%);
+}
+
+.cardPreviewTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cardPreviewBrand {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  opacity: 0.92;
+}
+
+.cardPreviewChip {
+  width: 42px;
+  height: 32px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #f6d365 0%, #d7b25a 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+
+.cardPreviewNumber {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 1.8px;
+  line-height: 1.3;
+  word-spacing: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cardPreviewBottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.cardPreviewLabel {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  opacity: 0.72;
+}
+
+.cardPreviewValue {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  min-height: 17px;
+  max-width: 180px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cardPreviewType {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  opacity: 0.95;
+}
+
+.formFields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fieldLabel {
+  font-size: 13px;
+  font-weight: 600;
+  color: $text-primary;
+}
+
+.fieldHint {
+  margin: -2px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: $text-tertiary;
+}
+
+.input {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--bg-surface-secondary);
+  color: $text-primary;
+  font-size: 15px;
+  line-height: 1.3;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+
+  &::placeholder {
+    color: $text-tertiary;
+  }
+
+  &:focus {
+    border-color: color-mix(in srgb, var(--text-primary) 28%, var(--color-border));
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--text-primary) 6%, transparent);
+  }
+}
+
+.widgetWrap {
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--bg-surface-secondary);
+  border: 1px solid var(--color-border);
+}
+
+.secureNote {
+  margin: 0 0 10px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: $text-secondary;
 }
