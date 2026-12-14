@@ -244,6 +244,9 @@ export default function StoreDeliverySettings({ storeId }: Props) {
                 onClick={() => selectCity(city)}
               >
                 {city.name}
+                {city.region && (
+                  <span className={styles.suggestionRegion}>{city.region}</span>
+                )}
               </button>
             ))}
           </div>

@@ -1077,6 +1077,8 @@ export interface UpsertStoreDeliverySettingsDto {
 export interface CdekCityLookupDto {
   code: number;
   name: string;
+  /** Регион, чтобы отличать одноимённые города в справочнике СДЭК. */
+  region?: string;
   countryCode?: string;
 }
 
