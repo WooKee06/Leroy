@@ -13,6 +13,9 @@ import type {
 } from "@shared/api/models";
 import type { PayoutWidgetResult } from "./PayoutCardWidget";
 import PayoutCardWidget from "./PayoutCardWidget";
+import { AnimatePresence, motion } from "framer-motion";
+import walletAvelonImg from "./wallet-card-avelon.webp";
+import walletYooMoneyImg from "./wallet-card-yoomoney.webp";
 import ModalSheet from "@shared/ui/ModalSheet/ModalSheet";
 
 type Props = {
@@ -276,39 +279,22 @@ const MethodsBlock = observer(() => {
             ))}
           </div>
 
-          {/* ── «Кошелёк»: стопка карт из кармашка (как в референсе) ── */}
+          {/* ── «Кошелёк»: картхолдер с картой выбранного способа ── */}
           <div className={styles.walletScene}>
-            <div className={styles.walletCardBack} aria-hidden="true" />
-            <div className={`${styles.walletCardBack} ${styles.walletCardBackSecond}`} aria-hidden="true" />
-            <div
-              className={`${styles.walletCardMain} ${
-                type === "yoo_money" ? styles.walletCardYoo : styles.walletCardBlue
-              }`}
-            >
-              <div className={styles.cardBrandRow}>
-                <span className={styles.cardBrand}>
-                  Avelon<span className={styles.cardBrandAccent}>Pay</span>
-                </span>
-                <span className={styles.cardTag}>
-                  {type === "yoo_money" ? "кошелёк" : "выплата"}
-                </span>
-              </div>
-              <div className={styles.cardNumRow}>
-                {(() => {
-                  const digits = normalizeNumber(number, type);
-                  if (useWidget || !digits) {
-                    return type === "yoo_money" ? "4100 •••• ••••" : "•••• •••• •••• ••••";
-                  }
-                  return `•••• ${digits.slice(-4)}`;
-                })()}
-              </div>
-              <div className={styles.cardHolderRow}>
-                {type === "yoo_money"
-                  ? "ЮMONEY КОШЕЛЁК"
-                  : holder.trim().toUpperCase() || "ИМЯ ДЕРЖАТЕЛЯ"}
-              </div>
-            </div>
-            <div className={styles.walletPocket}>
+            <div className={styles.walletPocketWrap}>
+              <AnimatePresence initial={false} mode="popLayout">
+                <motion.img
+                  key={type}
+                  src={type === "yoo_money" ? walletYooMoneyImg : walletAvelonImg}
+                  className={styles.walletPocketImg}
+                  alt=""
+                  draggable={false}
+                  initial={{ opacity: 0, x: 32, scale: 0.96 }}
+                  animate={{ opacity: 1, x: 0, scale: 1 }}
+                  exit={{ opacity: 0, x: -32, scale: 0.96 }}
+                  transition={{ duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
+                />
+              </AnimatePresence>
               <div className={styles.pocketInfo}>
                 <span className={styles.pocketLabel}>Баланс магазина</span>
                 <span className={styles.pocketBalance}>
@@ -441,7 +427,11 @@ const MethodsBlock = observer(() => {
                   onClick={() => void submit()}
                 >
                   <FiPlus size={16} />
-                  {saving ? "Привязываем…" : "Привязать карту"}
+                  {saving
+                    ? "Привязываем…"
+                    : type === "yoo_money"
+                      ? "Привязать кошелёк"
+                      : "Привязать карту"}
                 </button>
                 {hint && <p className={styles.submitHint}>{hint}</p>}
                 {useWidget && saving && (
