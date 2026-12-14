@@ -1,6 +1,6 @@
 import { sellerStore } from "@/shared/stores/sellerStore";
 import styles from "./Balance.module.scss";
-import { FiCreditCard, FiDollarSign, FiPlus, FiTrash2, FiX } from "react-icons/fi";
+import { FiCreditCard, FiDollarSign, FiEye, FiEyeOff, FiPlus, FiTrash2, FiX } from "react-icons/fi";
 import { PayoutRow } from "./PayoutRow";
 import Skeleton from "@/shared/ui/Skeleton";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -89,6 +89,7 @@ const MethodsBlock = observer(() => {
   const gatewayId = sellerStore.payoutGatewayId;
   const useWidget = mode === "live" && type === "bank_card";
   const cardUnavailable = mode === "unconfigured" && type === "bank_card";
+  const [hideNumber, setHideNumber] = useState(true);
   const holderRef = useRef(holder);
   holderRef.current = holder;
 
@@ -275,30 +276,53 @@ const MethodsBlock = observer(() => {
             ))}
           </div>
 
-          <div className={type === "yoo_money" ? `${styles.cardPreview} ${styles.cardPreviewYoo}` : styles.cardPreview}>
-            <div className={styles.cardPreviewTop}>
-              <span className={styles.cardPreviewBrand}>
-                {type === "yoo_money" ? "ЮMoney" : "Bank card"}
-              </span>
-              <span className={styles.cardPreviewChip} aria-hidden="true" />
-            </div>
-            <div className={styles.cardPreviewNumber}>
-              {type === "yoo_money"
-                ? (formatNumber(number, type) || "4100 •••• •••• ••••")
-                : (formatNumber(number, type) || "•••• •••• •••• ••••")}
-            </div>
-            <div className={styles.cardPreviewBottom}>
-              <div>
-                <span className={styles.cardPreviewLabel}>
-                  {type === "yoo_money" ? "Кошелёк" : "Держатель"}
+          {/* ── «Кошелёк»: стопка карт из кармашка (как в референсе) ── */}
+          <div className={styles.walletScene}>
+            <div className={styles.walletCardBack} aria-hidden="true" />
+            <div className={`${styles.walletCardBack} ${styles.walletCardBackSecond}`} aria-hidden="true" />
+            <div
+              className={`${styles.walletCardMain} ${
+                type === "yoo_money" ? styles.walletCardYoo : styles.walletCardBlue
+              }`}
+            >
+              <div className={styles.cardBrandRow}>
+                <span className={styles.cardBrand}>
+                  Avelon<span className={styles.cardBrandAccent}>Pay</span>
                 </span>
-                <span className={styles.cardPreviewValue}>
-                  {type === "yoo_money" ? "ЮMoney кошелёк" : (holder.trim() || "ИМЯ ФАМИЛИЯ")}
+                <span className={styles.cardTag}>
+                  {type === "yoo_money" ? "кошелёк" : "выплата"}
                 </span>
               </div>
-              <span className={styles.cardPreviewType}>
-                {type === "yoo_money" ? "YooMoney" : "CARD"}
-              </span>
+              <div className={styles.cardNumRow}>
+                {(() => {
+                  const digits = normalizeNumber(number, type);
+                  if (useWidget || !digits) {
+                    return type === "yoo_money" ? "4100 •••• ••••" : "•••• •••• •••• ••••";
+                  }
+                  if (hideNumber) {
+                    return `•••• ${digits.slice(-4)}`;
+                  }
+                  return formatNumber(number, type);
+                })()}
+              </div>
+              <div className={styles.cardHolderRow}>
+                {type === "yoo_money"
+                  ? "ЮMONEY КОШЕЛЁК"
+                  : holder.trim().toUpperCase() || "ИМЯ ДЕРЖАТЕЛЯ"}
+              </div>
+            </div>
+            <div className={styles.walletPocket}>
+              <span className={styles.pocketTitle}>Новый способ вывода</span>
+              {!useWidget && (
+                <button
+                  type="button"
+                  className={styles.pocketEye}
+                  onClick={() => setHideNumber((v) => !v)}
+                  aria-label={hideNumber ? "Показать номер" : "Скрыть номер"}
+                >
+                  {hideNumber ? <FiEye size={16} /> : <FiEyeOff size={16} />}
+                </button>
+              )}
             </div>
           </div>
 
@@ -329,8 +353,9 @@ const MethodsBlock = observer(() => {
                 </div>
               </div>
             ) : (
-              <p className={styles.payoutError}>
-                Шлюз выплат не настроен. Сообщите администрации магазина.
+              <p className={styles.cardUnavailable}>
+                Привязка банковской карты появится после подключения платформой
+                шлюза выплат ЮKassa. Сейчас можно привязать кошелёк ЮMoney.
               </p>
             )
           ) : (
