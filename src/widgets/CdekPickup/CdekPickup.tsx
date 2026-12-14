@@ -231,6 +231,7 @@ function CdekPicker({ open, onClose, onSelect, onCityChange }: PickerProps) {
         ) : (
           <OfficeList
             offices={offices}
+            city={selectedCity}
             type={type}
             onChangeType={setType}
             loading={loading}
@@ -319,6 +320,7 @@ function CitySearch({
 
 interface OfficeListProps {
   offices: CdekOffice[];
+  city: CdekCity | null;
   type: "ALL" | "PVZ" | "POSTAMAT";
   onChangeType: (type: "ALL" | "PVZ" | "POSTAMAT") => void;
   loading: boolean;
@@ -329,6 +331,7 @@ interface OfficeListProps {
 
 function OfficeList({
   offices,
+  city,
   type,
   onChangeType,
   loading,
@@ -376,8 +379,8 @@ function OfficeList({
                 code: office.code,
                 name: office.name,
                 address: office.address,
-                city: office.city,
-                cityCode: office.city_code,
+                city: office.city ?? city?.city,
+                cityCode: office.city_code ?? city?.code,
                 type: office.type,
               })
             }
@@ -389,8 +392,8 @@ function OfficeList({
                   code: office.code,
                   name: office.name,
                   address: office.address,
-                  city: office.city,
-                  cityCode: office.city_code,
+                  city: office.city ?? city?.city,
+                  cityCode: office.city_code ?? city?.code,
                   type: office.type,
                 });
               }
