@@ -419,10 +419,13 @@ export const ProductFormSheet = observer(function ProductFormSheet({
       type: "size" | "color";
       value: string;
       hex?: string;
+      /** Фото варианта: для цвета покупатель увидит свотч-картинку. */
+      imageUrl?: string;
       stock?: number;
       price?: number;
     }>
   >([]);
+  const [variantUploading, setVariantUploading] = useState(false);
   const [existingImages, setExistingImages] = useState<string[]>([]);
   const [removedImages, setRemovedImages] = useState<Set<string>>(new Set());
   const [newFiles, setNewFiles] = useState<File[]>([]);
@@ -472,6 +475,7 @@ export const ProductFormSheet = observer(function ProductFormSheet({
           type: v.type,
           value: v.value,
           hex: v.hex,
+          imageUrl: v.imageUrl,
           stock: v.stock,
           price: v.price != null ? Number(v.price) : undefined,
         })),
@@ -496,6 +500,27 @@ export const ProductFormSheet = observer(function ProductFormSheet({
     setVariants((prev) =>
       prev.map((v, i) => (i === index ? { ...v, ...patch } : v)),
     );
+  };
+
+  /**
+   * Фото к цвету: загружается как обычная картинка (клиентское сжатие
+   * уже внутри leroyApi.upload) и сохраняется в варианте — на странице
+   * товара такой цвет станет свотчем-картинкой.
+   */
+  const uploadVariantImage = async (
+    index: number,
+    file: File | undefined,
+  ) => {
+    if (!file) return;
+    setVariantUploading(true);
+    try {
+      const res = await leroyApi.upload(file);
+      updateVariant(index, { imageUrl: res.url });
+    } catch {
+      setError("Не удалось загрузить фото цвета. Попробуйте ещё раз.");
+    } finally {
+      setVariantUploading(false);
+    }
   };
 
   const removeVariant = (index: number) => {
@@ -557,6 +582,8 @@ export const ProductFormSheet = observer(function ProductFormSheet({
                 type: v.type,
                 value: v.value.trim(),
                 hex: v.type === "color" ? v.hex?.trim() || undefined : undefined,
+                imageUrl:
+                  v.type === "color" ? v.imageUrl || undefined : undefined,
                 stock: v.stock,
                 price: v.price,
               }))
@@ -749,6 +776,39 @@ export const ProductFormSheet = observer(function ProductFormSheet({
                       }
                       placeholder="Цена (не обязательно)"
                     />
+                    {variant.type === "color" && (
+                      <label
+                        className={
+                          variant.imageUrl
+                            ? styles.variantPhotoFilled
+                            : styles.variantPhoto
+                        }
+                        title={
+                          variant.imageUrl
+                            ? "Фото цвета — нажми, чтобы заменить"
+                            : "Добавить фото цвета"
+                        }
+                      >
+                        {variant.imageUrl ? (
+                          <img src={fileUrlFromApi(variant.imageUrl)} alt="" />
+                        ) : (
+                          <FiImage size={16} />
+                        )}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          hidden
+                          disabled={variantUploading}
+                          onChange={(e) => {
+                            void uploadVariantImage(
+                              index,
+                              e.target.files?.[0],
+                            );
+                            e.target.value = "";
+                          }}
+                        />
+                      </label>
+                    )}
                     <button
                       type="button"
                       className={styles.variantRemove}

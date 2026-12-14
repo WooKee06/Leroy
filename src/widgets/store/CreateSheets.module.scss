@@ -410,6 +410,34 @@
   align-items: center;
 }
 
+/* Фото цвета в строке варианта: пунктирная кнопка с иконкой → после
+   загрузки превращается в миниатюру. */
+.variantPhoto,
+.variantPhotoFilled {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: $radius-md;
+  border: 1px dashed var(--color-border);
+  color: var(--bg-tertiary);
+  cursor: pointer;
+  overflow: hidden;
+  flex: none;
+}
+
+.variantPhotoFilled {
+  border-style: solid;
+}
+
+.variantPhotoFilled img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
 .variantActions {
   display: flex;
   gap: 8px;

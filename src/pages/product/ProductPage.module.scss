@@ -221,32 +221,35 @@
 
 .colorsList {
   display: flex;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
 .colorBtn,
 .colorActive {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
+  width: 55px;
+  height: 55px;
+  border-radius: 15px;
   border: 2px solid var(--bg-tertiary);
   box-shadow: 0 0 0 1px var(--color-border);
   transition: transform 0.2s ease-in-out, border-color 0.2s ease-in-out;
+  overflow: hidden;
+  flex: none;
 }
 
 .colorActive {
   border-color: var(--text-primary);
-  transform: scale(1.12);
+  transform: scale(1.08);
 }
 
-/* Вариант цвета с фото: картинка заполняет кружок-свотч, hex остаётся
+/* Вариант цвета с фото: картинка заполняет свотч, hex остаётся
    подложкой на случай медленной загрузки. */
 .colorBtn img,
 .colorActive img {
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: 50%;
+  border-radius: 15px;
   object-fit: cover;
 }
 
