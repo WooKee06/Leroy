@@ -13,6 +13,7 @@ import type {
 } from "@shared/api/models";
 import type { PayoutWidgetResult } from "./PayoutCardWidget";
 import PayoutCardWidget from "./PayoutCardWidget";
+import ModalSheet from "@shared/ui/ModalSheet/ModalSheet";
 
 type Props = {
   formatMoney: (value: number | string) => string;
@@ -211,8 +212,28 @@ const MethodsBlock = observer(() => {
         ))
       )}
 
-      {formOpen ? (
+      <button
+        type="button"
+        className={styles.addMethodBtn}
+        onClick={() => setFormOpen(true)}
+      >
+        <FiPlus size={16} />
+        Добавить способ вывода
+      </button>
+
+      <ModalSheet
+        open={formOpen}
+        onClose={() => {
+          if (saving) return;
+          setFormOpen(false);
+          setFormError("");
+        }}
+        ariaLabel="Добавить способ вывода"
+        className={styles.methodSheet}
+        zIndex={100}
+      >
         <div className={styles.methodForm}>
+          <div className={styles.handle} />
           <div className={styles.methodFormHead}>
             <div>
               <span className={styles.methodFormTitle}>Способ вывода</span>
@@ -226,12 +247,13 @@ const MethodsBlock = observer(() => {
               type="button"
               className={styles.methodIconBtn}
               onClick={() => {
+                if (saving) return;
                 setFormOpen(false);
                 setFormError("");
               }}
-              aria-label="Отмена"
+              aria-label="Закрыть"
             >
-              <FiX size={16} />
+              <FiX size={18} />
             </button>
           </div>
 
@@ -375,16 +397,7 @@ const MethodsBlock = observer(() => {
             <p className={styles.payoutSuccess}>Привязываем карту…</p>
           )}
         </div>
-      ) : (
-        <button
-          type="button"
-          className={styles.addMethodBtn}
-          onClick={() => setFormOpen(true)}
-        >
-          <FiPlus size={16} />
-          Добавить способ вывода
-        </button>
-      )}
+      </ModalSheet>
     </div>
   );
 });
