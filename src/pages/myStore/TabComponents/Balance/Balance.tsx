@@ -382,15 +382,24 @@ const MethodsBlock = observer(() => {
             const minLen = type === "yoo_money" ? 11 : 16;
             const canSubmit = !saving && digits.length >= minLen;
             return (
-              <button
-                type="button"
-                className={styles.payoutBtn}
-                disabled={!canSubmit}
-                onClick={() => void submit()}
-              >
-                <FiPlus size={16} />
-                {saving ? "Привязываем…" : "Привязать способ"}
-              </button>
+              <div className={styles.submitWrap}>
+                <button
+                  type="button"
+                  className={canSubmit ? styles.payoutBtn : styles.payoutBtnDisabled}
+                  disabled={!canSubmit}
+                  onClick={() => void submit()}
+                >
+                  <FiPlus size={16} />
+                  {saving ? "Привязываем…" : "Привязать карту"}
+                </button>
+                {!canSubmit && !saving && (
+                  <p className={styles.submitHint}>
+                    {type === "yoo_money"
+                      ? "Введите номер кошелька (от 11 цифр), чтобы активировать кнопку"
+                      : "Введите номер карты (от 16 цифр), чтобы активировать кнопку"}
+                  </p>
+                )}
+              </div>
             );
           })()}
           {useWidget && saving && (
