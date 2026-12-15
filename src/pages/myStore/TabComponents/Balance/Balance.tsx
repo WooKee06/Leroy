@@ -13,7 +13,7 @@ import type {
 } from "@shared/api/models";
 import type { PayoutWidgetResult } from "./PayoutCardWidget";
 import PayoutCardWidget from "./PayoutCardWidget";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import walletAvelonImg from "./wallet-card-avelon.webp";
 import walletYooMoneyImg from "./wallet-card-yoomoney.webp";
 import ModalSheet from "@shared/ui/ModalSheet/ModalSheet";
@@ -124,6 +124,13 @@ const MethodsBlock = observer(() => {
       setSaving(false);
     }
   }, []);
+
+  const onWidgetToken = useCallback(
+    (result: PayoutWidgetResult) => {
+      void bindFromWidget(result);
+    },
+    [bindFromWidget],
+  );
 
   const onWidgetError = useCallback((message: string) => {
     setFormError(message);
@@ -282,8 +289,8 @@ const MethodsBlock = observer(() => {
           {/* ── «Кошелёк»: картхолдер с картой выбранного способа ── */}
           <div className={styles.walletScene}>
             <div className={styles.walletPocketWrap}>
-              <AnimatePresence initial={false} mode="popLayout">
-                <motion.img
+              <AnimatePresence initial={false}>
+                <m.img
                   key={type}
                   src={type === "yoo_money" ? walletYooMoneyImg : walletAvelonImg}
                   className={styles.walletPocketImg}
@@ -339,7 +346,7 @@ const MethodsBlock = observer(() => {
                   </p>
                   <PayoutCardWidget
                     gatewayId={gatewayId}
-                    onToken={(result) => void bindFromWidget(result)}
+                    onToken={onWidgetToken}
                     onError={onWidgetError}
                   />
                 </div>

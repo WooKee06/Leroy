@@ -32,7 +32,7 @@ const PAYMENT_METHODS = [
   { id: "stars", label: "Telegram Stars", available: false },
 ];
 
-function CheckoutSheet() {
+function CheckoutContent() {
   const navigate = useNavigate();
   const [offerAccepted, setOfferAccepted] = useState(() =>
     isOfferAcceptedByBuyer(),
@@ -62,13 +62,13 @@ function CheckoutSheet() {
   );
 
   useEffect(() => {
-    if (!checkoutStore.open || !deliveryStore.isExpired) return;
+    if (!deliveryStore.isExpired) return;
     // Defer network work so the sheet open animation stays smooth.
     const t = window.setTimeout(() => {
       void deliveryStore.loadQuote(true);
     }, 260);
     return () => window.clearTimeout(t);
-  }, [checkoutStore.open, deliveryStore.isExpired, deliveryStore.quote?.expiresAt]);
+  }, [deliveryStore.isExpired, deliveryStore.quote?.expiresAt]);
 
   const close = () => checkoutStore.close();
 
@@ -78,13 +78,7 @@ function CheckoutSheet() {
   };
 
   return (
-    <ModalSheet
-      open={checkoutStore.open}
-      onClose={close}
-      ariaLabel="Оформление заказа"
-      className={styles.sheet}
-      zIndex={100}
-    >
+    <>
             <div className={styles.handle} />
             <button
               className={styles.close}
@@ -349,9 +343,11 @@ function CheckoutSheet() {
                 </button>
               </div>
             )}
-    </ModalSheet>
+    </>
   );
 }
+
+const ObservedCheckoutContent = observer(CheckoutContent);
 
 function AddressCard({ address, active, onClick }: {
   address: DeliveryAddress;
@@ -372,7 +368,7 @@ function AddressCard({ address, active, onClick }: {
   );
 }
 
-function AddressSelector() {
+const AddressSelector = observer(function AddressSelector() {
   const navigate = useNavigate();
   const addresses = addressStore.addresses;
   const selected = checkoutStore.selectedAddress;
@@ -447,6 +443,23 @@ function AddressSelector() {
         </div>
       )}
     </div>
+  );
+});
+
+function CheckoutSheet() {
+  const open = checkoutStore.open;
+  const close = () => checkoutStore.close();
+
+  return (
+    <ModalSheet
+      open={open}
+      onClose={close}
+      ariaLabel="Оформление заказа"
+      className={styles.sheet}
+      zIndex={100}
+    >
+      {open && <ObservedCheckoutContent />}
+    </ModalSheet>
   );
 }
 

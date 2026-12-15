@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { FiStar, FiZap, FiGift, FiShoppingBag, FiHeart } from "react-icons/fi";
 import SoonBadge from "@shared/ui/SoonBadge";
 import styles from "./QuickActions.module.scss";
@@ -42,7 +42,7 @@ export default function QuickActions() {
   return (
     <nav className={styles.quickActions} aria-label="Быстрые действия">
       {actions.map((action) => (
-        <motion.button
+        <m.button
           key={action.id}
           className={styles.quickAction}
           disabled={action.soon}
@@ -57,7 +57,7 @@ export default function QuickActions() {
             {action.soon && <SoonBadge className={styles.quickActionSoon} />}
           </span>
           <span className={styles.quickActionLabel}>{action.label}</span>
-        </motion.button>
+        </m.button>
       ))}
     </nav>
   );

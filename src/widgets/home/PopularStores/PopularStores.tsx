@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { observer } from "mobx-react-lite";
 import { FiArrowRight } from "react-icons/fi";
 import { catalogStore } from "@shared/stores/catalogStore";
@@ -38,7 +38,7 @@ function PopularStores() {
 
       <div className={styles.storesRow}>
         {popular.map((store) => (
-          <motion.button
+          <m.button
             key={store.id}
             className={styles.storeItem}
             onClick={() => navigate(`/store/${store.id}`)}
@@ -56,7 +56,7 @@ function PopularStores() {
               )}
             </span>
             <span className={styles.storeName}>{store.name}</span>
-          </motion.button>
+          </m.button>
         ))}
       </div>
     </section>

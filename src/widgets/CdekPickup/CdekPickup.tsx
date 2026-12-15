@@ -34,6 +34,11 @@ const DELIVERY_TYPES = [
   { id: "POSTAMAT" as const, label: "Постаматы" },
 ];
 
+const autoFocusOnDesktop =
+  typeof window !== "undefined" &&
+  typeof window.matchMedia === "function" &&
+  window.matchMedia("(pointer: fine)").matches;
+
 export function CdekPickup({
   onSelect,
   onCityChange,
@@ -98,6 +103,7 @@ function CdekPicker({ open, onClose, onSelect, onCityChange }: PickerProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
+  const [officeReloadKey, setOfficeReloadKey] = useState(0);
 
   const debouncedQuery = useDebounce(query, 350);
 
@@ -116,9 +122,18 @@ function CdekPicker({ open, onClose, onSelect, onCityChange }: PickerProps) {
     setReloadKey((key) => key + 1);
   }, []);
 
+  const retryOffices = useCallback(() => {
+    setError("");
+    setOfficeReloadKey((key) => key + 1);
+  }, []);
+
   useEffect(() => {
     const trimmed = debouncedQuery.trim();
-    if (trimmed.length < 2) {
+    if (!open) {
+      setLoading(false);
+      return;
+    }
+    if (selectedCity || trimmed.length < 2) {
       return;
     }
 
@@ -144,9 +159,13 @@ function CdekPicker({ open, onClose, onSelect, onCityChange }: PickerProps) {
     return () => {
       alive = false;
     };
-  }, [debouncedQuery, reloadKey]);
+  }, [open, selectedCity, debouncedQuery, reloadKey]);
 
   useEffect(() => {
+    if (!open) {
+      setLoading(false);
+      return;
+    }
     if (!selectedCity) {
       setOffices([]);
       return;
@@ -175,7 +194,7 @@ function CdekPicker({ open, onClose, onSelect, onCityChange }: PickerProps) {
     return () => {
       alive = false;
     };
-  }, [selectedCity, type, reloadKey]);
+  }, [open, selectedCity, type, officeReloadKey]);
 
   const title = useMemo(
     () => (selectedCity ? selectedCity.city : "Выбор города"),
@@ -236,7 +255,7 @@ function CdekPicker({ open, onClose, onSelect, onCityChange }: PickerProps) {
             onChangeType={setType}
             loading={loading}
             error={error}
-            onRetry={retry}
+            onRetry={retryOffices}
             onSelect={onSelect}
           />
         )}
@@ -277,7 +296,7 @@ function CitySearch({
           placeholder="Введите город"
           value={query}
           onChange={(e) => onChange(e.target.value)}
-          autoFocus
+          autoFocus={autoFocusOnDesktop}
         />
       </div>
 

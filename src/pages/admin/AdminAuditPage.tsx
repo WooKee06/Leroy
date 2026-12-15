@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { observer } from "mobx-react-lite";
 import type { AdminAuditLogDto } from "@shared/api/models";
@@ -78,8 +78,18 @@ function AdminAuditPage() {
     };
   }, [page, entity, action, dateFrom, dateTo]);
 
-  useEffect(() => load(), [load]);
-  useEffect(() => setPage(1), [entity, action, dateFrom, dateTo]);
+  const filtersKey = JSON.stringify([entity, action, dateFrom, dateTo]);
+  const previousFiltersKey = useRef(filtersKey);
+
+  useEffect(() => {
+    const filtersChanged = previousFiltersKey.current !== filtersKey;
+    previousFiltersKey.current = filtersKey;
+    if (filtersChanged && page > 1) {
+      setPage(1);
+      return;
+    }
+    return load();
+  }, [filtersKey, load, page]);
 
   const columns: Column<AdminAuditLogDto>[] = [
     { key: "date", label: "Дата", render: (log) => formatDateTime(log.createdAt) },

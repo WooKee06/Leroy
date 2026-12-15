@@ -1,50 +1,15 @@
 import PageContainer from "./PageContainer";
 import Skeleton from "./Skeleton";
+import { ProductCardSkeleton, ProductGridSkeleton } from "./ProductSkeletons";
 import styles from "./Skeletons.module.scss";
+
+export { ProductCardSkeleton, ProductGridSkeleton } from "./ProductSkeletons";
 
 function cx(...values: Array<string | false | undefined>) {
   return values.filter(Boolean).join(" ");
 }
 
 /* ---------- Products ---------- */
-
-export function ProductCardSkeleton({
-  variant = "medium",
-}: {
-  variant?: "small" | "medium";
-}) {
-  const small = variant === "small";
-
-  return (
-    <div className={cx(styles.productCard, small && styles.productCardSmall)}>
-      <Skeleton className={styles.productImage} />
-      <div className={styles.productInfo}>
-        <Skeleton className={styles.productName} />
-        <Skeleton className={styles.productPrice} />
-        {!small && <Skeleton className={styles.productSeller} />}
-        <Skeleton className={styles.productButton} />
-      </div>
-    </div>
-  );
-}
-
-export function ProductGridSkeleton({
-  count = 6,
-  variant = "medium",
-  className,
-}: {
-  count?: number;
-  variant?: "small" | "medium";
-  className?: string;
-}) {
-  return (
-    <div className={cx(styles.grid, className)} aria-hidden="true">
-      {Array.from({ length: count }, (_, index) => (
-        <ProductCardSkeleton key={index} variant={variant} />
-      ))}
-    </div>
-  );
-}
 
 export function ProductRowSkeleton({ count = 4 }: { count?: number }) {
   return (

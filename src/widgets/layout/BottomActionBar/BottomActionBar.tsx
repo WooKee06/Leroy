@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { observer } from "mobx-react-lite";
 import {
   FiArrowLeft,
@@ -95,7 +95,7 @@ function BottomActionBar() {
   return (
     <AnimatePresence>
       {show && (
-        <motion.div
+        <m.div
           className={styles.bar}
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
@@ -121,7 +121,7 @@ function BottomActionBar() {
               {renderRight()}
             </div>
           </div>
-        </motion.div>
+        </m.div>
       )}
     </AnimatePresence>
   );

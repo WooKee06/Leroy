@@ -56,7 +56,7 @@ function tonConnectManifest(): Plugin {
   };
 }
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   test: {
     globals: true,
     environment: "jsdom",
@@ -69,7 +69,7 @@ export default defineConfig({
       exclude: ["src/test/**", "**/*.d.ts", "src/main.tsx"],
     },
   },
-  plugins: [react(), tonConnectManifest(), visualizer()],
+  plugins: [react(), tonConnectManifest(), ...(mode === "analyze" ? [visualizer()] : [])],
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "./src"),
@@ -93,4 +93,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));

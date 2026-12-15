@@ -6,8 +6,8 @@
   gap: $space-xs $space-xs;
 
   > * {
-    opacity: 0;
-    animation: card-rise 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    opacity: 1;
+    animation: card-rise 0.32s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
 
   @for $i from 1 through 12 {

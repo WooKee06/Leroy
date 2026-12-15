@@ -7,7 +7,7 @@ import { catalogStore } from "@shared/stores/catalogStore";
 import SearchBar from "@shared/ui/SearchBar";
 import PageContainer from "@shared/ui/PageContainer";
 import SoonBadge from "@shared/ui/SoonBadge";
-import { ProductGridSkeleton } from "@shared/ui/Skeletons";
+import { ProductGridSkeleton } from "@shared/ui/ProductSkeletons";
 import HeroSection from "@widgets/home/HeroSection/HeroSection";
 
 import BalanceCard from "@widgets/home/BalanceCard/BalanceCard";

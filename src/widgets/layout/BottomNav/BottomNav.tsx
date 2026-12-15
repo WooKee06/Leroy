@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { useLocation, useNavigate } from "react-router-dom";
 import { FiGrid, FiHome, FiUser } from "react-icons/fi";
 import { observer } from "mobx-react-lite";
@@ -52,7 +52,7 @@ function BottomNav() {
   const cartCount = cartStore.totalCount;
 
   return (
-    <motion.nav
+    <m.nav
       className={styles.bottomNav}
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
@@ -89,7 +89,7 @@ function BottomNav() {
           </button>
         );
       })}
-    </motion.nav>
+    </m.nav>
   );
 }
 

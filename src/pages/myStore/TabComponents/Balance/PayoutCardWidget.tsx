@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 /**
  * Виджет сбора данных для выплат ЮKassa («PayoutsData»).
@@ -97,8 +97,8 @@ interface Props {
 }
 
 export default function PayoutCardWidget({ gatewayId, onToken, onError }: Props) {
-  const containerId = useRef(
-    `payout-widget-${Math.random().toString(36).slice(2, 10)}`,
+  const [containerId] = useState(
+    () => `payout-widget-${Math.random().toString(36).slice(2, 10)}`,
   );
   const [ready, setReady] = useState(false);
 
@@ -139,9 +139,9 @@ export default function PayoutCardWidget({ gatewayId, onToken, onError }: Props)
           customization: { colors: themeColors() },
         });
         // Перерисовываем в свой контейнер (SPA может монтировать много раз).
-        const el = document.getElementById(containerId.current);
+        const el = document.getElementById(containerId);
         if (el) el.innerHTML = "";
-        return instance.render(containerId.current);
+        return instance.render(containerId);
       })
       .then(() => {
         if (!cancelled) setReady(true);
@@ -165,11 +165,11 @@ export default function PayoutCardWidget({ gatewayId, onToken, onError }: Props)
         // no-op
       }
     };
-  }, [gatewayId, onToken, onError]);
+  }, [gatewayId, containerId, onToken, onError]);
 
   return (
     <div className="payout-widget-mount">
-      <div id={containerId.current} />
+      <div id={containerId} />
       {!ready && (
         <p style={{ fontSize: 13, color: "var(--text-tertiary)", margin: 0 }}>
           Загружаем защищённую форму ЮKassa…

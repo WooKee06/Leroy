@@ -18,6 +18,7 @@ class CartStore {
   items: CartItem[] = [];
   loading = false;
   loaded = false;
+  private loadRequest: Promise<void> | null = null;
 
   constructor() {
     makeAutoObservable(this);
@@ -57,7 +58,22 @@ class CartStore {
 
   async load(force = false) {
     if (!this.shopId) return;
+    if (this.loadRequest) {
+      await this.loadRequest;
+      if (!force) return;
+    }
     if (this.loaded && !force) return;
+
+    const request = this.fetchCart();
+    this.loadRequest = request;
+    try {
+      await request;
+    } finally {
+      if (this.loadRequest === request) this.loadRequest = null;
+    }
+  }
+
+  private async fetchCart(): Promise<void> {
     this.loading = true;
     try {
       const res = await leroyApi.cart();

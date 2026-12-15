@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { observer } from "mobx-react-lite";
 import type { AdminComplaintDto } from "@shared/api/models";
@@ -58,8 +58,18 @@ function AdminComplaintsPage() {
     };
   }, [page, status]);
 
-  useEffect(() => load(), [load]);
-  useEffect(() => setPage(1), [status]);
+  const filtersKey = JSON.stringify([status]);
+  const previousFiltersKey = useRef(filtersKey);
+
+  useEffect(() => {
+    const filtersChanged = previousFiltersKey.current !== filtersKey;
+    previousFiltersKey.current = filtersKey;
+    if (filtersChanged && page > 1) {
+      setPage(1);
+      return;
+    }
+    return load();
+  }, [filtersKey, load, page]);
 
   const columns: Column<AdminComplaintDto>[] = [
     {

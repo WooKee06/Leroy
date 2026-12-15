@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useDebounce } from "@shared/lib/hooks/useDebounce";
 import type {
@@ -58,11 +58,6 @@ export default function AdminProductList({
     });
   }, []);
 
-  // Reset to the first page whenever a filter changes.
-  useEffect(() => {
-    setPage(1);
-  }, [debouncedSearch, status, categoryId, storeId, dateFrom, dateTo]);
-
   const load = useCallback(() => {
     let alive = true;
     setLoading(true);
@@ -99,7 +94,25 @@ export default function AdminProductList({
     };
   }, [mode, page, debouncedSearch, status, categoryId, storeId, dateFrom, dateTo]);
 
-  useEffect(() => load(), [load]);
+  const filtersKey = JSON.stringify([
+    debouncedSearch,
+    status,
+    categoryId,
+    storeId,
+    dateFrom,
+    dateTo,
+  ]);
+  const previousFiltersKey = useRef(filtersKey);
+
+  useEffect(() => {
+    const filtersChanged = previousFiltersKey.current !== filtersKey;
+    previousFiltersKey.current = filtersKey;
+    if (filtersChanged && page > 1) {
+      setPage(1);
+      return;
+    }
+    return load();
+  }, [filtersKey, load, page]);
 
   const detailBase = mode === "moderation" ? "/admin/moderation" : "/admin/catalog";
   const columns: Column<AdminProductDto>[] = [

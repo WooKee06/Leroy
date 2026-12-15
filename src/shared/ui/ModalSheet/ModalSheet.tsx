@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import styles from "./ModalSheet.module.scss";
 
 let lockCount = 0;
@@ -72,7 +72,7 @@ export default function ModalSheet({
   }, []);
 
   const handleExitComplete = () => {
-    if (lockedRef.current) {
+    if (!open && lockedRef.current) {
       unlockScroll();
       lockedRef.current = false;
     }
@@ -84,7 +84,7 @@ export default function ModalSheet({
     <AnimatePresence onExitComplete={handleExitComplete}>
       {open && (
         <>
-          <motion.div
+          <m.div
             className={styles.backdrop}
             style={{ zIndex }}
             initial={{ opacity: 0 }}
@@ -94,7 +94,7 @@ export default function ModalSheet({
             onClick={onClose}
             aria-hidden="true"
           />
-          <motion.div
+          <m.div
             className={`${styles.sheet} ${className ?? ""}`.trim()}
             style={{ zIndex: zIndex + 1 }}
             role="dialog"
@@ -106,7 +106,7 @@ export default function ModalSheet({
             transition={{ type: "tween", duration: 0.24, ease: [0.32, 0.72, 0, 1] }}
           >
             {children}
-          </motion.div>
+          </m.div>
         </>
       )}
     </AnimatePresence>,

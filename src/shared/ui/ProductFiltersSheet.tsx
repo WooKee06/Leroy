@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useLayoutEffect, useMemo, useState } from "react";
 import { FiCheck, FiX } from "react-icons/fi";
 import ModalSheet from "@shared/ui/ModalSheet/ModalSheet";
 import type { Category, Product } from "@shared/api/models";
@@ -22,7 +22,7 @@ interface Props {
   categories: Category[];
   filters: ProductFilters;
   onChange: (next: ProductFilters) => void;
-  resultCount: number;
+  getResultCount: (next: ProductFilters) => number;
 }
 
 function isLightColor(hex: string): boolean {
@@ -34,19 +34,20 @@ function isLightColor(hex: string): boolean {
   return 0.299 * r + 0.587 * g + 0.114 * b > 165;
 }
 
+type ContentProps = Omit<Props, "open">;
+
 /**
  * Нижняя шторка с фильтрами каталога: сортировка, категории, цена,
  * цвет, размер, рейтинг и дополнительные переключатели.
  */
-export default function ProductFiltersSheet({
-  open,
+function ProductFiltersContent({
   onClose,
   products,
   categories,
   filters,
   onChange,
-  resultCount,
-}: Props) {
+  getResultCount,
+}: ContentProps) {
   const allColors = useMemo(() => collectColors(products), [products]);
   const allSizes = useMemo(() => collectSizes(products), [products]);
 
@@ -81,14 +82,11 @@ export default function ProductFiltersSheet({
     });
   };
 
+  const applyAndClose = () => onClose();
+  const resultCount = getResultCount(filters);
+
   return (
-    <ModalSheet
-      open={open}
-      onClose={onClose}
-      ariaLabel="Фильтры и сортировка"
-      className={styles.sheet}
-      zIndex={100}
-    >
+    <>
             <div className={styles.sheetHeader}>
               <span className={styles.sheetHandle} />
               <div className={styles.sheetTitleRow}>
@@ -103,7 +101,7 @@ export default function ProductFiltersSheet({
                   </button>
                   <button
                     className={styles.sheetClose}
-                    onClick={onClose}
+                    onClick={applyAndClose}
                     aria-label="Закрыть"
                   >
                     <FiX size={18} />
@@ -334,11 +332,52 @@ export default function ProductFiltersSheet({
               <button
                 type="button"
                 className={styles.doneBtn}
-                onClick={onClose}
+                onClick={applyAndClose}
               >
                 Показать {resultCount} {pluralizeProducts(resultCount)}
               </button>
             </div>
+    </>
+  );
+}
+
+export default function ProductFiltersSheet({
+  open,
+  onClose,
+  products,
+  categories,
+  filters,
+  onChange,
+  getResultCount,
+}: Props) {
+  const [draft, setDraft] = useState(filters);
+  const applyAndClose = () => {
+    onChange(draft);
+    onClose();
+  };
+
+  useLayoutEffect(() => {
+    if (open) setDraft(filters);
+  }, [open, filters]);
+
+  return (
+    <ModalSheet
+      open={open}
+      onClose={applyAndClose}
+      ariaLabel="Фильтры и сортировка"
+      className={styles.sheet}
+      zIndex={100}
+    >
+      {open && (
+        <ProductFiltersContent
+          onClose={applyAndClose}
+          products={products}
+          categories={categories}
+          filters={draft}
+          onChange={setDraft}
+          getResultCount={getResultCount}
+        />
+      )}
     </ModalSheet>
   );
 }

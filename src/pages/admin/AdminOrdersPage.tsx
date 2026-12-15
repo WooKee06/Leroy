@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { FiChevronDown, FiChevronUp, FiSearch } from "react-icons/fi";
 import { observer } from "mobx-react-lite";
 import { useDebounce } from "@shared/lib/hooks/useDebounce";
@@ -77,8 +77,18 @@ function AdminOrdersPage() {
     };
   }, [page, status, debouncedSearch]);
 
-  useEffect(() => load(), [load]);
-  useEffect(() => setPage(1), [status, debouncedSearch]);
+  const filtersKey = JSON.stringify([status, debouncedSearch]);
+  const previousFiltersKey = useRef(filtersKey);
+
+  useEffect(() => {
+    const filtersChanged = previousFiltersKey.current !== filtersKey;
+    previousFiltersKey.current = filtersKey;
+    if (filtersChanged && page > 1) {
+      setPage(1);
+      return;
+    }
+    return load();
+  }, [filtersKey, load, page]);
 
   const toggle = (id: string) => {
     setExpanded((prev) => {

@@ -1,4 +1,4 @@
-import { makeAutoObservable } from "mobx";
+import { makeAutoObservable, runInAction } from "mobx";
 import { leroyApi } from "@shared/api/leroyApi";
 import type { AddressDto } from "@shared/api/models";
 import { formatAddress } from "@shared/lib/address";
@@ -134,6 +134,7 @@ class AddressStore {
   loading = false;
   saving = false;
   error = "";
+  private loadRequest: Promise<void> | null = null;
 
   /** id адреса, который редактируется (null — создание нового). */
   editingId: string | null = null;
@@ -146,18 +147,39 @@ class AddressStore {
   }
 
   async load(force = false): Promise<void> {
+    if (this.loadRequest) {
+      await this.loadRequest;
+      if (!force) return;
+    }
     if (this.loaded && !force) return;
+
+    const request = this.fetchAddresses();
+    this.loadRequest = request;
+    try {
+      await request;
+    } finally {
+      if (this.loadRequest === request) this.loadRequest = null;
+    }
+  }
+
+  private async fetchAddresses(): Promise<void> {
     this.loading = true;
     this.error = "";
     try {
       const res = await leroyApi.addresses();
-      this.addresses = res.map((a: AddressDto) => ({ ...a }));
-      this.loaded = true;
+      runInAction(() => {
+        this.addresses = res.map((a: AddressDto) => ({ ...a }));
+        this.loaded = true;
+      });
     } catch (e) {
-      this.error =
-        e instanceof Error ? e.message : "Не удалось загрузить адреса";
+      runInAction(() => {
+        this.error =
+          e instanceof Error ? e.message : "Не удалось загрузить адреса";
+      });
     } finally {
-      this.loading = false;
+      runInAction(() => {
+        this.loading = false;
+      });
     }
   }
 

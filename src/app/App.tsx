@@ -1,11 +1,12 @@
-import { lazy, useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { LazyMotion, MotionConfig, domAnimation } from 'framer-motion';
 import Layout from '@widgets/layout/Layout';
-import AdminLayout from '@widgets/admin/AdminLayout/AdminLayout';
 import HomePage from '@pages/home/HomePage';
 import LoginGate from '@widgets/auth/LoginGate';
 import RequireRole from '@shared/guards/RequireRole';
 import RequireAdmin from '@shared/guards/RequireAdmin';
+import RouteFallback from '@shared/ui/RouteFallback';
 
 /**
  * Route-level code splitting: главная (самый частый вход) остаётся в основном
@@ -31,7 +32,6 @@ const pageLoaders = {
   balance: () => import('@pages/balance/BalancePage'),
   gifts: () => import('@pages/gifts/GiftsPage'),
   paymentMethods: () => import('@pages/paymentMethods/PaymentMethodsPage'),
-  offer: () => import('@pages/offer/OfferPage'),
   oferta: () => import('@pages/oferta/OfertaPage'),
   requisites: () => import('@pages/requisites/RequisitesPage'),
   adminLogin: () => import('@pages/admin/AdminLoginPage'),
@@ -51,6 +51,7 @@ const pageLoaders = {
   adminSettings: () => import('@pages/admin/AdminSettingsPage'),
 };
 
+const AdminLayout = lazy(() => import('@widgets/admin/AdminLayout/AdminLayout'));
 const ProductPage = lazy(pageLoaders.product);
 const StorePage = lazy(pageLoaders.store);
 const CartPage = lazy(pageLoaders.cart);
@@ -90,40 +91,45 @@ const PREFETCH_AFTER_IDLE = [
   pageLoaders.product,
   pageLoaders.cart,
   pageLoaders.stores,
-  pageLoaders.profile,
-  pageLoaders.favorites,
   pageLoaders.discover,
-  pageLoaders.myStore,
-  pageLoaders.storeEdit,
-  pageLoaders.orders,
-  pageLoaders.orderDetail,
-  pageLoaders.settings,
-  pageLoaders.addresses,
-  pageLoaders.role,
-  pageLoaders.balance,
-  pageLoaders.gifts,
-  pageLoaders.paymentMethods,
 ];
 
 export default function App() {
   useEffect(() => {
-    const prefetch = () => {
-      for (const load of PREFETCH_AFTER_IDLE) void load();
+    const connection = (navigator as Navigator & {
+      connection?: { saveData?: boolean };
+    }).connection;
+    if (connection?.saveData) return;
+
+    const prefetch = async () => {
+      // Один маршрут за раз: не конкурируем с первыми изображениями каталога.
+      for (const load of PREFETCH_AFTER_IDLE) {
+        try {
+          await load();
+        } catch {
+          // Недоступный prefetch не должен мешать основной навигации.
+        }
+      }
     };
 
     if (typeof window.requestIdleCallback === 'function') {
-      const id = window.requestIdleCallback(prefetch, { timeout: 2500 });
+      const id = window.requestIdleCallback(() => void prefetch(), {
+        timeout: 2500,
+      });
       return () => window.cancelIdleCallback(id);
     }
 
-    const id = window.setTimeout(prefetch, 1500);
+    const id = window.setTimeout(() => void prefetch(), 1500);
     return () => window.clearTimeout(id);
   }, []);
 
   return (
-    <BrowserRouter>
-      <LoginGate />
-      <Routes>
+    <LazyMotion features={domAnimation} strict>
+      <MotionConfig reducedMotion="user">
+        <BrowserRouter>
+          <LoginGate />
+          <Suspense fallback={<RouteFallback />}>
+            <Routes>
         {/* Admin: отдельный layout и отдельная защита, вне пользовательского UI. */}
         <Route path="/admin/login" element={<AdminLoginPage />} />
         <Route element={<RequireAdmin />}>
@@ -182,7 +188,10 @@ export default function App() {
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
-      </Routes>
-    </BrowserRouter>
+            </Routes>
+          </Suspense>
+        </BrowserRouter>
+      </MotionConfig>
+    </LazyMotion>
   );
 }

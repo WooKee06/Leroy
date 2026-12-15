@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { observer } from "mobx-react-lite";
 import { useDebounce } from "@shared/lib/hooks/useDebounce";
@@ -35,8 +35,6 @@ function AdminSellersPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => setPage(1), [debouncedSearch, status]);
-
   const load = useCallback(() => {
     let alive = true;
     setLoading(true);
@@ -64,7 +62,18 @@ function AdminSellersPage() {
     };
   }, [page, debouncedSearch, status]);
 
-  useEffect(() => load(), [load]);
+  const filtersKey = JSON.stringify([debouncedSearch, status]);
+  const previousFiltersKey = useRef(filtersKey);
+
+  useEffect(() => {
+    const filtersChanged = previousFiltersKey.current !== filtersKey;
+    previousFiltersKey.current = filtersKey;
+    if (filtersChanged && page > 1) {
+      setPage(1);
+      return;
+    }
+    return load();
+  }, [filtersKey, load, page]);
 
   const columns: Column<AdminSellerDto>[] = [
     {

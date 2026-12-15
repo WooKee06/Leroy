@@ -1,6 +1,6 @@
 import { FiEdit2, FiPlus, FiRefreshCw, FiTrash2 } from "react-icons/fi";
 import styles from "./Items.module.scss";
-import { useMemo } from "react";
+import { observer } from "mobx-react-lite";
 import { mapProduct } from "@/shared/api/models";
 import { sellerStore } from "@/shared/stores/sellerStore";
 import ProductCard from "@/widgets/product/ProductCard";
@@ -21,10 +21,7 @@ const Items = ({
   const seller = sellerStore.seller;
   const products = sellerStore.products;
 
-  const mappedProducts = useMemo(
-    () => products.map((p) => mapProduct(p, seller ?? undefined)),
-    [products, seller],
-  );
+  const mappedProducts = products.map((p) => mapProduct(p, seller ?? undefined));
 
   return (
     <>
@@ -88,4 +85,4 @@ const Items = ({
   );
 };
 
-export default Items;
+export default observer(Items);

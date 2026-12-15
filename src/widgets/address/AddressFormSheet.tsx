@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import ModalSheet from '@shared/ui/ModalSheet/ModalSheet';
 import { observer } from 'mobx-react-lite';
 import { FiX } from 'react-icons/fi';
@@ -135,7 +135,9 @@ function AddressFormSheet() {
 
   const editingId = addressStore.editingId;
 
-  useEffect(() => {
+  // Синхронная инициализация до первого кадра: при повторном открытии
+  // форма не должна мигать данными предыдущего адреса.
+  useLayoutEffect(() => {
     if (!addressStore.formOpen) return;
     const editing = addressStore.editing;
     setForm(editing ? fromAddress(editing) : EMPTY);

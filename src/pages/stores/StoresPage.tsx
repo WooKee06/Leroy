@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
+import { observer } from "mobx-react-lite";
 import {
   FiChevronRight,
   FiStar,
@@ -37,7 +38,7 @@ const formatOrders = (n: number): string => {
   return String(n);
 }
 
-function StoresPage() {
+const StoresPage = observer(function StoresPage() {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [activeCat, setActiveCat] = useState("all");
@@ -53,13 +54,10 @@ function StoresPage() {
     [sellers],
   );
 
-  const catMeta = useMemo(() => {
-    const map = new Map<string, { label: string; icon?: ReactNode }>();
-    catalogStore.categories.forEach((c) =>
-      map.set(c.id, { label: c.name, icon: catIcons[c.id] }),
-    );
-    return map;
-  }, []);
+  const catMeta = new Map<string, { label: string; icon?: ReactNode }>();
+  catalogStore.categories.forEach((c) =>
+    catMeta.set(c.id, { label: c.name, icon: catIcons[c.id] }),
+  );
 
   const storeCats = useMemo(() => {
     const set = new Set<string>();
@@ -240,6 +238,6 @@ function StoresPage() {
       </PageContainer>
     </div>
   );
-}
+});
 
 export default StoresPage;

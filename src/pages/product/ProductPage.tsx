@@ -12,6 +12,7 @@ import type { Product, Review } from "@shared/api/models";
 import { mapProduct, mapReview } from "@shared/api/models";
 import { leroyApi } from "@shared/api/leroyApi";
 import { trackProductView } from "@shared/lib/analytics";
+import { buildImageVariants } from "@shared/lib/imageVariants";
 import { productBarStore } from "@shared/stores/productBarStore";
 import ReportProductButton from "@features/complaints/ReportProductButton";
 import PageContainer from "@shared/ui/PageContainer";
@@ -172,16 +173,23 @@ function ProductPage() {
               swiperRef.current = sw;
             }}
           >
-            {galleryImages.map((src, i) => (
-              <SwiperSlide key={i}>
-                <img
-                  className={styles.image}
-                  src={src}
-                  alt={product.name}
-                  loading="lazy"
-                />
-              </SwiperSlide>
-            ))}
+            {galleryImages.map((src, i) => {
+              const variants = buildImageVariants(src, [474, 736, 1200]);
+              return (
+                <SwiperSlide key={i}>
+                  <img
+                    className={styles.image}
+                    src={variants?.src ?? src}
+                    srcSet={variants?.srcSet}
+                    sizes="(max-width: 767px) calc(100vw - 20px), (max-width: 1199px) calc(100vw - 48px), 1136px"
+                    alt={product.name}
+                    loading={i === 0 ? "eager" : "lazy"}
+                    fetchPriority={i === 0 ? "high" : undefined}
+                    decoding="async"
+                  />
+                </SwiperSlide>
+              );
+            })}
           </Swiper>
 
           {galleryImages.length > 1 && (

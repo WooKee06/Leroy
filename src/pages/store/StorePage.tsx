@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { observer } from "mobx-react-lite";
 import { FiActivity, FiBarChart2, FiGrid } from "react-icons/fi";
@@ -46,12 +46,21 @@ const formatCompact = (n: number) =>
 
 const PAGE_SIZE = 20;
 
+function appendUniqueProducts(current: Product[], additions: Product[]): Product[] {
+  const ids = new Set(current.map((product) => product.id));
+  const next = additions.filter((product) => {
+    if (ids.has(product.id)) return false;
+    ids.add(product.id);
+    return true;
+  });
+  return next.length > 0 ? [...current, ...next] : current;
+}
+
 function StorePage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [tab, setTab] = useState<Tab>("items");
   const [seller, setSeller] = useState<Seller | undefined>(undefined);
-  const [sellerProducts, setSellerProducts] = useState<Product[]>([]);
   const [notFound, setNotFound] = useState(false);
 
   const [page, setPage] = useState(1);
@@ -70,30 +79,46 @@ function StorePage() {
   // и фильтры работали по всему каталогу магазина, а не только по
   // загруженным страницам бесконечного скролла.
   const [allProducts, setAllProducts] = useState<Product[]>([]);
+  const pageCacheRef = useRef(new Map<number, Product[]>());
+  const pageRequestsRef = useRef(new Map<number, Promise<Product[]>>());
+  const generationRef = useRef(0);
+
+  const fetchPage = useCallback((pageNumber: number, store: Seller) => {
+    const cached = pageCacheRef.current.get(pageNumber);
+    if (cached) return Promise.resolve(cached);
+
+    const requests = pageRequestsRef.current;
+    const existing = requests.get(pageNumber);
+    if (existing) return existing;
+
+    const cache = pageCacheRef.current;
+    const request = leroyApi
+      .storeProducts(id!, pageNumber, PAGE_SIZE)
+      .then((res) => {
+        const items = res.items.map((product) => mapProduct(product, store));
+        cache.set(pageNumber, items);
+        return items;
+      });
+    requests.set(pageNumber, request);
+    return request;
+  }, [id]);
 
   const loadMore = useCallback(async () => {
-    if (!id) return;
-    if (loadingMore) return;
-    if (page >= totalPages) return;
+    if (!id || !seller || loadingMore || page >= totalPages) return;
 
+    const generation = generationRef.current;
+    const next = page + 1;
     setLoadingMore(true);
-    const requestedId = id;
     try {
-      const next = page + 1;
-      const res = await leroyApi.storeProducts(id, next, PAGE_SIZE);
-
-      if (id !== requestedId) return;
-
-      setSellerProducts((prev) => [
-        ...prev,
-        ...res.items.map((p) => mapProduct(p, seller)),
-      ]);
+      const items = await fetchPage(next, seller);
+      if (generation !== generationRef.current) return;
+      setAllProducts((current) => appendUniqueProducts(current, items));
       setPage(next);
     } catch (error) {
     } finally {
-      setLoadingMore(false);
+      if (generation === generationRef.current) setLoadingMore(false);
     }
-  }, [id, page, totalPages, loadingMore, seller]);
+  }, [id, seller, loadingMore, page, totalPages, fetchPage]);
 
   const isFiltering = query.trim().length > 0 || hasActiveFilters(filters);
 
@@ -108,8 +133,10 @@ function StorePage() {
       return;
     }
     let alive = true;
+    generationRef.current += 1;
+    pageCacheRef.current = new Map();
+    pageRequestsRef.current = new Map();
     setSeller(undefined);
-    setSellerProducts([]);
     setPage(1);
     setTotalPages(1);
     setLoadingMore(false);
@@ -125,26 +152,27 @@ function StorePage() {
     ])
       .then(async ([store, products]) => {
         if (!alive) return;
-        setSeller(store);
         const firstPage = products.items.map((p) => mapProduct(p, store));
-        setSellerProducts(firstPage);
+        pageCacheRef.current.set(1, firstPage);
+        setSeller(store);
         setTotalPages(products.totalPages);
+        setAllProducts(firstPage);
         void catalogStore.load();
 
-        // Тихо дочитываем остальной ассортимент: поиск и фильтры
-        // должны находить товары по всему каталогу магазина. Пока
-        // дочитка идёт, поиск работает по уже загруженным товарам.
-        setAllProducts(firstPage);
+        // Дочитка и infinite scroll используют один кэш страниц: одна страница
+        // магазина не может быть скачана и смонтирована дважды.
         const rest: Product[] = [];
         for (let p = 2; p <= products.totalPages; p++) {
           try {
-            const res = await leroyApi.storeProducts(id, p, PAGE_SIZE);
+            const items = await fetchPage(p, store);
             if (!alive) return;
-            rest.push(...res.items.map((x) => mapProduct(x, store)));
-            setAllProducts([...firstPage, ...rest]);
+            rest.push(...items);
           } catch {
             break;
           }
+        }
+        if (alive && rest.length > 0) {
+          setAllProducts((current) => appendUniqueProducts(current, rest));
         }
       })
       .catch(() => {
@@ -153,32 +181,31 @@ function StorePage() {
 
     return () => {
       alive = false;
+      generationRef.current += 1;
     };
-  }, [id]);
+  }, [id, fetchPage]);
 
   /** Результат: обычный режим — лента пагинации, при поиске/фильтрах — отбор по магазину. */
   const visibleProducts = useMemo(() => {
-    if (!isFiltering) return sellerProducts;
+    if (!isFiltering) return allProducts.slice(0, page * PAGE_SIZE);
     const q = query.trim().toLowerCase();
-    const source = allProducts.length > 0 ? allProducts : sellerProducts;
     const searched = q
-      ? source.filter(
+      ? allProducts.filter(
           (p) =>
             p.name.toLowerCase().includes(q) ||
             (p.description ?? "").toLowerCase().includes(q),
         )
-      : source;
+      : allProducts;
     return applyProductFilters(searched, filters);
-  }, [isFiltering, query, filters, sellerProducts, allProducts]);
+  }, [isFiltering, query, filters, page, allProducts]);
 
   // Категории, реально представленные в этом магазине — их и показываем в шторке.
   const storeCategories = useMemo(() => {
-    const source = allProducts.length > 0 ? allProducts : sellerProducts;
-    const present = new Set(source.map((p) => p.category));
+    const present = new Set(allProducts.map((p) => p.category));
     return catalogStore.categories.filter(
       (c) => c.id !== "all" && present.has(c.id),
     );
-  }, [allProducts, sellerProducts, catalogStore.categories]);
+  }, [allProducts, catalogStore.categories]);
 
   const categories = catalogStore.categories;
   const chips = useMemo(
@@ -189,6 +216,18 @@ function StorePage() {
   const resetFilters = () => {
     setFilters(DEFAULT_PRODUCT_FILTERS);
     setQuery("");
+  };
+
+  const getResultCount = (nextFilters: ProductFilters) => {
+    const q = query.trim().toLowerCase();
+    const searched = q
+      ? allProducts.filter(
+          (p) =>
+            p.name.toLowerCase().includes(q) ||
+            (p.description ?? "").toLowerCase().includes(q),
+        )
+      : allProducts;
+    return applyProductFilters(searched, nextFilters).length;
   };
 
   if (notFound) {
@@ -211,7 +250,7 @@ function StorePage() {
     );
   }
 
-  const totalReviews = sellerProducts.reduce(
+  const totalReviews = allProducts.reduce(
     (sum, p) => sum + p.reviewCount,
     0,
   );
@@ -357,11 +396,11 @@ function StorePage() {
       <ProductFiltersSheet
         open={filtersOpen}
         onClose={() => setFiltersOpen(false)}
-        products={allProducts.length > 0 ? allProducts : sellerProducts}
+        products={allProducts}
         categories={storeCategories}
         filters={filters}
         onChange={setFilters}
-        resultCount={visibleProducts.length}
+        getResultCount={getResultCount}
       />
     </div>
   );

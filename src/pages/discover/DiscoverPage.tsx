@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { observer } from "mobx-react-lite";
 import { FiClock, FiSearch, FiSliders, FiX } from "react-icons/fi";
 import { catalogStore } from "@shared/stores/catalogStore";
@@ -28,6 +28,7 @@ import {
   buildFilterChips,
   hasActiveFilters,
   removeFilterChip,
+  type ProductFilters,
 } from "@shared/lib/productFilters";
 import CategoriesScroll from "@widgets/home/CategoriesScroll/CategoriesScroll";
 import PromoSlider from "@widgets/home/PromoSlider/PromoSlider";
@@ -286,6 +287,9 @@ const DiscoverPage = observer(function DiscoverPage() {
     setFilters(DEFAULT_PRODUCT_FILTERS);
   };
 
+  const getResultCount = (nextFilters: ProductFilters) =>
+    applyProductFilters(source, nextFilters, isSearching ? "all" : active).length;
+
   const openFilters = () => {
     if (!isSearching && active !== "all") {
       setFilters((f) => ({ ...f, categories: [active] }));
@@ -340,7 +344,7 @@ const DiscoverPage = observer(function DiscoverPage() {
           >
             <AnimatePresence initial={false}>
               {query.trim() ? (
-                <motion.span
+                <m.span
                   key="clear"
                   className={styles.filterIconWrap}
                   initial={{ opacity: 0, rotate: -90, scale: 0.5 }}
@@ -349,9 +353,9 @@ const DiscoverPage = observer(function DiscoverPage() {
                   transition={{ duration: 0.18, ease: "easeOut" }}
                 >
                   <FiX size={20} />
-                </motion.span>
+                </m.span>
               ) : (
-                <motion.span
+                <m.span
                   key="filters"
                   className={styles.filterIconWrap}
                   initial={{ opacity: 0, rotate: 90, scale: 0.5 }}
@@ -363,14 +367,14 @@ const DiscoverPage = observer(function DiscoverPage() {
                   {chips.length > 0 && (
                     <span className={styles.filterBadge}>{chips.length}</span>
                   )}
-                </motion.span>
+                </m.span>
               )}
             </AnimatePresence>
           </button>
 
           <AnimatePresence>
             {hintsOpen && (
-              <motion.div
+              <m.div
                 key="backdrop"
                 className={styles.hintsBackdrop}
                 initial={{ opacity: 0 }}
@@ -382,7 +386,7 @@ const DiscoverPage = observer(function DiscoverPage() {
               />
             )}
             {hintsOpen && (
-              <motion.div
+              <m.div
                 key="panel"
                 className={styles.hintsPanel}
                 initial={{ opacity: 0, y: -8, scale: 0.98 }}
@@ -483,7 +487,7 @@ const DiscoverPage = observer(function DiscoverPage() {
                       Начните вводить запрос — подсказки появятся здесь.
                     </p>
                   )}
-              </motion.div>
+              </m.div>
             )}
           </AnimatePresence>
         </div>
@@ -592,7 +596,7 @@ const DiscoverPage = observer(function DiscoverPage() {
         categories={catalogStore.categories}
         filters={filters}
         onChange={setFilters}
-        resultCount={filtered.length}
+        getResultCount={getResultCount}
       />
     </div>
   );

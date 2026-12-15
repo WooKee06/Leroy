@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { AnimatePresence, m } from "framer-motion";
 import {
   FiCamera,
   FiCheck,
@@ -52,7 +52,9 @@ export default function OrderReviewSheet({
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  // Синхронный сброс до первого кадра, чтобы при повторном открытии не
+  // мигнули старые оценка/фото/успех предыдущего отзыва.
+  useLayoutEffect(() => {
     if (!open) return;
     setRating(0);
     setText("");
@@ -186,20 +188,20 @@ export default function OrderReviewSheet({
               </div>
 
               {success ? (
-                <motion.div
+                <m.div
                   className={styles.success}
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.24, ease: "easeOut" }}
                 >
-                  <motion.span
+                  <m.span
                     className={styles.successIcon}
                     initial={{ scale: 0.4, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     transition={{ type: "spring", stiffness: 340, damping: 20 }}
                   >
                     <FiCheck size={30} />
-                  </motion.span>
+                  </m.span>
                   <h4 className={styles.successTitle}>Спасибо за отзыв!</h4>
                   <p className={styles.successText}>
                     Он уже опубликован и поможет другим покупателям сделать
@@ -223,7 +225,7 @@ export default function OrderReviewSheet({
                   >
                     Отлично
                   </button>
-                </motion.div>
+                </m.div>
               ) : (
                 <>
                   <div className={styles.ratingBlock}>
@@ -254,7 +256,7 @@ export default function OrderReviewSheet({
                     </div>
                     <div className={styles.ratingLabelWrap}>
                       <AnimatePresence mode="wait" initial={false}>
-                        <motion.span
+                        <m.span
                           key={rating}
                           className={styles.ratingLabel}
                           initial={{ opacity: 0, y: 5 }}
@@ -263,7 +265,7 @@ export default function OrderReviewSheet({
                           transition={{ duration: 0.14 }}
                         >
                           {RATING_LABELS[rating]}
-                        </motion.span>
+                        </m.span>
                       </AnimatePresence>
                     </div>
                   </div>
@@ -295,7 +297,7 @@ export default function OrderReviewSheet({
                     <div className={styles.photoRow}>
                       <AnimatePresence initial={false}>
                         {images.map((url) => (
-                          <motion.div
+                          <m.div
                             key={url}
                             className={styles.photo}
                             initial={{ opacity: 0, scale: 0.86 }}
@@ -316,7 +318,7 @@ export default function OrderReviewSheet({
                             >
                               <FiX size={12} />
                             </button>
-                          </motion.div>
+                          </m.div>
                         ))}
                       </AnimatePresence>
 
@@ -349,7 +351,7 @@ export default function OrderReviewSheet({
 
                   {error && <p className={styles.error}>{error}</p>}
 
-                  <motion.button
+                  <m.button
                     type="button"
                     className={styles.submit}
                     onClick={submit}
@@ -362,7 +364,7 @@ export default function OrderReviewSheet({
                       <FiSend size={16} />
                     )}
                     {saving ? "Отправляем…" : "Отправить отзыв"}
-                  </motion.button>
+                  </m.button>
                   <p className={styles.note}>
                     Отзыв будет опубликован от вашего имени
                   </p>

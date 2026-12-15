@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import Cropper, { type Area } from "react-easy-crop";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 
 import { cropImageToFile } from "@shared/lib/cropImage";
 import styles from "./ImageCropModal.module.scss";
@@ -88,7 +88,7 @@ export default function ImageCropModal({
     <AnimatePresence>
       {open && imageUrl && (
         <>
-          <motion.div
+          <m.div
             className={styles.backdrop}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -98,7 +98,7 @@ export default function ImageCropModal({
             aria-hidden="true"
           />
           <div className={styles.layer}>
-            <motion.div
+            <m.div
               className={styles.dialog}
               role="dialog"
               aria-modal="true"
@@ -143,7 +143,7 @@ export default function ImageCropModal({
                   {processing ? "Обрабатываем…" : "Применить"}
                 </button>
               </div>
-            </motion.div>
+            </m.div>
           </div>
         </>
       )}

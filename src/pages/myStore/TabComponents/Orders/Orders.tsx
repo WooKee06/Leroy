@@ -1,4 +1,5 @@
 import { sellerStore } from "@/shared/stores/sellerStore";
+import { observer } from "mobx-react-lite";
 import styles from "./Orders.module.scss";
 import { statusInfo } from "@/shared/lib/orders";
 import Skeleton from "@/shared/ui/Skeleton";
@@ -95,4 +96,4 @@ const Orders = ({ setSelectedOrder, formatDate, formatMoney }: Props) => {
   );
 };
 
-export default Orders;
+export default observer(Orders);

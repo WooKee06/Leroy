@@ -1,7 +1,7 @@
 
 import { FiImage, FiPlus, FiX } from "react-icons/fi";
 import { observer } from "mobx-react-lite";
-import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { catalogStore } from "@shared/stores/catalogStore";
 import { leroyApi } from "@shared/api/leroyApi";
 import { fileUrlFromApi } from "@shared/api/client";
@@ -15,6 +15,44 @@ interface SheetProps {
   open: boolean;
   onClose: () => void;
   onDone: (store?: StoreDto) => void;
+}
+
+/** Object URL живёт, пока файл есть в списке, и освобождается при удалении. */
+function useObjectUrls(files: File[]) {
+  const previewsRef = useRef<Map<File, string>>(new Map());
+  const [previews, setPreviews] = useState<Map<File, string>>(() => new Map());
+
+  useLayoutEffect(() => {
+    const previous = previewsRef.current;
+    const next = new Map<File, string>();
+
+    for (const file of files) {
+      if (next.has(file)) continue;
+      next.set(file, previous.get(file) ?? URL.createObjectURL(file));
+    }
+    for (const [file, url] of previous) {
+      if (!next.has(file)) URL.revokeObjectURL(url);
+    }
+
+    previewsRef.current = next;
+    setPreviews(next);
+  }, [files]);
+
+  useEffect(
+    () => () => {
+      for (const url of previewsRef.current.values()) URL.revokeObjectURL(url);
+      previewsRef.current = new Map();
+    },
+    [],
+  );
+
+  return previews;
+}
+
+function useObjectUrl(file: File | undefined) {
+  const files = useMemo(() => (file ? [file] : []), [file]);
+  const previews = useObjectUrls(files);
+  return file ? previews.get(file) : undefined;
 }
 
 function GalleryField({
@@ -34,10 +72,7 @@ function GalleryField({
   const trackRef = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const visibleExisting = existingImages.filter((u) => !removedImages.has(u));
-  const newPreviews = useMemo(
-    () => newFiles.map((f) => URL.createObjectURL(f)),
-    [newFiles],
-  );
+  const newPreviews = useObjectUrls(newFiles);
 
   const addFiles = (e: ChangeEvent<HTMLInputElement>) => {
     const picked = Array.from(e.target.files ?? []);
@@ -78,16 +113,26 @@ function GalleryField({
               className={styles.galleryTrack}
               onScroll={handleScroll}
             >
-              {visibleExisting.map((src, i) => (
-                <div className={styles.gallerySlide} key={`existing-${i}-${src}`}>
+              {visibleExisting.map((src) => (
+                <div className={styles.gallerySlide} key={`existing-${src}`}>
                   <img src={src} className={styles.galleryImage} alt="" loading="lazy" decoding="async" />
                 </div>
               ))}
-              {newPreviews.map((src, i) => (
-                <div className={styles.gallerySlide} key={`new-${i}-${src}`}>
-                  <img src={src} className={styles.galleryImage} alt="" loading="lazy" decoding="async" />
-                </div>
-              ))}
+              {newFiles.map((file) => {
+                const preview = newPreviews.get(file);
+                if (!preview) return null;
+                return (
+                  <div className={styles.gallerySlide} key={preview}>
+                    <img
+                      src={preview}
+                      className={styles.galleryImage}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+                );
+              })}
             </div>
             {total > 1 && (
               <div className={styles.galleryDots}>
@@ -102,9 +147,15 @@ function GalleryField({
           </div>
 
           <div className={styles.galleryThumbs}>
-            {visibleExisting.map((url, i) => (
-              <div key={`existing-${i}-${url}`} className={styles.thumb}>
-                <img src={url} className={styles.thumbImage} alt="" />
+            {visibleExisting.map((url) => (
+              <div key={`existing-${url}`} className={styles.thumb}>
+                <img
+                  src={url}
+                  className={styles.thumbImage}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
                 <button
                   type="button"
                   className={styles.thumbRemove}
@@ -115,23 +166,29 @@ function GalleryField({
                 </button>
               </div>
             ))}
-            {newFiles.map((file, i) => (
-              <div key={`new-${i}-${file.name}`} className={styles.thumb}>
-                <img
-                  src={newPreviews[i]}
-                  className={styles.thumbImage}
-                  alt=""
-                />
-                <button
-                  type="button"
-                  className={styles.thumbRemove}
-                  onClick={() => removeNewFile(i)}
-                  aria-label="Удалить фото"
-                >
-                  <FiX size={12} />
-                </button>
-              </div>
-            ))}
+            {newFiles.map((file, i) => {
+              const preview = newPreviews.get(file);
+              if (!preview) return null;
+              return (
+                <div key={preview} className={styles.thumb}>
+                  <img
+                    src={preview}
+                    className={styles.thumbImage}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <button
+                    type="button"
+                    className={styles.thumbRemove}
+                    onClick={() => removeNewFile(i)}
+                    aria-label="Удалить фото"
+                  >
+                    <FiX size={12} />
+                  </button>
+                </div>
+              );
+            })}
             <button
               type="button"
               className={styles.thumbAdd}
@@ -174,16 +231,12 @@ export const StoreCreateSheet = observer(function StoreCreateSheet({
   const coverInputRef = useRef<HTMLInputElement>(null);
   const avatarInputRef = useRef<HTMLInputElement>(null);
 
-  const coverPreview = useMemo(
-    () => (coverFile ? URL.createObjectURL(coverFile) : undefined),
-    [coverFile],
-  );
-  const avatarPreview = useMemo(
-    () => (logoFile ? URL.createObjectURL(logoFile) : undefined),
-    [logoFile],
-  );
+  const coverPreview = useObjectUrl(coverFile);
+  const avatarPreview = useObjectUrl(logoFile);
 
-  useEffect(() => {
+  // Сброс до первого кадра: повторное открытие не должно показывать старые
+  // название/описание/превью предыдущей сессии.
+  useLayoutEffect(() => {
     if (open) {
       setName("");
       setDescription("");
@@ -289,6 +342,8 @@ export const StoreCreateSheet = observer(function StoreCreateSheet({
                     className={styles.coverPreview}
                     src={coverPreview}
                     alt=""
+                    loading="lazy"
+                    decoding="async"
                   />
                 )}
                 <span className={styles.coverHint}>
@@ -313,6 +368,8 @@ export const StoreCreateSheet = observer(function StoreCreateSheet({
                     className={styles.avatarPreview}
                     src={avatarPreview}
                     alt=""
+                    loading="lazy"
+                    decoding="async"
                   />
                 ) : (
                   <span className={styles.avatarPlaceholder}>
@@ -453,9 +510,11 @@ export const ProductFormSheet = observer(function ProductFormSheet({
     setError(null);
   };
 
-  useEffect(() => {
+  // Синхронная инициализация формы до первого кадра (режим edit не должен
+  // мигать полями предыдущего товара), а сетевой прогрево каталога — обычным
+  // эффектом после отрисовки.
+  useLayoutEffect(() => {
     if (!open) return;
-    void catalogStore.load();
     if (mode === "edit" && initialProduct) {
       setName(initialProduct.name ?? "");
       setPrice(String(initialProduct.price ?? ""));
@@ -488,6 +547,11 @@ export const ProductFormSheet = observer(function ProductFormSheet({
       reset();
     }
   }, [open, mode, initialProduct]);
+
+  useEffect(() => {
+    if (!open) return;
+    void catalogStore.load();
+  }, [open]);
 
   const addVariant = (type: "size" | "color") => {
     setVariants((prev) => [...prev, { type, value: "", stock: 0 }]);

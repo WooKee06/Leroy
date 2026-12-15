@@ -30,6 +30,7 @@ class CheckoutStore {
   error = "";
   /** One key per checkout attempt; retries reuse the same order. */
   idempotencyKey = "";
+  private session = 0;
 
   constructor() {
     makeAutoObservable(this);
@@ -62,31 +63,35 @@ class CheckoutStore {
     this.step = "form";
     this.error = "";
     this.idempotencyKey = createIdempotencyKey();
-    void cartStore.load();
     void accountStore.loadWallet();
-    void this.prepareDelivery();
+    void this.prepareDelivery(this.session);
     trackCheckoutStarted();
   }
 
-  private async prepareDelivery(): Promise<void> {
+  private async prepareDelivery(session: number): Promise<void> {
     await Promise.allSettled([addressStore.load(), cartStore.load()]);
-    if (!this.open) return;
+    if (!this.open || session !== this.session) return;
 
     const city =
       deliveryStore.city ||
       this.selectedAddress?.city ||
       addressStore.defaultAddress?.city ||
       "";
-    if (city) deliveryStore.setCity(city);
-    await deliveryStore.loadQuote();
+    if (city) {
+      await deliveryStore.setCity(city);
+    } else {
+      await deliveryStore.loadQuote();
+    }
   }
 
   close() {
+    this.session += 1;
     this.open = false;
     this.error = "";
   }
 
   private reset() {
+    this.session += 1;
     this.step = "closed";
     this.order = null;
     this.error = "";

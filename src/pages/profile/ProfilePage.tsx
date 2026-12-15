@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { observer } from "mobx-react-lite";
 import {
@@ -44,53 +44,49 @@ const ProfilePage = observer(function ProfilePage() {
 
   const recommended = catalogStore.products.slice(0, 5);
 
-  const orderStats = useMemo(() => {
-    const bought = ordersStore.orders.reduce(
-      (sum, o) => sum + o.items.reduce((s, i) => s + i.quantity, 0),
-      0,
-    );
-    return [
-      { value: ordersStore.orders.length, label: "Заказы" },
-      { value: favoriteItems.length, label: "Избранное" },
-      { value: bought, label: "Товаров" },
-    ];
-  }, [favoriteItems.length]);
+  const bought = ordersStore.orders.reduce(
+    (sum, o) => sum + o.items.reduce((s, i) => s + i.quantity, 0),
+    0,
+  );
+  const orderStats = [
+    { value: ordersStore.orders.length, label: "Заказы" },
+    { value: favoriteItems.length, label: "Избранное" },
+    { value: bought, label: "Товаров" },
+  ];
 
-  const orderTiles = useMemo(() => {
-    const awaiting = ordersStore.awaitingCount;
-    const shipping = ordersStore.shippingCount;
-    const received = ordersStore.receivedCount;
-    return [
-      {
-        icon: <FiPackage size={20} />,
-        label: "Заказы",
-        value: ordersStore.orders.length,
-        tint: "#111111",
-        tab: "all",
-      },
-      {
-        icon: <FiClock size={20} />,
-        label: "Ожидают",
-        value: awaiting,
-        tint: "#f5a623",
-        tab: "awaiting",
-      },
-      {
-        icon: <FiTruck size={20} />,
-        label: "В пути",
-        value: shipping,
-        tint: "#007aff",
-        tab: "shipping",
-      },
-      {
-        icon: <FiCheck size={20} />,
-        label: "Получены",
-        value: received,
-        tint: "#34c759",
-        tab: "received",
-      },
-    ];
-  }, [ordersStore.orders.length]);
+  const awaiting = ordersStore.awaitingCount;
+  const shipping = ordersStore.shippingCount;
+  const received = ordersStore.receivedCount;
+  const orderTiles = [
+    {
+      icon: <FiPackage size={20} />,
+      label: "Заказы",
+      value: ordersStore.orders.length,
+      tint: "#111111",
+      tab: "all",
+    },
+    {
+      icon: <FiClock size={20} />,
+      label: "Ожидают",
+      value: awaiting,
+      tint: "#f5a623",
+      tab: "awaiting",
+    },
+    {
+      icon: <FiTruck size={20} />,
+      label: "В пути",
+      value: shipping,
+      tint: "#007aff",
+      tab: "shipping",
+    },
+    {
+      icon: <FiCheck size={20} />,
+      label: "Получены",
+      value: received,
+      tint: "#34c759",
+      tab: "received",
+    },
+  ];
 
   const menu: {
     icon: React.ReactNode;

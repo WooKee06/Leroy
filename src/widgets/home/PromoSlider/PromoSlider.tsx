@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, Pagination } from "swiper/modules";
@@ -20,9 +20,22 @@ const slideBadges = ["-15%", "-20%", "-40%"];
 
 function PromoSlider() {
   const navigate = useNavigate();
+  const [reducedMotion, setReducedMotion] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
 
   useEffect(() => {
     void catalogStore.load();
+  }, []);
+
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReducedMotion(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
   }, []);
 
   const slides = useMemo(
@@ -38,11 +51,16 @@ function PromoSlider() {
         loop
         grabCursor
         modules={[Autoplay, Pagination]}
-        autoplay={{
-          delay: 4500,
-          disableOnInteraction: false,
-          pauseOnMouseEnter: true,
-        }}
+        autoplay={
+          reducedMotion
+            ? false
+            : {
+                delay: 4500,
+                disableOnInteraction: false,
+                pauseOnMouseEnter: true,
+              }
+        }
+        speed={reducedMotion ? 0 : 300}
         pagination={{ clickable: true }}
         className={styles.deck}
       >

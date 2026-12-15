@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { observer } from "mobx-react-lite";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import {
   FiCheck,
   FiClock,
@@ -174,7 +174,7 @@ const StoreStatusBadge = observer(function StoreStatusBadge({ seller }: Props) {
       <AnimatePresence>
         {open && (
           <>
-            <motion.div
+            <m.div
               className={styles.backdrop}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -184,7 +184,7 @@ const StoreStatusBadge = observer(function StoreStatusBadge({ seller }: Props) {
               aria-hidden="true"
             />
             <div className={styles.layer}>
-              <motion.div
+              <m.div
                 className={styles.dialog}
                 role="dialog"
                 aria-modal="true"
@@ -247,7 +247,7 @@ const StoreStatusBadge = observer(function StoreStatusBadge({ seller }: Props) {
                     Понятно
                   </button>
                 </div>
-              </motion.div>
+              </m.div>
             </div>
           </>
         )}

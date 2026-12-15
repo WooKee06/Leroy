@@ -1,4 +1,4 @@
-import { makeAutoObservable } from "mobx";
+import { makeAutoObservable, runInAction } from "mobx";
 import type {
   DeliveryQuoteDto,
   DeliveryQuoteOptionDto,
@@ -35,7 +35,10 @@ class DeliveryStore {
   selectedPoint: SelectedPickupPoint | null = null;
 
   private requestKey = "";
+  private quoteKey = "";
+  private inFlightKey = "";
   private inFlight: Promise<void> | null = null;
+  private generation = 0;
 
   constructor() {
     makeAutoObservable(this);
@@ -162,6 +165,7 @@ class DeliveryStore {
   }
 
   reset(): void {
+    this.generation += 1;
     this.city = "";
     this.cityCode = null;
     this.quote = null;
@@ -170,23 +174,26 @@ class DeliveryStore {
     this.selectedByStore = {};
     this.selectedPoint = null;
     this.requestKey = "";
+    this.quoteKey = "";
+    this.inFlightKey = "";
     this.inFlight = null;
   }
 
-  setCity(city: string, cityCode?: number | null): void {
+  async setCity(city: string, cityCode?: number | null): Promise<void> {
     const nextCity = city.trim();
     const nextCode = cityCode ?? this.cityCode;
-    if (nextCity === this.city && nextCode === this.cityCode) return;
-    this.city = nextCity;
-    this.cityCode = nextCode ?? null;
-    // Сохранённые адреса профиля содержат только текст города — кода СДЭК
-    // в них нет. Без кода квоты падают с 400 «Укажите код города СДЭК»,
-    // поэтому резолвим код по справочнику и только потом считаем доставку.
-    if (this.city && this.cityCode == null) {
-      void this.resolveCityCode(this.city);
-      return;
+    const changed = nextCity !== this.city || nextCode !== this.cityCode;
+    if (changed) {
+      this.generation += 1;
+      this.city = nextCity;
+      this.cityCode = nextCode ?? null;
     }
-    void this.loadQuote(true);
+    // Сохранённые адреса профиля содержат только текст города — кода СДЭК
+    // в них нет. Сначала разрешаем код, затем запускаем один расчёт квоты.
+    if (this.city && this.cityCode == null) {
+      await this.resolveCityCode(this.city);
+    }
+    await this.loadQuote(changed);
   }
 
   private async resolveCityCode(city: string): Promise<void> {
@@ -197,9 +204,10 @@ class DeliveryStore {
       // Справочник недоступен — ниже будет читаемая ошибка квот.
     }
     if (this.city === city && this.cityCode == null && code) {
-      this.cityCode = code;
+      runInAction(() => {
+        this.cityCode = code;
+      });
     }
-    void this.loadQuote(true);
   }
 
   selectPoint(point: SelectedPickupPoint | null): void {
@@ -209,9 +217,12 @@ class DeliveryStore {
       const nextCity = point.city.trim();
       const nextCode = point.cityCode ?? this.cityCode;
       const changed = nextCity !== this.city || nextCode !== this.cityCode;
-      this.city = nextCity;
-      this.cityCode = nextCode ?? null;
-      if (changed) void this.loadQuote(true);
+      if (changed) {
+        this.generation += 1;
+        this.city = nextCity;
+        this.cityCode = nextCode ?? null;
+        void this.loadQuote(true);
+      }
     }
   }
 
@@ -224,11 +235,13 @@ class DeliveryStore {
   }
 
   async loadQuote(force = false): Promise<void> {
-    if (this.inFlight) await this.inFlight;
     if (cartStore.items.length === 0) {
+      this.generation += 1;
       this.quote = null;
+      this.quoteKey = "";
       this.requestKey = "";
       this.selectedByStore = {};
+      this.loading = false;
       return;
     }
 
@@ -239,15 +252,32 @@ class DeliveryStore {
       pickupPointCode: this.selectedPoint?.code ?? null,
       items: cartStore.items.map((i) => ({ id: i.product.id, qty: i.quantity })),
     });
-    if (!force && this.quote && key === this.requestKey) return;
+    if (!force && this.quote && key === this.quoteKey) return;
     this.requestKey = key;
 
-    const run = this.fetchQuote();
+    if (this.inFlight) {
+      if (this.inFlightKey === key) {
+        await this.inFlight;
+        return;
+      }
+      const previousKey = this.inFlightKey;
+      await this.inFlight;
+      // reset() во время запроса закрывает старую checkout-сессию.
+      if (this.requestKey === "" && previousKey !== "") return;
+      return this.loadQuote(force);
+    }
+
+    const generation = this.generation;
+    const run = this.fetchQuote(key, generation);
     this.inFlight = run;
+    this.inFlightKey = key;
     try {
       await run;
     } finally {
-      if (this.inFlight === run) this.inFlight = null;
+      if (this.inFlight === run) {
+        this.inFlight = null;
+        this.inFlightKey = "";
+      }
     }
   }
 
@@ -279,24 +309,38 @@ class DeliveryStore {
     this.selectedByStore = next;
   }
 
-  private async fetchQuote(): Promise<void> {
+  private async fetchQuote(key: string, generation: number): Promise<void> {
     this.loading = true;
     this.error = "";
+    const point = this.selectedPoint;
+    const city = this.city;
+    const cityCode = this.cityCode;
+    const pointAddress = point ? this.pointAddress : undefined;
     try {
-      const point = this.selectedPoint;
       const quote = await leroyApi.deliveryQuote({
-        toCityCode: this.cityCode ?? undefined,
-        toCityName: this.city || undefined,
+        toCityCode: cityCode ?? undefined,
+        toCityName: city || undefined,
         pickupPointCode: point?.code,
-        pickupPointAddress: point ? this.pointAddress : undefined,
+        pickupPointAddress: pointAddress,
       });
-      this.quote = quote;
-      this.syncSelections(quote);
+      if (generation !== this.generation || key !== this.requestKey) return;
+      runInAction(() => {
+        this.quote = quote;
+        this.quoteKey = key;
+        this.syncSelections(quote);
+      });
     } catch (e) {
-      if (!this.quote) this.quote = null;
-      this.error = e instanceof Error ? e.message : "Не удалось рассчитать доставку";
+      if (generation !== this.generation || key !== this.requestKey) return;
+      runInAction(() => {
+        if (!this.quote) this.quote = null;
+        this.error = e instanceof Error ? e.message : "Не удалось рассчитать доставку";
+      });
     } finally {
-      this.loading = false;
+      if (generation === this.generation && key === this.requestKey) {
+        runInAction(() => {
+          this.loading = false;
+        });
+      }
     }
   }
 }

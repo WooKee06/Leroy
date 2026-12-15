@@ -79,8 +79,8 @@
   scroll-snap-type: x mandatory;
 
   > * {
-    opacity: 0;
-    animation: card-rise 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    opacity: 1;
+    animation: card-rise 0.32s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
 
   @for $i from 1 through 8 {
@@ -228,8 +228,8 @@
   gap: 10px;
 
   > * {
-    opacity: 0;
-    animation: row-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    opacity: 1;
+    animation: row-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
 
   @for $i from 1 through 10 {

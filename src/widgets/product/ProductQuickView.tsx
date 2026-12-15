@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { useReducedMotion } from "framer-motion";
 import { FiCheck, FiArrowRight } from "react-icons/fi";
 import { observer } from "mobx-react-lite";
 import type { Product } from "@shared/api/models";
@@ -13,19 +14,34 @@ import styles from "./ProductQuickView.module.scss";
 
 function QuickViewGallery({ product }: { product: Product }) {
   const trackRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<number | null>(null);
   const [index, setIndex] = useState(0);
+  const reducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    return () => {
+      if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
+    };
+  }, []);
 
   const handleScroll = () => {
-    const track = trackRef.current;
-    if (!track) return;
-    const next = Math.round(track.scrollLeft / Math.max(track.clientWidth, 1));
-    setIndex((prev) => (prev === next ? prev : next));
+    if (frameRef.current !== null) return;
+    frameRef.current = requestAnimationFrame(() => {
+      frameRef.current = null;
+      const track = trackRef.current;
+      if (!track) return;
+      const next = Math.round(track.scrollLeft / Math.max(track.clientWidth, 1));
+      setIndex((prev) => (prev === next ? prev : next));
+    });
   };
 
   const goTo = (next: number) => {
     const track = trackRef.current;
     if (!track) return;
-    track.scrollTo({ left: next * track.clientWidth, behavior: "smooth" });
+    track.scrollTo({
+      left: next * track.clientWidth,
+      behavior: reducedMotion ? "auto" : "smooth",
+    });
   };
 
   return (

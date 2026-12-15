@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { observer } from "mobx-react-lite";
 import { FiChevronRight, FiPackage } from "react-icons/fi";
@@ -30,14 +30,14 @@ const OrdersPage = observer(function OrdersPage() {
 
   const loading = ordersStore.loading && !ordersStore.loaded;
 
-  const filtered = useMemo(() => {
-    if (tab === "all") return ordersStore.orders;
-    return ordersStore.orders.filter((o) => statusInfo(o.status).group === tab);
-  }, [tab]);
+  const filtered =
+    tab === "all"
+      ? ordersStore.orders
+      : ordersStore.orders.filter((o) => statusInfo(o.status).group === tab);
 
-  const itemCount = useMemo(
-    () => filtered.reduce((sum, o) => sum + o.items.reduce((s, i) => s + i.quantity, 0), 0),
-    [filtered],
+  const itemCount = filtered.reduce(
+    (sum, o) => sum + o.items.reduce((s, i) => s + i.quantity, 0),
+    0,
   );
 
   const selectTab = (id: Tab) => {

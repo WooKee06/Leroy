@@ -4,7 +4,6 @@ import { accountStore } from "@shared/stores/accountStore";
 import { themeStore } from "@shared/stores/themeStore";
 import "./app/styles/global.scss";
 import { setupTelegramAppEvents } from "./shared/lib/telegram";
-import { sellerStore } from "./shared/stores/sellerStore";
 
 accountStore.initialize();
 themeStore.initialize();
@@ -16,7 +15,12 @@ if (tg) {
   tg.expand();
 
   setupTelegramAppEvents({
-    onActivated: () => void sellerStore.loadOrders(true),
+    onActivated: () => {
+      if (accountStore.role !== "seller") return;
+      void import("@shared/stores/sellerStore").then(({ sellerStore }) =>
+        sellerStore.loadOrders(true),
+      );
+    },
   });
 
   // Запуск из кнопки меню чата («Открыть Avelon» внизу) открывает приложение
