@@ -613,3 +613,25 @@
     text-decoration: underline;
   }
 }
+
+/* Кнопка «Ещё N способа» под свёрнутым списком способов */
+.deliveryMoreBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 38px;
+  border-radius: 12px;
+  border: 1px dashed var(--color-border);
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  transition: background 0.15s ease, color 0.15s ease;
+
+  &:active {
+    background: var(--bg-surface-secondary);
+    color: var(--text-primary);
+  }
+}

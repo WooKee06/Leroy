@@ -5,6 +5,7 @@ import {
   FiArrowRight,
   FiCheck,
   FiChevronDown,
+  FiChevronUp,
   FiMapPin,
   FiPlus,
   FiX,
@@ -37,6 +38,11 @@ function CheckoutContent() {
   const [offerAccepted, setOfferAccepted] = useState(() =>
     isOfferAcceptedByBuyer(),
   );
+  // Другие способы доставки по умолчанию скрыты: показываем выбранный,
+  // остальное — за компактной кнопкой.
+  const [expandedSellers, setExpandedSellers] = useState<
+    Record<string, boolean>
+  >({});
 
   const handleOfferAccept = useCallback(() => {
     setOfferAccepted(true);
@@ -142,37 +148,93 @@ function CheckoutContent() {
                                 Продавец ещё не настроил доставку СДЭК —
                                 оформить заказ пока нельзя.
                               </p>
-                            ) : (
-                              seller.options.map((option) => {
-                              const active = selected?.id === option.id;
+                            ) : (() => {
+                              const expanded =
+                                expandedSellers[seller.storeId] === true;
+                              // По умолчанию — только выбранный способ,
+                              // остальные за кнопкой «Ещё N способа(ов)».
+                              const visible = expanded
+                                ? seller.options
+                                : seller.options.filter(
+                                    (o) => o.id === selected?.id,
+                                  );
+                              const hiddenCount =
+                                seller.options.length - visible.length;
                               return (
-                                <button
-                                  key={option.id}
-                                  type="button"
-                                  className={
-                                    active
-                                      ? styles.deliveryOptionActive
-                                      : styles.deliveryOption
-                                  }
-                                  onClick={() => deliveryStore.selectOption(seller.storeId, option)}
-                                >
-                                  <span className={styles.deliveryOptionMain}>
-                                    <span className={styles.deliveryOptionTitle}>
-                                      {option.title ?? DELIVERY_KIND_LABELS[option.kind]}
-                                    </span>
-                                    <span className={styles.deliveryOptionEta}>
-                                      {formatDeliveryEta(option)}
-                                    </span>
-                                  </span>
-                                  <span className={styles.deliveryOptionPrice}>
-                                    {option.price === 0
-                                      ? "Бесплатно"
-                                      : formatDeliveryAmount(option.price, option.currency)}
-                                  </span>
-                                </button>
+                                <>
+                                  {visible.map((option) => {
+                                    const active = selected?.id === option.id;
+                                    return (
+                                      <button
+                                        key={option.id}
+                                        type="button"
+                                        className={
+                                          active
+                                            ? styles.deliveryOptionActive
+                                            : styles.deliveryOption
+                                        }
+                                        onClick={() =>
+                                          deliveryStore.selectOption(
+                                            seller.storeId,
+                                            option,
+                                          )
+                                        }
+                                      >
+                                        <span className={styles.deliveryOptionMain}>
+                                          <span className={styles.deliveryOptionTitle}>
+                                            {option.title ?? DELIVERY_KIND_LABELS[option.kind]}
+                                          </span>
+                                          <span className={styles.deliveryOptionEta}>
+                                            {formatDeliveryEta(option)}
+                                          </span>
+                                        </span>
+                                        <span className={styles.deliveryOptionPrice}>
+                                          {option.price === 0
+                                            ? "Бесплатно"
+                                            : formatDeliveryAmount(option.price, option.currency)}
+                                        </span>
+                                      </button>
+                                    );
+                                  })}
+                                  {hiddenCount > 0 && (
+                                    <button
+                                      type="button"
+                                      className={styles.deliveryMoreBtn}
+                                      onClick={() =>
+                                        setExpandedSellers((prev) => ({
+                                          ...prev,
+                                          [seller.storeId]: true,
+                                        }))
+                                      }
+                                    >
+                                      {expanded ? null : `Ещё ${hiddenCount} ${
+                                        hiddenCount === 1
+                                          ? "способ"
+                                          : hiddenCount < 5
+                                            ? "способа"
+                                            : "способов"
+                                      }`}
+                                      <FiChevronDown size={14} />
+                                    </button>
+                                  )}
+                                  {expanded && (
+                                    <button
+                                      type="button"
+                                      className={styles.deliveryMoreBtn}
+                                      onClick={() =>
+                                        setExpandedSellers((prev) => ({
+                                          ...prev,
+                                          [seller.storeId]: false,
+                                        }))
+                                      }
+                                    >
+                                      Свернуть
+                                      <FiChevronUp size={14} />
+                                    </button>
+                                  )}
+                                </>
                               );
-                              })
-                            )}
+                            })()}
                           </div>
                           {!seller.unconfigured && seller.fallback && (
                             <p className={styles.deliveryWarn}>
