@@ -1,5 +1,6 @@
 @use "../../app/styles/variables" as *;
-c .page {
+
+.page {
   min-height: 100dvh;
   padding-bottom: calc(var(--bottom-nav-space) + 24px);
 }
