@@ -128,10 +128,18 @@ function pickupFromAddress(a?: DeliveryAddress): PickupPoint | null {
   };
 }
 
+const RECEIVE_TYPES = [
+  { id: 'pickup', label: 'Пункт выдачи / постамат' },
+  { id: 'courier', label: 'Курьер до двери' },
+] as const;
+
+type ReceiveType = (typeof RECEIVE_TYPES)[number]['id'];
+
 function AddressFormSheet() {
   const [form, setForm] = useState<FormState>(EMPTY);
   const [touched, setTouched] = useState(false);
   const [pickupPoint, setPickupPoint] = useState<PickupPoint | null>(null);
+  const [receiveType, setReceiveType] = useState<ReceiveType>('pickup');
 
   const editingId = addressStore.editingId;
 
@@ -141,12 +149,26 @@ function AddressFormSheet() {
     if (!addressStore.formOpen) return;
     const editing = addressStore.editing;
     setForm(editing ? fromAddress(editing) : EMPTY);
-    setPickupPoint(pickupFromAddress(editing));
+    const point = pickupFromAddress(editing);
+    setPickupPoint(point);
+    setReceiveType(point ? 'pickup' : editing ? 'courier' : 'pickup');
     setTouched(false);
   }, [addressStore.formOpen, editingId]);
 
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) =>
     setForm((f) => ({ ...f, [key]: value }));
+
+  const switchReceiveType = (next: ReceiveType) => {
+    setReceiveType(next);
+    if (next === 'courier') {
+      // ПВЗ-комментарий («СДЭК, … (код …)») адресом курьера не является.
+      setForm((f) => ({
+        ...f,
+        comment: f.comment && PICKUP_COMMENT.test(f.comment) ? '' : f.comment,
+      }));
+      setPickupPoint(null);
+    }
+  };
 
   const handlePickup = (point: PickupPoint) => {
     setPickupPoint(point);
@@ -164,6 +186,8 @@ function AddressFormSheet() {
     phone: !form.phone.trim(),
     city: !form.city.trim(),
     street: !form.street.trim(),
+    // Для курьера нужен точный адрес; для ПВЗ дом не требуется.
+    house: receiveType === 'courier' && !form.house.trim(),
   };
   const hasErrors = Object.values(invalid).some(Boolean);
 
@@ -247,37 +271,130 @@ function AddressFormSheet() {
 
             <div className={styles.field}>
               <span className={styles.fieldLabel}>
-                Пункт выдачи
+                Способ получения
                 <span className={styles.req}>*</span>
               </span>
-              <CdekPickup onSelect={handlePickup} showSelected={false} />
-
-              {pickupPoint ? (
-                <div className={styles.pickupCard}>
-                  <span className={styles.pickupName}>{pickupPoint.name}</span>
-                  {(pickupPoint.city || pickupPoint.address) && (
-                    <span className={styles.pickupAddress}>
-                      {pickupPoint.city && `${pickupPoint.city}, `}
-                      {pickupPoint.address}
-                    </span>
-                  )}
-                  <span className={styles.pickupCode}>
-                    Код ПВЗ: {pickupPoint.code}
-                  </span>
-                </div>
-              ) : editingId && form.city && form.street ? (
-                <div className={styles.pickupCard}>
-                  <span className={styles.pickupName}>Текущий адрес</span>
-                  <span className={styles.pickupAddress}>
-                    {form.city}, {form.street}
-                  </span>
-                </div>
-              ) : null}
-
-              {touched && (invalid.city || invalid.street) && (
-                <p className={styles.fieldError}>Выберите пункт выдачи</p>
-              )}
+              <div className={styles.chips}>
+                {RECEIVE_TYPES.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    className={
+                      receiveType === t.id
+                        ? styles.chipActive
+                        : styles.chip
+                    }
+                    onClick={() => switchReceiveType(t.id)}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
             </div>
+
+            {receiveType === 'pickup' ? (
+              <div className={styles.field}>
+                <span className={styles.fieldLabel}>
+                  Пункт выдачи
+                  <span className={styles.req}>*</span>
+                </span>
+                <CdekPickup onSelect={handlePickup} showSelected={false} />
+
+                {pickupPoint ? (
+                  <div className={styles.pickupCard}>
+                    <span className={styles.pickupName}>{pickupPoint.name}</span>
+                    {(pickupPoint.city || pickupPoint.address) && (
+                      <span className={styles.pickupAddress}>
+                        {pickupPoint.city && `${pickupPoint.city}, `}
+                        {pickupPoint.address}
+                      </span>
+                    )}
+                    <span className={styles.pickupCode}>
+                      Код ПВЗ: {pickupPoint.code}
+                    </span>
+                  </div>
+                ) : editingId && form.city && form.street ? (
+                  <div className={styles.pickupCard}>
+                    <span className={styles.pickupName}>Текущий адрес</span>
+                    <span className={styles.pickupAddress}>
+                      {form.city}, {form.street}
+                    </span>
+                  </div>
+                ) : null}
+
+                {touched && (invalid.city || invalid.street) && (
+                  <p className={styles.fieldError}>Выберите пункт выдачи</p>
+                )}
+              </div>
+            ) : (
+              <>
+                <Field
+                  label="Город"
+                  value={form.city}
+                  onChange={(v) => set('city', v)}
+                  placeholder="Москва"
+                  required
+                  error={touched && invalid.city}
+                />
+                <Field
+                  label="Улица"
+                  value={form.street}
+                  onChange={(v) => set('street', v)}
+                  placeholder="ул. Тверская"
+                  required
+                  error={touched && invalid.street}
+                />
+                <div className={styles.row2}>
+                  <Field
+                    label="Дом"
+                    value={form.house}
+                    onChange={(v) => set('house', v)}
+                    placeholder="12к1"
+                    required
+                    error={touched && invalid.house}
+                  />
+                  <Field
+                    label="Квартира"
+                    value={form.apartment}
+                    onChange={(v) => set('apartment', v)}
+                    placeholder="45"
+                  />
+                </div>
+                <div className={styles.row3}>
+                  <Field
+                    label="Подъезд"
+                    value={form.entrance}
+                    onChange={(v) => set('entrance', v)}
+                    placeholder="3"
+                  />
+                  <Field
+                    label="Этаж"
+                    value={form.floor}
+                    onChange={(v) => set('floor', v)}
+                    placeholder="5"
+                  />
+                  <Field
+                    label="Домофон"
+                    value={form.intercom}
+                    onChange={(v) => set('intercom', v)}
+                    placeholder="45К"
+                  />
+                </div>
+                <Field
+                  label="Индекс"
+                  value={form.postalCode}
+                  onChange={(v) => set('postalCode', v)}
+                  placeholder="101000"
+                  inputMode="numeric"
+                />
+                <Field
+                  label="Комментарий для курьера"
+                  value={form.comment}
+                  onChange={(v) => set('comment', v)}
+                  placeholder="Код домофона, ориентиры…"
+                />
+              </>
+            )}
 
             <button
               type="button"
@@ -294,7 +411,9 @@ function AddressFormSheet() {
 
             {touched && hasErrors && (
               <p className={styles.error}>
-                Укажите получателя, телефон и пункт выдачи.
+                {receiveType === 'courier'
+                  ? 'Укажите получателя, телефон, город, улицу и дом.'
+                  : 'Укажите получателя, телефон и пункт выдачи.'}
               </p>
             )}
 
