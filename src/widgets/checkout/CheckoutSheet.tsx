@@ -22,6 +22,7 @@ import {
 import styles from "./CheckoutSheet.module.scss";
 import { useCallback, useEffect, useState } from "react";
 import { CdekPickup, type PickupPoint } from "../CdekPickup/CdekPickup";
+import { fetchCdekCities } from "@shared/api/cdekApi";
 import { acceptOffer, isOfferAcceptedByBuyer } from "@shared/lib/offer";
 import { leroyApi } from "@shared/api/leroyApi";
 import { formatAddress } from "@shared/lib/address";
@@ -31,6 +32,62 @@ const PAYMENT_METHODS = [
   { id: "balance", label: "Официальный баланс", available: true },
   { id: "stars", label: "Telegram Stars", available: false },
 ];
+
+/** Сохранённый адрес ПВЗ: комментарий вида «СДЭК, {название} (код {X})». */
+const PVZ_COMMENT = /^СДЭК,\s*(.*)\s*\(код\s*([^)]+)\)$/;
+
+function pickupFromAddress(a?: DeliveryAddress | null): PickupPoint | null {
+  const match = a?.comment?.match(PVZ_COMMENT);
+  if (!match) return null;
+  return {
+    name: match[1],
+    code: match[2],
+    city: a?.city,
+    address: a?.street,
+  };
+}
+
+/** Код города СДЭК по названию — для расчёта доставки по сохранённому адресу. */
+async function resolveCityCode(city: string): Promise<number | null> {
+  const trimmed = city.trim();
+  if (!trimmed) return null;
+  try {
+    const results = await fetchCdekCities(trimmed, 10);
+    const lower = trimmed.toLowerCase();
+    const exact = results.filter((c) => c.name.toLowerCase() === lower);
+    const best =
+      exact.find((c) => c.countryCode === "RU") ??
+      exact[0] ??
+      results.find((c) => c.countryCode === "RU") ??
+      results[0];
+    return best?.code ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Подставляет сохранённый адрес в расчёт доставки: адрес-ПВЗ задаёт пункт
+ * выдачи сразу (без повторного выбора в пикере), адрес курьера — город.
+ */
+async function applyAddressToDelivery(
+  address: DeliveryAddress,
+): Promise<void> {
+  const point = pickupFromAddress(address);
+  const cityCode = await resolveCityCode(address.city);
+  if (point) {
+    deliveryStore.selectPoint({
+      code: point.code,
+      name: point.name,
+      address: point.address,
+      city: address.city,
+      cityCode: cityCode ?? undefined,
+      type: point.type,
+    });
+  } else if (cityCode !== null) {
+    deliveryStore.setCity(address.city, cityCode);
+  }
+}
 
 function CheckoutContent() {
   const navigate = useNavigate();
@@ -42,6 +99,18 @@ function CheckoutContent() {
     setOfferAccepted(true);
     void acceptOffer(leroyApi.acceptOffer);
   }, []);
+
+  // Уже сохранённый пункт выдачи подставляем сразу: человек выбирал его
+  // раньше — не заставляем выбирать заново.
+  const addresses = addressStore.addresses;
+  useEffect(() => {
+    if (!checkoutStore.open || deliveryStore.selectedPoint) return;
+    const pvzAddresses = addresses.filter((a) => pickupFromAddress(a));
+    if (pvzAddresses.length === 0) return;
+    const saved = pvzAddresses.find((a) => a.isDefault) ?? pvzAddresses[0];
+    void applyAddressToDelivery(saved);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [checkoutStore.open, addresses.length, deliveryStore.selectedPoint?.code]);
 
   const handleSelect = useCallback((point: PickupPoint) => {
     deliveryStore.selectPoint({
@@ -215,6 +284,19 @@ function CheckoutContent() {
                     <CdekPickup
                       onSelect={handleSelect}
                       onCityChange={handleCityChange}
+                      showSelected
+                      initialPoint={
+                        deliveryStore.selectedPoint
+                          ? {
+                              code: deliveryStore.selectedPoint.code,
+                              name: deliveryStore.selectedPoint.name,
+                              address: deliveryStore.selectedPoint.address,
+                              city: deliveryStore.selectedPoint.city,
+                              cityCode: deliveryStore.selectedPoint.cityCode,
+                              type: deliveryStore.selectedPoint.type,
+                            }
+                          : null
+                      }
                     />
                   </div>
                 )}
@@ -439,9 +521,7 @@ const AddressSelector = observer(function AddressSelector() {
               onClick={() => {
                 checkoutStore.selectAddress(address.id);
                 setExpanded(false);
-                if (address.city) {
-                  deliveryStore.setCity(address.city);
-                }
+                void applyAddressToDelivery(address);
               }}
             />
           ))}

@@ -26,6 +26,8 @@ interface Props {
   onCityChange?: (city: CdekCity) => void;
   /** Показывать карточку выбранного пункта под кнопкой. */
   showSelected?: boolean;
+  /** Уже выбранный/сохранённый пункт — показывается сразу («Изменить…»). */
+  initialPoint?: PickupPoint | null;
 }
 
 const DELIVERY_TYPES = [
@@ -43,9 +45,16 @@ export function CdekPickup({
   onSelect,
   onCityChange,
   showSelected = true,
+  initialPoint = null,
 }: Props) {
   const [open, setOpen] = useState(false);
-  const [selectedPoint, setSelectedPoint] = useState<PickupPoint | null>(null);
+  const [selectedPoint, setSelectedPoint] =
+    useState<PickupPoint | null>(initialPoint);
+
+  // Сохранённый пункт мог подставиться после монтирования.
+  useEffect(() => {
+    setSelectedPoint(initialPoint);
+  }, [initialPoint?.code]);
 
   const handleSelect = useCallback(
     (point: PickupPoint) => {
