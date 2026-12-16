@@ -104,6 +104,8 @@ function CdekPicker({ open, onClose, onSelect, onCityChange }: PickerProps) {
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
   const [officeReloadKey, setOfficeReloadKey] = useState(0);
+  // Хвост запроса после города («тверская 12») — фильтр пунктов по адресу.
+  const [addressTokens, setAddressTokens] = useState<string[]>([]);
 
   const debouncedQuery = useDebounce(query, 350);
 
@@ -137,24 +139,59 @@ function CdekPicker({ open, onClose, onSelect, onCityChange }: PickerProps) {
       return;
     }
 
+    const tokens = trimmed
+      .toLowerCase()
+      .split(/[\s,]+/)
+      .filter(Boolean);
+
     let alive = true;
     setLoading(true);
     setError("");
-    searchCities(trimmed)
-      .then((result) => {
-        if (alive) setCities(result);
-      })
-      .catch((e) => {
+
+    // Умный поиск: «москва тверская 12» → город = «москва», адрес = «тверская 12».
+    // Город распознаём кратчайшим префиксом с точным совпадением названия
+    // (при прочих равных — российский); по остальным словам фильтруем пункты.
+    (async () => {
+      for (let i = 1; i < tokens.length; i++) {
+        const prefix = tokens.slice(0, i).join(" ");
+        try {
+          const results = await searchCities(prefix);
+          if (!alive) return;
+          const exact = results.filter(
+            (c) => c.city.toLowerCase() === prefix,
+          );
+          if (exact.length > 0) {
+            const city = exact.find((c) => c.country_code === "RU") ?? exact[0];
+            const rest = tokens.slice(i);
+            onCityChange?.(city);
+            setSelectedCity(city);
+            setAddressTokens(rest);
+            setQuery(city.city);
+            setCities([]);
+            setLoading(false);
+            return;
+          }
+        } catch {
+          // попробуем более длинный префикс
+        }
+      }
+
+      // Город не распознан — обычные подсказки городов по всему запросу.
+      try {
+        const result = await searchCities(trimmed);
+        if (!alive) return;
+        setCities(result);
+      } catch (e) {
         if (alive) {
           setCities([]);
           setError(
             e instanceof Error ? e.message : "Не удалось найти город",
           );
         }
-      })
-      .finally(() => {
+      } finally {
         if (alive) setLoading(false);
-      });
+      }
+    })();
 
     return () => {
       alive = false;
@@ -220,6 +257,7 @@ function CdekPicker({ open, onClose, onSelect, onCityChange }: PickerProps) {
               className={styles.back}
               onClick={() => {
                 setSelectedCity(null);
+                setAddressTokens([]);
                 setOffices([]);
                 setError("");
               }}
@@ -242,6 +280,7 @@ function CdekPicker({ open, onClose, onSelect, onCityChange }: PickerProps) {
             onSelectCity={(city) => {
               onCityChange?.(city);
               setSelectedCity(city);
+              setAddressTokens([]);
               setQuery(city.city);
               setCities([]);
               setError("");
@@ -251,6 +290,8 @@ function CdekPicker({ open, onClose, onSelect, onCityChange }: PickerProps) {
           <OfficeList
             offices={offices}
             city={selectedCity}
+            filterTokens={addressTokens}
+            onClearFilter={() => setAddressTokens([])}
             type={type}
             onChangeType={setType}
             loading={loading}
@@ -317,7 +358,7 @@ function CitySearch({
         <input
           className={styles.search}
           type="text"
-          placeholder="Введите город"
+          placeholder="Город, улица или пункт выдачи"
           value={query}
           onChange={(e) => onChange(e.target.value)}
           autoFocus={autoFocusOnDesktop}
@@ -325,6 +366,12 @@ function CitySearch({
       </div>
 
       {showHint && <p className={styles.empty}>Введите минимум 2 символа</p>}
+      {trimmed.length === 0 && (
+        <p className={styles.emptyHint}>
+          Можно сразу ввести адрес: «Москва, ул. Тверская 12» — покажем
+          пункты рядом
+        </p>
+      )}
       {loading && <div className={styles.spinner} />}
       {error && (
         <div className={styles.errorBox}>
@@ -370,6 +417,9 @@ function CitySearch({
 interface OfficeListProps {
   offices: CdekOffice[];
   city: CdekCity | null;
+  /** Хвост запроса («тверская 12») — показываем только подходящие пункты. */
+  filterTokens?: string[];
+  onClearFilter?: () => void;
   type: "ALL" | "PVZ" | "POSTAMAT";
   onChangeType: (type: "ALL" | "PVZ" | "POSTAMAT") => void;
   loading: boolean;
@@ -381,6 +431,8 @@ interface OfficeListProps {
 function OfficeList({
   offices,
   city,
+  filterTokens,
+  onClearFilter,
   type,
   onChangeType,
   loading,
@@ -388,7 +440,18 @@ function OfficeList({
   onRetry,
   onSelect,
 }: OfficeListProps) {
-  const showEmpty = !loading && offices.length === 0;
+  const filteredOffices = useMemo(() => {
+    if (!filterTokens || filterTokens.length === 0) return offices;
+    return offices.filter((o) => {
+      const hay = `${o.name} ${o.address ?? ""}`.toLowerCase();
+      return filterTokens.every((t) => hay.includes(t));
+    });
+  }, [offices, filterTokens]);
+
+  const filtering =
+    Boolean(filterTokens && filterTokens.length > 0) &&
+    filteredOffices.length < offices.length;
+  const showEmpty = !loading && filteredOffices.length === 0;
 
   return (
     <>
@@ -414,12 +477,38 @@ function OfficeList({
           </button>
         </div>
       )}
+      {filterTokens && filterTokens.length > 0 && !loading && !error && (
+        <div className={styles.addressFilter}>
+          <span className={styles.addressFilterLabel}>
+            По адресу: {filterTokens.join(" ")}
+          </span>
+          <button
+            type="button"
+            className={styles.addressFilterClear}
+            onClick={onClearFilter}
+            aria-label="Показать все пункты города"
+          >
+            Показать все
+          </button>
+        </div>
+      )}
+
+      {filtering && filteredOffices.length > 0 && !error && (
+        <p className={styles.empty}>
+          Подходящих пунктов: {filteredOffices.length} из {offices.length}
+        </p>
+      )}
+
       {showEmpty && !error && (
-        <p className={styles.empty}>В этом городе нет пунктов выдачи</p>
+        <p className={styles.empty}>
+          {filterTokens && filterTokens.length > 0
+            ? "По этому адресу пунктов не найдено"
+            : "В этом городе нет пунктов выдачи"}
+        </p>
       )}
 
       <ul className={styles.list}>
-        {offices.map((office) => (
+        {filteredOffices.map((office) => (
           <li
             key={office.code}
             className={styles.officeItem}
