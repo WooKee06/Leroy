@@ -373,3 +373,57 @@
   font-weight: 500;
   color: $text-tertiary;
 }
+
+/* ── Чип адресного фильтра ──────────────────────────────────────────────── */
+
+.addressFilter {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 10px;
+  padding: 6px 6px 6px 12px;
+  border-radius: 999px;
+  background: var(--bg-surface-secondary);
+  width: fit-content;
+  max-width: 100%;
+}
+
+.addressFilterPin {
+  flex-shrink: 0;
+  color: var(--text-accent, var(--text-primary));
+}
+
+.addressFilterLabel {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.addressFilterClear {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  background: transparent;
+  transition: background 0.15s ease, color 0.15s ease;
+
+  &:active {
+    background: var(--bg-surface);
+    color: var(--text-primary);
+  }
+}
+
+/* Подсказка под пустым полем поиска */
+.emptyHint {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-tertiary);
+}

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { FiChevronLeft, FiSearch, FiX } from "react-icons/fi";
+import { FiChevronLeft, FiMapPin, FiSearch, FiX } from "react-icons/fi";
 import { useDebounce } from "@shared/lib/hooks/useDebounce";
 import {
   getOffices,
@@ -503,16 +503,18 @@ function OfficeList({
       )}
       {filterTokens && filterTokens.length > 0 && !loading && !error && (
         <div className={styles.addressFilter}>
+          <FiMapPin size={13} className={styles.addressFilterPin} />
           <span className={styles.addressFilterLabel}>
-            По адресу: {filterTokens.join(" ")}
+            {filterTokens.join(", ")}
           </span>
           <button
             type="button"
             className={styles.addressFilterClear}
             onClick={onClearFilter}
             aria-label="Показать все пункты города"
+            title="Показать все пункты города"
           >
-            Показать все
+            <FiX size={14} />
           </button>
         </div>
       )}
