@@ -3,6 +3,9 @@ import Cropper, { type Area } from "react-easy-crop";
 import { AnimatePresence, m } from "framer-motion";
 
 import { cropImageToFile } from "@shared/lib/cropImage";
+// Только registerEscapeLayer — общий стек слоёв: кроппер открывается поверх
+// шторки, и раньше Esc закрывал оба окна одновременно.
+import { registerEscapeLayer } from "@shared/ui/ModalSheet/ModalSheet";
 import styles from "./ImageCropModal.module.scss";
 import "react-easy-crop/react-easy-crop.css";
 
@@ -52,13 +55,13 @@ export default function ImageCropModal({
     return () => URL.revokeObjectURL(url);
   }, [file]);
 
+  // Escape через общий стек: закрывается только самый верхний слой,
+  // а не кроппер вместе со шторкой под ним.
   useEffect(() => {
     if (!open) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !processing) onCancel();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return registerEscapeLayer(() => {
+      if (!processing) onCancel();
+    });
   }, [open, processing, onCancel]);
 
   useEffect(() => {

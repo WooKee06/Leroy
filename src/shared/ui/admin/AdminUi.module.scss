@@ -218,6 +218,8 @@
   padding: 20px;
   background: rgba(15, 18, 22, 0.34);
   backdrop-filter: blur(6px);
+  /* Появление — только прозрачность: блюр статичен и не пересчитывается. */
+  animation: admin-overlay-in 0.18s ease-out;
 }
 
 .modal {
@@ -226,6 +228,27 @@
   border-radius: $radius-md;
   background: var(--bg-surface);
   box-shadow: $shadow-soft;
+  animation: admin-modal-in 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes admin-overlay-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes admin-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay,
+  .modal {
+    animation: none;
+  }
 }
 
 .modalHeader {

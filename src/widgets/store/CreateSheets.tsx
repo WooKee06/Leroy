@@ -213,11 +213,12 @@ function GalleryField({
   );
 }
 
-export const StoreCreateSheet = observer(function StoreCreateSheet({
-  open,
-  onClose,
-  onDone,
-}: SheetProps) {
+/**
+ * Тело формы создания магазина. Монтируется по ключу на каждое открытие:
+ * стейт инициализируется в первом рендере — без синхронного сброса в
+ * useLayoutEffect (двойной рендер в момент старта анимации открытия).
+ */
+function StoreCreateForm({ onClose, onDone }: Omit<SheetProps, "open">) {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [logoFile, setLogoFile] = useState<File | undefined>(undefined);
@@ -233,19 +234,6 @@ export const StoreCreateSheet = observer(function StoreCreateSheet({
 
   const coverPreview = useObjectUrl(coverFile);
   const avatarPreview = useObjectUrl(logoFile);
-
-  // Сброс до первого кадра: повторное открытие не должно показывать старые
-  // название/описание/превью предыдущей сессии.
-  useLayoutEffect(() => {
-    if (open) {
-      setName("");
-      setDescription("");
-      setLogoFile(undefined);
-      setCoverFile(undefined);
-      setCropRequest(null);
-      setError(null);
-    }
-  }, [open]);
 
   const pickCover = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -310,13 +298,6 @@ export const StoreCreateSheet = observer(function StoreCreateSheet({
 
   return (
     <>
-    <ModalSheet
-      open={open}
-      onClose={onClose}
-      ariaLabel="Создание магазина"
-      className={styles.sheet}
-      zIndex={100}
-    >
             <div className={styles.handle} />
             <button
               className={styles.closeBtn}
@@ -432,7 +413,6 @@ export const StoreCreateSheet = observer(function StoreCreateSheet({
             >
               {saving ? "Создаём…" : "Создать магазин"}
             </button>
-    </ModalSheet>
 
     <ImageCropModal
       open={cropRequest !== null}
@@ -446,6 +426,26 @@ export const StoreCreateSheet = observer(function StoreCreateSheet({
     />
     </>
   );
+}
+
+export const StoreCreateSheet = observer(function StoreCreateSheet({
+  open,
+  onClose,
+  onDone,
+}: SheetProps) {
+  return (
+    <ModalSheet
+      open={open}
+      onClose={onClose}
+      ariaLabel="Создание магазина"
+      className={styles.sheet}
+      zIndex={100}
+    >
+      {open && (
+        <StoreCreateForm key="store-create" onClose={onClose} onDone={onDone} />
+      )}
+    </ModalSheet>
+  );
 });
 
 interface ProductSheetProps extends SheetProps {
@@ -453,24 +453,46 @@ interface ProductSheetProps extends SheetProps {
   initialProduct?: ProductDto;
 }
 
-export const ProductFormSheet = observer(function ProductFormSheet({
-  open,
+/**
+ * Тело формы товара. Монтируется по ключу (create / edit-<id>) на каждое
+ * открытие: состояние инициализируется из initialProduct в первом рендере —
+ * один рендер на открытие, без синхронного пересброса в useLayoutEffect.
+ */
+function ProductForm({
   onClose,
   onDone,
   mode = "create",
   initialProduct,
-}: ProductSheetProps) {
-  const [name, setName] = useState("");
-  const [price, setPrice] = useState("");
-  const [oldPrice, setOldPrice] = useState("");
-  const [categoryId, setCategoryId] = useState<string>("");
-  const [description, setDescription] = useState("");
-  const [stock, setStock] = useState("");
-  const [tags, setTags] = useState("");
-  const [weightG, setWeightG] = useState("");
-  const [lengthCm, setLengthCm] = useState("");
-  const [widthCm, setWidthCm] = useState("");
-  const [heightCm, setHeightCm] = useState("");
+}: Omit<ProductSheetProps, "open">) {
+  const [name, setName] = useState(initialProduct?.name ?? "");
+  const [price, setPrice] = useState(
+    initialProduct ? String(initialProduct.price ?? "") : "",
+  );
+  const [oldPrice, setOldPrice] = useState(
+    initialProduct?.oldPrice != null ? String(initialProduct.oldPrice) : "",
+  );
+  const [categoryId, setCategoryId] = useState<string>(
+    initialProduct?.categoryId ?? "",
+  );
+  const [description, setDescription] = useState(
+    initialProduct?.description ?? "",
+  );
+  const [stock, setStock] = useState(
+    initialProduct ? String(initialProduct.stock ?? "") : "",
+  );
+  const [tags, setTags] = useState((initialProduct?.tags ?? []).join(", "));
+  const [weightG, setWeightG] = useState(
+    initialProduct ? String(initialProduct.weightG ?? "") : "",
+  );
+  const [lengthCm, setLengthCm] = useState(
+    initialProduct ? String(initialProduct.lengthCm ?? "") : "",
+  );
+  const [widthCm, setWidthCm] = useState(
+    initialProduct ? String(initialProduct.widthCm ?? "") : "",
+  );
+  const [heightCm, setHeightCm] = useState(
+    initialProduct ? String(initialProduct.heightCm ?? "") : "",
+  );
   const [variants, setVariants] = useState<
     Array<{
       type: "size" | "color";
@@ -481,9 +503,20 @@ export const ProductFormSheet = observer(function ProductFormSheet({
       stock?: number;
       price?: number;
     }>
-  >([]);
+  >(() =>
+    (initialProduct?.variants ?? []).map((v) => ({
+      type: v.type,
+      value: v.value,
+      hex: v.hex,
+      imageUrl: v.imageUrl,
+      stock: v.stock,
+      price: v.price != null ? Number(v.price) : undefined,
+    })),
+  );
   const [variantUploading, setVariantUploading] = useState(false);
-  const [existingImages, setExistingImages] = useState<string[]>([]);
+  const [existingImages] = useState<string[]>(
+    initialProduct?.images ?? [],
+  );
   const [removedImages, setRemovedImages] = useState<Set<string>>(new Set());
   const [newFiles, setNewFiles] = useState<File[]>([]);
   const [saving, setSaving] = useState(false);
@@ -491,67 +524,10 @@ export const ProductFormSheet = observer(function ProductFormSheet({
 
   const categories = catalogStore.categories.filter((c) => c.id !== "all");
 
-  const reset = () => {
-    setName("");
-    setPrice("");
-    setOldPrice("");
-    setCategoryId("");
-    setDescription("");
-    setStock("");
-    setTags("");
-    setWeightG("");
-    setLengthCm("");
-    setWidthCm("");
-    setHeightCm("");
-    setVariants([]);
-    setExistingImages([]);
-    setRemovedImages(new Set());
-    setNewFiles([]);
-    setError(null);
-  };
-
-  // Синхронная инициализация формы до первого кадра (режим edit не должен
-  // мигать полями предыдущего товара), а сетевой прогрево каталога — обычным
-  // эффектом после отрисовки.
-  useLayoutEffect(() => {
-    if (!open) return;
-    if (mode === "edit" && initialProduct) {
-      setName(initialProduct.name ?? "");
-      setPrice(String(initialProduct.price ?? ""));
-      setOldPrice(
-        initialProduct.oldPrice != null ? String(initialProduct.oldPrice) : "",
-      );
-      setCategoryId(initialProduct.categoryId ?? "");
-      setDescription(initialProduct.description ?? "");
-      setStock(String(initialProduct.stock ?? ""));
-      setTags((initialProduct.tags ?? []).join(", "));
-      setWeightG(String(initialProduct.weightG ?? ""));
-      setLengthCm(String(initialProduct.lengthCm ?? ""));
-      setWidthCm(String(initialProduct.widthCm ?? ""));
-      setHeightCm(String(initialProduct.heightCm ?? ""));
-      setVariants(
-        (initialProduct.variants ?? []).map((v) => ({
-          type: v.type,
-          value: v.value,
-          hex: v.hex,
-          imageUrl: v.imageUrl,
-          stock: v.stock,
-          price: v.price != null ? Number(v.price) : undefined,
-        })),
-      );
-      setExistingImages(initialProduct.images ?? []);
-      setRemovedImages(new Set());
-      setNewFiles([]);
-      setError(null);
-    } else {
-      reset();
-    }
-  }, [open, mode, initialProduct]);
-
+  // Прогрев каталога — после отрисовки, не в момент монтирования.
   useEffect(() => {
-    if (!open) return;
     void catalogStore.load();
-  }, [open]);
+  }, []);
 
   const addVariant = (type: "size" | "color") => {
     setVariants((prev) => [...prev, { type, value: "", stock: 0 }]);
@@ -675,13 +651,7 @@ export const ProductFormSheet = observer(function ProductFormSheet({
   };
 
   return (
-    <ModalSheet
-      open={open}
-      onClose={onClose}
-      ariaLabel={mode === "edit" ? "Редактирование товара" : "Добавление товара"}
-      className={styles.sheet}
-      zIndex={100}
-    >
+    <>
             <div className={styles.handle} />
             <button
               className={styles.closeBtn}
@@ -981,6 +951,34 @@ export const ProductFormSheet = observer(function ProductFormSheet({
                   ? "Сохранить изменения"
                   : "Добавить товар"}
             </button>
+    </>
+  );
+}
+
+export const ProductFormSheet = observer(function ProductFormSheet({
+  open,
+  onClose,
+  onDone,
+  mode = "create",
+  initialProduct,
+}: ProductSheetProps) {
+  return (
+    <ModalSheet
+      open={open}
+      onClose={onClose}
+      ariaLabel={mode === "edit" ? "Редактирование товара" : "Добавление товара"}
+      className={styles.sheet}
+      zIndex={100}
+    >
+      {open && (
+        <ProductForm
+          key={mode === "edit" ? `edit-${initialProduct?.id}` : "create"}
+          onClose={onClose}
+          onDone={onDone}
+          mode={mode}
+          initialProduct={initialProduct}
+        />
+      )}
     </ModalSheet>
   );
 });

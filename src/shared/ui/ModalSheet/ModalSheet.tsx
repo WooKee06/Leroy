@@ -32,6 +32,38 @@ function unlockScroll() {
   }
 }
 
+// ── Escape: закрывается только самый верхний слой ──────────────────────────
+// Один глобальный listener на всё приложение. Каждое открытое окно
+// регистрирует свой close; Escape уходит только верхнему. Это же
+// используется ImageCropModal — иначе Esc одновременно закрывал бы
+// и кроппер, и шторку под ним.
+interface EscapeLayer {
+  close: () => void;
+}
+
+const escapeStack: EscapeLayer[] = [];
+let escapeListenerAttached = false;
+
+function ensureEscapeListener() {
+  if (escapeListenerAttached || typeof window === "undefined") return;
+  escapeListenerAttached = true;
+  window.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || escapeStack.length === 0) return;
+    escapeStack[escapeStack.length - 1].close();
+  });
+}
+
+/** Регистрирует слой, закрываемый по Escape. Возвращает функцию снятия. */
+export function registerEscapeLayer(close: () => void): () => void {
+  ensureEscapeListener();
+  const entry: EscapeLayer = { close };
+  escapeStack.push(entry);
+  return () => {
+    const i = escapeStack.indexOf(entry);
+    if (i >= 0) escapeStack.splice(i, 1);
+  };
+}
+
 type Props = {
   open: boolean;
   onClose: () => void;
@@ -51,6 +83,8 @@ export default function ModalSheet({
   zIndex = 100,
 }: Props) {
   const lockedRef = useRef(false);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const restoreFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (open && !lockedRef.current) {
@@ -60,6 +94,35 @@ export default function ModalSheet({
     if (!open && lockedRef.current) {
       // Unlock is handled by onExitComplete; keep locked during exit animation.
     }
+  }, [open]);
+
+  // Escape: только верхний слой. Слой регистрируется один раз на открытие
+  // (deps [open]) — иначе перерендеры родителя с инлайн-лямбдами меняли бы
+  // порядок стека. Актуальный onClose берётся через ref.
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  useEffect(() => {
+    if (!open) return;
+    return registerEscapeLayer(() => onCloseRef.current());
+  }, [open]);
+
+  // Фокус: сразу после коммита (эффект после отрисовки, первый кадр не
+  // блокирует) фокус уходит на шторку — скринридеры и клавиатура работают
+  // с ней, а не с фоном. На выходе возвращаем фокус тому, кто открыл окно.
+  useEffect(() => {
+    if (!open) return;
+    const active =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+    restoreFocusRef.current = active;
+    sheetRef.current?.focus();
+    return () => {
+      if (document.activeElement === sheetRef.current) sheetRef.current?.blur();
+    };
   }, [open]);
 
   useEffect(() => {
@@ -75,6 +138,12 @@ export default function ModalSheet({
     if (!open && lockedRef.current) {
       unlockScroll();
       lockedRef.current = false;
+      // Возвращаем фокус, только если он никуда осмысленно не ушёл
+      // (например, в только что открытую соседнюю шторку).
+      if (document.activeElement === document.body) {
+        const target = restoreFocusRef.current;
+        if (target && document.contains(target)) target.focus();
+      }
     }
   };
 
@@ -84,6 +153,8 @@ export default function ModalSheet({
     <AnimatePresence onExitComplete={handleExitComplete}>
       {open && (
         <>
+          {/* Backdrop: блюр статичен (никогда не анимируем backdrop-filter),
+              появляется/уходит только прозрачностью — композитор, не repaint. */}
           <m.div
             className={styles.backdrop}
             style={{ zIndex }}
@@ -95,15 +166,17 @@ export default function ModalSheet({
             aria-hidden="true"
           />
           <m.div
+            ref={sheetRef}
             className={`${styles.sheet} ${className ?? ""}`.trim()}
             style={{ zIndex: zIndex + 1 }}
             role="dialog"
             aria-modal="true"
             aria-label={ariaLabel}
+            tabIndex={-1}
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
-            transition={{ type: "tween", duration: 0.24, ease: [0.32, 0.72, 0, 1] }}
+            transition={{ type: "tween", duration: 0.2, ease: [0.32, 0.72, 0, 1] }}
           >
             {children}
           </m.div>

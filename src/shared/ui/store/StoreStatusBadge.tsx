@@ -11,6 +11,7 @@ import {
 
 import type { Seller, StoreModerationStatus } from "@shared/api/models";
 import { STORE_STATUSES, statusMeta } from "@shared/lib/admin";
+import { registerEscapeLayer } from "@shared/ui/ModalSheet/ModalSheet";
 import { accountStore } from "@shared/stores/accountStore";
 import StoreVerifiedSeal from "./StoreVerifiedSeal";
 import styles from "./StoreStatusBadge.module.scss";
@@ -137,16 +138,14 @@ const StoreStatusBadge = observer(function StoreStatusBadge({ seller }: Props) {
   useEffect(() => {
     if (!open) return;
 
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    window.addEventListener("keydown", onKeyDown);
+    // Escape через общий стек слоёв (как у всех модалок приложения).
+    const unregister = registerEscapeLayer(() => setOpen(false));
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
     return () => {
-      window.removeEventListener("keydown", onKeyDown);
+      unregister();
       document.body.style.overflow = previousOverflow;
     };
   }, [open]);

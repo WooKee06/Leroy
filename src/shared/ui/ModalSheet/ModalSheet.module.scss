@@ -1,7 +1,28 @@
 .backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.45);
+  /* iOS-скрим + статичный блюр: глубина Liquid Glass без анимации
+     самого фильтра (прозрачность — композитор, блюр считается один раз
+     по статичному фону под шторкой). */
+  background: rgba(12, 13, 18, 0.5);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* Светлая тема: скрим легче — блюр даёт основную глубину. */
+:global([data-theme="light"]) .backdrop {
+  background: rgba(12, 13, 18, 0.34);
+}
+
+/* Fallback для WebView без backdrop-filter: компенсируем плотным скримом. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .backdrop {
+    background: rgba(12, 13, 18, 0.72);
+  }
+
+  :global([data-theme="light"]) .backdrop {
+    background: rgba(242, 243, 247, 0.92);
+  }
 }
 
 .sheet {
@@ -11,4 +32,6 @@
   bottom: 0;
   will-change: transform;
   backface-visibility: hidden;
+  /* Фокус переводится на шторку программно; видимого аутлайна не должно быть. */
+  outline: none;
 }

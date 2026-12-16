@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { AnimatePresence, m } from "framer-motion";
 import {
   FiCamera,
@@ -34,16 +34,19 @@ interface Props {
   onSubmitted: (productId: string, rating: number) => void;
 }
 
+type FormProps = {
+  item: OrderItemView;
+  onClose: () => void;
+  onSubmitted: (productId: string, rating: number) => void;
+};
+
 /**
- * Нижняя шторка для отзыва прямо из заказа. Показывает товар, на который
- * пользователь оставляет отзыв, и мягко анимирует выбор оценки и успех.
+ * Форма отзыва. Монтируется по ключу товара на каждое открытие — состояние
+ * инициализируется в первом рендере, без синхронного сброса в
+ * useLayoutEffect (лишний рендер в момент старта анимации открытия).
+ * Escape закрывает шторку через общий механизм ModalSheet.
  */
-export default function OrderReviewSheet({
-  open,
-  item,
-  onClose,
-  onSubmitted,
-}: Props) {
+function ReviewForm({ item, onClose, onSubmitted }: FormProps) {
   const [rating, setRating] = useState(0);
   const [text, setText] = useState("");
   const [images, setImages] = useState<string[]>([]);
@@ -52,34 +55,16 @@ export default function OrderReviewSheet({
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Синхронный сброс до первого кадра, чтобы при повторном открытии не
-  // мигнули старые оценка/фото/успех предыдущего отзыва.
-  useLayoutEffect(() => {
-    if (!open) return;
-    setRating(0);
-    setText("");
-    setImages([]);
-    setSaving(false);
-    setUploading(false);
-    setSuccess(false);
-    setError(null);
-  }, [open, item?.id]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
-
-  const variant = useMemo(() => {
-    if (!item) return "";
-    return [item.selectedColor, item.selectedSize && `Размер ${item.selectedSize}`]
-      .filter(Boolean)
-      .join(" · ");
-  }, [item]);
+  const variant = useMemo(
+    () =>
+      [
+        item.selectedColor,
+        item.selectedSize && `Размер ${item.selectedSize}`,
+      ]
+        .filter(Boolean)
+        .join(" · "),
+    [item],
+  );
 
   const pickPhotos = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files ?? []).slice(
@@ -135,14 +120,7 @@ export default function OrderReviewSheet({
   };
 
   return (
-    <ModalSheet
-      open={open && !!item}
-      onClose={onClose}
-      ariaLabel="Отзыв о товаре"
-      className={styles.sheet}
-      zIndex={100}
-    >
-      {item && (<>
+    <>
             <div className={styles.top}>
               <span className={styles.handle} />
               <div className={styles.headRow}>
@@ -371,7 +349,36 @@ export default function OrderReviewSheet({
                 </>
               )}
             </div>
-      </>)}
+    </>
+  );
+}
+
+/**
+ * Нижняя шторка для отзыва прямо из заказа. Форма монтируется по ключу
+ * товара — одно открытие = один чистый монтаж, без мигания старых данных.
+ */
+export default function OrderReviewSheet({
+  open,
+  item,
+  onClose,
+  onSubmitted,
+}: Props) {
+  return (
+    <ModalSheet
+      open={open && !!item}
+      onClose={onClose}
+      ariaLabel="Отзыв о товаре"
+      className={styles.sheet}
+      zIndex={100}
+    >
+      {open && item && (
+        <ReviewForm
+          key={item.id}
+          item={item}
+          onClose={onClose}
+          onSubmitted={onSubmitted}
+        />
+      )}
     </ModalSheet>
   );
 }

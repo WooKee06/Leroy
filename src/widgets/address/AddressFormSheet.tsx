@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState } from 'react';
+import { useState } from 'react';
 import ModalSheet from '@shared/ui/ModalSheet/ModalSheet';
 import { observer } from 'mobx-react-lite';
 import { FiX } from 'react-icons/fi';
@@ -135,25 +135,26 @@ const RECEIVE_TYPES = [
 
 type ReceiveType = (typeof RECEIVE_TYPES)[number]['id'];
 
-function AddressFormSheet() {
-  const [form, setForm] = useState<FormState>(EMPTY);
-  const [touched, setTouched] = useState(false);
-  const [pickupPoint, setPickupPoint] = useState<PickupPoint | null>(null);
-  const [receiveType, setReceiveType] = useState<ReceiveType>('pickup');
-
+/**
+ * Тело формы адреса. Монтируется по ключу editingId на каждое открытие:
+ * состояние инициализируется в первом рендере — один рендер на открытие
+ * вместо двойного (useLayoutEffect + синхронный сброс).
+ */
+function AddressForm() {
+  const editing = addressStore.editing;
   const editingId = addressStore.editingId;
 
-  // Синхронная инициализация до первого кадра: при повторном открытии
-  // форма не должна мигать данными предыдущего адреса.
-  useLayoutEffect(() => {
-    if (!addressStore.formOpen) return;
-    const editing = addressStore.editing;
-    setForm(editing ? fromAddress(editing) : EMPTY);
+  const [form, setForm] = useState<FormState>(() =>
+    editing ? fromAddress(editing) : EMPTY,
+  );
+  const [touched, setTouched] = useState(false);
+  const [pickupPoint, setPickupPoint] = useState<PickupPoint | null>(() =>
+    pickupFromAddress(editing),
+  );
+  const [receiveType, setReceiveType] = useState<ReceiveType>(() => {
     const point = pickupFromAddress(editing);
-    setPickupPoint(point);
-    setReceiveType(point ? 'pickup' : editing ? 'courier' : 'pickup');
-    setTouched(false);
-  }, [addressStore.formOpen, editingId]);
+    return point ? 'pickup' : editing ? 'courier' : 'pickup';
+  });
 
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) =>
     setForm((f) => ({ ...f, [key]: value }));
@@ -213,13 +214,7 @@ function AddressFormSheet() {
   };
 
   return (
-    <ModalSheet
-      open={addressStore.formOpen}
-      onClose={() => addressStore.closeForm()}
-      ariaLabel={addressStore.editingId ? 'Редактирование адреса' : 'Новый адрес'}
-      className={styles.sheet}
-      zIndex={100}
-    >
+    <>
             <div className={styles.handle} />
             <button
               className={styles.close}
@@ -432,6 +427,24 @@ function AddressFormSheet() {
                   ? 'Сохранить'
                   : 'Добавить адрес'}
             </button>
+    </>
+  );
+}
+
+const AddressFormObserved = observer(AddressForm);
+
+function AddressFormSheet() {
+  return (
+    <ModalSheet
+      open={addressStore.formOpen}
+      onClose={() => addressStore.closeForm()}
+      ariaLabel={addressStore.editingId ? 'Редактирование адреса' : 'Новый адрес'}
+      className={styles.sheet}
+      zIndex={100}
+    >
+      {addressStore.formOpen && (
+        <AddressFormObserved key={addressStore.editingId ?? 'new'} />
+      )}
     </ModalSheet>
   );
 }
