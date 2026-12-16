@@ -1,20 +1,22 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { observer } from "mobx-react-lite";
-import { FiHeart } from "react-icons/fi";
+import { FiGrid, FiHeart, FiPercent, FiZap } from "react-icons/fi";
 import { favoritesStore } from "@shared/stores/favoritesStore";
 import PageContainer from "@shared/ui/PageContainer";
 import Skeleton from "@shared/ui/Skeleton";
 import { ChipRowSkeleton, ProductGridSkeleton } from "@shared/ui/Skeletons";
+import Tabs from "@shared/ui/Tabs/Tabs";
+import type { TabItem } from "@shared/ui/Tabs/Tabs";
 import ProductCard from "@widgets/product/ProductCard";
 import styles from "./FavoritesPage.module.scss";
 
 type Filter = "all" | "discount" | "new";
 
-const FILTERS: { value: Filter; label: string }[] = [
-  { value: "all", label: "Все" },
-  { value: "discount", label: "Скидки" },
-  { value: "new", label: "Новинки" },
+const FILTER_TABS: TabItem<Filter>[] = [
+  { id: "all", label: "Все", icon: <FiGrid size={16} /> },
+  { id: "discount", label: "Скидки", icon: <FiPercent size={16} /> },
+  { id: "new", label: "Новинки", icon: <FiZap size={16} /> },
 ];
 
 function FavoritesPage() {
@@ -76,19 +78,11 @@ function FavoritesPage() {
           </div>
         ) : (
           <>
-            <div className={styles.filters}>
-              {FILTERS.map((f) => (
-                <button
-                  key={f.value}
-                  className={
-                    filter === f.value ? styles.filterActive : styles.filter
-                  }
-                  onClick={() => setFilter(f.value)}
-                >
-                  {f.label}
-                </button>
-              ))}
-            </div>
+            <Tabs
+              tabs={FILTER_TABS}
+              activeTab={filter}
+              onChange={setFilter}
+            />
 
             <div className={styles.grid}>
               {items.map((item) => (
