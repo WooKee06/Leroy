@@ -135,7 +135,30 @@ function CdekPicker({ open, onClose, onSelect, onCityChange }: PickerProps) {
       setLoading(false);
       return;
     }
-    if (selectedCity || trimmed.length < 2) {
+
+    // Город выбран, и пользователь продолжает печатать улицу/дом —
+    // ввод НЕ трогаем, экран НЕ переключаем: только обновляем фильтр.
+    if (selectedCity) {
+      const lower = trimmed.toLowerCase();
+      const cityName = selectedCity.city.toLowerCase();
+      if (lower.startsWith(cityName)) {
+        const tail = lower
+          .slice(cityName.length)
+          .split(/[\s,]+/)
+          .filter(Boolean);
+        setAddressTokens(tail);
+        return;
+      }
+      // Город стёрли/изменили — возвращаемся к подсказкам городов.
+      setSelectedCity(null);
+      setOffices([]);
+      setAddressTokens([]);
+    }
+
+    if (trimmed.length < 2) {
+      setCities([]);
+      setError("");
+      setLoading(false);
       return;
     }
 
@@ -149,8 +172,8 @@ function CdekPicker({ open, onClose, onSelect, onCityChange }: PickerProps) {
     setError("");
 
     // Умный поиск: «москва тверская 12» → город = «москва», адрес = «тверская 12».
-    // Город распознаём кратчайшим префиксом с точным совпадением названия
-    // (при прочих равных — российский); по остальным словам фильтруем пункты.
+    // ВАЖНО: после распознавания ввод не перезаписываем — инпут
+    // остаётся на экране, пользователь продолжает печатать адрес.
     (async () => {
       for (let i = 1; i < tokens.length; i++) {
         const prefix = tokens.slice(0, i).join(" ");
@@ -166,7 +189,6 @@ function CdekPicker({ open, onClose, onSelect, onCityChange }: PickerProps) {
             onCityChange?.(city);
             setSelectedCity(city);
             setAddressTokens(rest);
-            setQuery(city.city);
             setCities([]);
             setLoading(false);
             return;
@@ -269,19 +291,52 @@ function CdekPicker({ open, onClose, onSelect, onCityChange }: PickerProps) {
           <h2 className={styles.title}>{title}</h2>
         </div>
 
+        {/* Строка поиска живёт всегда: печатаем адрес целиком,
+            результат обновляется под ней, ввод никуда не пропадает. */}
+        <div className={styles.searchWrap}>
+          <FiSearch size={16} className={styles.searchIcon} />
+          <input
+            className={styles.search}
+            type="text"
+            placeholder="Город, улица или пункт выдачи"
+            value={query}
+            onChange={(e) => handleQueryChange(e.target.value)}
+            autoFocus={autoFocusOnDesktop}
+          />
+        </div>
+
+        {query.trim().length === 0 && (
+          <p className={styles.emptyHint}>
+            Можно сразу ввести адрес: «Москва, ул. Тверская 12» — покажем
+            пункты рядом
+          </p>
+        )}
+        {query.trim().length > 0 && query.trim().length < 2 && (
+          <p className={styles.empty}>Введите минимум 2 символа</p>
+        )}
+        {loading && <div className={styles.spinner} />}
+        {error && (
+          <div className={styles.errorBox}>
+            <p className={styles.error}>{error}</p>
+            <button
+              type="button"
+              className={styles.retry}
+              onClick={selectedCity ? retryOffices : retry}
+            >
+              Повторить
+            </button>
+          </div>
+        )}
+
         {!selectedCity ? (
-          <CitySearch
-            query={query}
-            onChange={handleQueryChange}
+          <CityHints
             cities={cities}
+            hasQuery={query.trim().length >= 2}
             loading={loading}
-            error={error}
-            onRetry={retry}
             onSelectCity={(city) => {
               onCityChange?.(city);
               setSelectedCity(city);
               setAddressTokens([]);
-              setQuery(city.city);
               setCities([]);
               setError("");
             }}
@@ -304,13 +359,10 @@ function CdekPicker({ open, onClose, onSelect, onCityChange }: PickerProps) {
   );
 }
 
-interface CitySearchProps {
-  query: string;
-  onChange: (value: string) => void;
+interface CityHintsProps {
   cities: CdekCity[];
+  hasQuery: boolean;
   loading: boolean;
-  error: string;
-  onRetry: () => void;
   onSelectCity: (city: CdekCity) => void;
 }
 
@@ -337,50 +389,17 @@ function prioritizeCities(cities: CdekCity[]): CdekCity[] {
   );
 }
 
-function CitySearch({
-  query,
-  onChange,
+function CityHints({
   cities,
+  hasQuery,
   loading,
-  error,
-  onRetry,
   onSelectCity,
-}: CitySearchProps) {
-  const trimmed = query.trim();
-  const showHint = trimmed.length > 0 && trimmed.length < 2;
-  const showEmpty = !loading && trimmed.length >= 2 && cities.length === 0 && !error;
+}: CityHintsProps) {
+  const showEmpty = !loading && hasQuery && cities.length === 0;
   const orderedCities = prioritizeCities(cities);
 
   return (
     <>
-      <div className={styles.searchWrap}>
-        <FiSearch size={16} className={styles.searchIcon} />
-        <input
-          className={styles.search}
-          type="text"
-          placeholder="Город, улица или пункт выдачи"
-          value={query}
-          onChange={(e) => onChange(e.target.value)}
-          autoFocus={autoFocusOnDesktop}
-        />
-      </div>
-
-      {showHint && <p className={styles.empty}>Введите минимум 2 символа</p>}
-      {trimmed.length === 0 && (
-        <p className={styles.emptyHint}>
-          Можно сразу ввести адрес: «Москва, ул. Тверская 12» — покажем
-          пункты рядом
-        </p>
-      )}
-      {loading && <div className={styles.spinner} />}
-      {error && (
-        <div className={styles.errorBox}>
-          <p className={styles.error}>{error}</p>
-          <button type="button" className={styles.retry} onClick={onRetry}>
-            Повторить
-          </button>
-        </div>
-      )}
       {showEmpty && <p className={styles.empty}>Город не найден</p>}
 
       {!loading && orderedCities.length > 0 && (
@@ -442,9 +461,14 @@ function OfficeList({
 }: OfficeListProps) {
   const filteredOffices = useMemo(() => {
     if (!filterTokens || filterTokens.length === 0) return offices;
+    // Номер дома пользователя («12», «12к1») не требуется в адресе пункта:
+    // ПВЗ стоит на улице, но не в доме получателя. Цифры в отборе не
+    // участвуют — фильтруем по словам (улица, ориентир, название ПВЗ).
+    const words = filterTokens.filter((t) => !/^\d+/.test(t));
+    if (words.length === 0) return offices;
     return offices.filter((o) => {
       const hay = `${o.name} ${o.address ?? ""}`.toLowerCase();
-      return filterTokens.every((t) => hay.includes(t));
+      return words.every((t) => hay.includes(t));
     });
   }, [offices, filterTokens]);
 
