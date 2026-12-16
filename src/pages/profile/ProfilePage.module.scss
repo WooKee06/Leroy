@@ -1,4 +1,5 @@
 @use "../../app/styles/variables" as *;
+@use "../../app/styles/glass" as glass;
 
 .page {
   min-height: 100dvh;
@@ -161,22 +162,42 @@
 .menu {
   display: flex;
   flex-direction: column;
+  gap: $space-xl;
   margin-top: $space-2xl;
+}
+
+.menuSection {
+  @include glass.entrance;
+}
+
+.menuSectionTitle {
+  margin: 0 $space-xs $space-sm;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: $text-tertiary;
+}
+
+.menuCard {
+  overflow: hidden;
+  @include glass.glass-surface;
 }
 
 .menuItem {
   display: flex;
   align-items: center;
   gap: $space-md;
-  padding: $space-lg 0;
-  border-bottom: 1px solid $color-divider;
+  padding: $space-md $space-lg;
+  border-bottom: 1px solid var(--color-divider);
   text-align: left;
   width: 100%;
   background: none;
-  transition: transform 0.14s ease;
+  transition: background 0.15s ease, transform 0.14s ease;
 
   &:active {
     transform: scale(0.99);
+    background: color-mix(in srgb, var(--bg-surface-secondary) 55%, transparent);
   }
 
   &:last-child {
@@ -204,7 +225,7 @@
 
 .menuLabel {
   font-size: 15px;
-  font-weight: 500;
+  font-weight: 600;
   color: $text-primary;
 }
 
@@ -218,6 +239,87 @@
 
 .menuChevron {
   flex-shrink: 0;
+  opacity: 0.9;
+}
+
+// ── Промо-ряд «Приглашай друзей» ───────────────────────────────────────────
+// Тот же бренд-градиент, что на странице рефералки: визуальный мост
+// между профилем и промо-страницей. Одинаков в обеих темах.
+
+.promoCard {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: $space-md;
+  padding: $space-lg $space-lg;
+  border-radius: $radius-xl;
+  text-align: left;
+  color: #ffffff;
+  background: linear-gradient(
+    140deg,
+    #5b4df0 0%,
+    #8e5cf7 52%,
+    #a970f5 100%
+  );
+  box-shadow:
+    0 6px 20px rgba(110, 84, 240, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  @include glass.press(0.98);
+}
+
+.promoGlow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      56% 70% at 88% 10%,
+      rgba(255, 255, 255, 0.18),
+      transparent 60%
+    ),
+    radial-gradient(
+      50% 62% at 96% 100%,
+      rgba(52, 199, 89, 0.28),
+      transparent 62%
+    );
+}
+
+.promoIcon {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #ffffff;
+  @include glass.glass-over-color(10px);
+}
+
+.promoText {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.promoLabel {
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.promoDesc {
+  font-size: 12px;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.82);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .recs {

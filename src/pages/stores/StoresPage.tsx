@@ -68,6 +68,15 @@ const StoresPage = observer(function StoresPage() {
     return Array.from(set);
   }, [sellers]);
 
+  const catCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    sellers.forEach((s) => {
+      const cat = catalogStore.storeCategory(s.id);
+      if (cat) counts.set(cat, (counts.get(cat) ?? 0) + 1);
+    });
+    return counts;
+  }, [sellers]);
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return sellers.filter((s) => {
@@ -155,21 +164,25 @@ const StoresPage = observer(function StoresPage() {
           ) : (
             <div className={styles.chipsRow}>
               <button
-                className={activeCat === "all" ? styles.chipActive : styles.chip}
+                className={`${styles.chip} ${activeCat === "all" ? styles.chipActive : ""}`}
                 onClick={() => setActiveCat("all")}
               >
                 Все
+                <span className={styles.chipCount}>{sellers.length}</span>
               </button>
               {storeCats.map((id) => {
                 const meta = catMeta.get(id);
                 return (
                   <button
                     key={id}
-                    className={activeCat === id ? styles.chipActive : styles.chip}
+                    className={`${styles.chip} ${activeCat === id ? styles.chipActive : ""}`}
                     onClick={() => setActiveCat(id)}
-                      >
+                  >
                     {meta?.icon}
                     {meta?.label ?? id}
+                    <span className={styles.chipCount}>
+                      {catCounts.get(id) ?? 0}
+                    </span>
                   </button>
                 );
               })}

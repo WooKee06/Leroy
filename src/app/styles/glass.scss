@@ -1,0 +1,89 @@
+/**
+ * Avelon Depth — общие примитивы «жидкого стекла».
+ *
+ * Построены ТОЛЬКО на существующих дизайн-токенах (--bg-surface,
+ * --color-border, --inset-highlight, --tint-*), поэтому автоматически
+ * адаптируются под обе темы. Используются четырьмя редизайн-блоками:
+ * рефералка, профиль, «Мой магазин», категории магазинов.
+ *
+ * Производительность: backdrop-filter применяется только поверх
+ * насыщенных градиентных слоёв (внутри промо-карточек), где блюр
+ * реально виден. Плоские поверхности над одноцветным фоном блюрятся
+ * «вхолостую» — там достаточно inset-подсветки и мягких теней.
+ */
+
+@use "variables" as *;
+
+/**
+ * Стеклянная поверхность над обычным фоном страницы.
+ * Верхняя грань «ловит свет» (inset-подсветка уже тематизирована
+ * в global.scss), нижняя — мягкая тень.
+ */
+@mixin glass-surface($radius: $radius-xl) {
+  border-radius: $radius;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--bg-surface) 97%, transparent) 0%,
+    color-mix(in srgb, var(--bg-surface) 86%, transparent) 100%
+  );
+  border: 1px solid var(--color-border);
+  box-shadow:
+    $shadow-soft,
+    inset 0 1px 0 var(--inset-highlight);
+}
+
+/**
+ * Стеклянный элемент ПОВЕРХ насыщенного градиента (промо-карточка).
+ * Блюр здесь осмыслен: под элементом лежит амбиентный слой карточки.
+ * Всегда светлый полупрозрачный — одинаков в обеих темах.
+ */
+@mixin glass-over-color($blur: 12px) {
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur($blur);
+  -webkit-backdrop-filter: blur($blur);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+/**
+ * Амбиентное свечение внутри карточки: цветовое пятно света,
+ * создающее глубину безBackdrop-блюра. $color — rgba с альфой.
+ */
+@mixin ambient($color: rgba(52, 199, 89, 0.16), $x: 100%, $y: 0%) {
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(
+      64% 88% at $x $y,
+      $color,
+      transparent 68%
+    );
+  }
+}
+
+/** Микровзаимодействие нажатия: аккуратное сжатие карточки. */
+@mixin press($scale: 0.97) {
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  -webkit-tap-highlight-color: transparent;
+
+  &:active {
+    transform: scale($scale);
+  }
+}
+
+/** Появление блока при заходе на страницу (staggered). */
+@mixin entrance($delay: 0s) {
+  animation: avl-rise 0.4s cubic-bezier(0.22, 1, 0.36, 1) $delay backwards;
+}
+
+@keyframes avl-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

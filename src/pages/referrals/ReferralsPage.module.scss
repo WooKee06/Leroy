@@ -1,271 +1,465 @@
 @use "../../app/styles/variables" as *;
+@use "../../app/styles/glass" as glass;
 
-.hero {
-  display: flex;
-  flex-direction: column;
+// ── Промо-герой ───────────────────────────────────────────────────────────
+// Живой градиент бренда одинаков в обеих темах (финтех-паттерн): текст
+// всегда белый, стеклянные чипы блюрят амбиентный слой карточки.
+
+.promo {
+  position: relative;
+  overflow: hidden;
+  border-radius: $radius-2xl;
+  padding: $space-2xl;
+  color: #ffffff;
+  background: linear-gradient(
+    140deg,
+    #5b4df0 0%,
+    #8e5cf7 52%,
+    #a970f5 100%
+  );
+  box-shadow:
+    0 6px 24px rgba(110, 84, 240, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  @include glass.entrance;
+}
+
+.promoGlow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      58% 72% at 14% 8%,
+      rgba(255, 255, 255, 0.2),
+      transparent 60%
+    ),
+    radial-gradient(
+      52% 64% at 92% 96%,
+      rgba(52, 199, 89, 0.3),
+      transparent 62%
+    );
+}
+
+.promoIcon {
+  position: absolute;
+  top: $space-lg;
+  right: $space-lg;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #ffffff;
+  @include glass.glass-over-color(10px);
+}
+
+.promoChip {
+  display: inline-flex;
   align-items: center;
-  text-align: center;
-  padding: $space-3xl $space-lg;
-  margin-bottom: $space-xl;
-  border-radius: $radius-xl;
-  background: var(--bg-surface);
-  box-shadow: $shadow-soft;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: $radius-pill;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  color: #ffffff;
+  @include glass.glass-over-color;
 }
 
-.heroIcon {
-  width: 64px;
-  height: 64px;
-  border-radius: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--inverted);
-  color: var(--inverted-fg);
-  margin-bottom: $space-md;
+.promoValue {
+  position: relative;
+  margin-top: $space-lg;
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -1.2px;
+  line-height: 1.05;
 }
 
-.heroTitle {
-  font-size: 18px;
-  font-weight: 700;
-  color: $text-primary;
-  margin: 0 0 $space-sm;
-}
-
-.heroText {
+.promoValueLabel {
+  position: relative;
+  margin-top: 4px;
   font-size: 14px;
-  line-height: 1.55;
-  color: $text-secondary;
-  margin: 0;
-  max-width: 420px;
-
-  b {
-    color: $text-primary;
-  }
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
 }
 
-// ── Ссылка приглашения ─────────────────────────────────────────────────────
+.promoNote {
+  position: relative;
+  margin-top: $space-md;
+  font-size: 12px;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+// ── Код приглашения ───────────────────────────────────────────────────────
 
 .linkCard {
-  border-radius: $radius-lg;
-  background: var(--bg-surface);
-  box-shadow: $shadow-soft;
-  padding: $space-lg;
-  margin-bottom: $space-xl;
-}
-
-.linkRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: $space-md;
+  position: relative;
+  margin-top: $space-lg;
+  padding: $space-xl;
+  @include glass.glass-surface;
+  @include glass.entrance(0.05s);
 }
 
 .linkLabel {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
   color: $text-secondary;
 }
 
-.linkCode {
-  font-size: 16px;
+.codeWrap {
+  display: inline-flex;
+  margin-top: $space-md;
+  padding: 10px 16px;
+  border-radius: $radius-md;
+  background: var(--tint-purple);
+}
+
+.code {
+  font-size: 24px;
   font-weight: 800;
-  letter-spacing: 1.6px;
-  color: $text-primary;
-  background: var(--bg-surface-secondary);
-  padding: 4px 12px;
-  border-radius: 8px;
+  letter-spacing: 0.22em;
+  line-height: 1;
+  color: #a88bff;
 }
 
 .linkActions {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: $space-sm;
+  margin-top: $space-lg;
 }
 
-.linkBtn,
-.linkBtnPrimary {
-  flex: 1;
+.btnGhost,
+.btnPrimary {
   min-height: 48px;
-  border-radius: 14px;
-  border: 1px solid var(--color-border);
+  border-radius: $radius-pill;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   font-size: 14px;
   font-weight: 600;
-  font-family: $font-family;
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
+  @include glass.press(0.96);
 }
 
-.linkBtn {
+.btnGhost {
   background: var(--bg-surface-secondary);
+  border: 1px solid var(--color-border);
   color: $text-primary;
-
-  &:active {
-    background: var(--bg-surface);
-  }
+  transition:
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.2s ease,
+    color 0.2s ease;
 }
 
-.linkBtnPrimary {
+.btnCopied {
+  background: var(--tint-green);
+  border-color: transparent;
+  color: #34c759;
+}
+
+.btnPrimary {
   background: var(--inverted);
-  border-color: var(--inverted);
+  border: 1px solid var(--inverted);
   color: var(--inverted-fg);
-
-  &:active {
-    opacity: 0.88;
-  }
-}
-
-// ── Статистика ─────────────────────────────────────────────────────────────
-
-.statsGrid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: $space-sm;
-  margin-bottom: $space-xl;
-
-  @media (min-width: 768px) {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-
-.statCard {
-  border-radius: $radius-md;
-  background: var(--bg-surface);
   box-shadow: $shadow-soft;
-  padding: $space-lg $space-md;
+}
+
+.linkSkeleton {
+  margin-top: $space-lg;
+}
+
+// ── Bento-статистика ──────────────────────────────────────────────────────
+
+.bento {
+  margin-top: $space-lg;
+}
+
+.cellFeatured {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: $space-md;
+  padding: $space-lg $space-xl;
+  @include glass.glass-surface;
+  @include glass.ambient(rgba(52, 199, 89, 0.16), 92%, 18%);
+  @include glass.entrance(0.08s);
+}
+
+.featuredIcon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--tint-green);
+  color: #34c759;
+}
+
+.featuredInfo {
+  position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 4px;
+  gap: 1px;
+  min-width: 0;
 }
 
-.statValue {
-  font-size: 22px;
+.featuredValue {
+  font-size: 26px;
   font-weight: 800;
-  letter-spacing: -0.3px;
-  color: $text-primary;
+  letter-spacing: -0.5px;
+  line-height: 1.1;
+  color: #34c759;
 }
 
-.statLabel {
+.featuredLabel {
   font-size: 12px;
+  font-weight: 600;
+  color: $text-secondary;
+}
+
+.cellRow {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: $space-sm;
+  margin-top: $space-sm;
+  @include glass.entrance(0.12s);
+}
+
+.cell {
+  padding: $space-md $space-lg;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  @include glass.glass-surface($radius-lg);
+}
+
+.cellValue {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  line-height: 1.15;
+  color: $text-primary;
+  font-variant-numeric: tabular-nums;
+}
+
+.valuePending {
+  color: #f5a623;
+}
+
+.cellLabel {
+  font-size: 11px;
+  font-weight: 600;
   color: $text-secondary;
 }
 
 // ── История начислений ─────────────────────────────────────────────────────
 
-.rewardsBlock {
-  margin-bottom: $space-xl;
+.history {
+  margin-top: $space-2xl;
+  @include glass.entrance(0.16s);
 }
 
-.sectionTitle {
-  font-size: 16px;
+.historyTitle {
+  font-size: 18px;
   font-weight: 700;
+  letter-spacing: -0.3px;
   color: $text-primary;
-  margin: 0 0 $space-md;
 }
 
-.rewardRow {
+.historyCard {
+  margin-top: $space-md;
+  padding: 2px $space-lg;
+  @include glass.glass-surface;
+}
+
+.row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 0;
+  gap: $space-md;
+  padding: $space-md 0;
   border-bottom: 1px solid var(--color-divider);
 
-  &:last-child {
+  &:last-child,
+  &.rowLast {
     border-bottom: none;
   }
 }
 
-.rewardLeft {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
+.rowIconReferrer,
+.rowIconReferred {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
 }
 
-.rewardLabel {
+.rowIconReferrer {
+  background: var(--tint-purple);
+  color: #a88bff;
+}
+
+.rowIconReferred {
+  background: var(--tint-green);
+  color: #34c759;
+}
+
+.rowInfo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.rowLabel {
   font-size: 14px;
   font-weight: 600;
   color: $text-primary;
 }
 
-.rewardDate {
+.rowDate {
   font-size: 12px;
   color: $text-tertiary;
 }
 
-.rewardRight {
+.rowRight {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 2px;
+  gap: 3px;
   flex-shrink: 0;
 }
 
-.rewardAmount {
-  font-size: 14px;
+.amountPaid {
+  font-size: 15px;
   font-weight: 700;
-  color: $text-primary;
+  font-variant-numeric: tabular-nums;
+  color: #34c759;
 }
 
-.rewardStatus {
-  font-size: 11px;
+.amountPending {
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #f5a623;
+}
+
+.amountCancelled {
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
   color: $text-tertiary;
+  text-decoration: line-through;
+}
+
+.statusPaid,
+.statusPending,
+.statusCancelled {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: $radius-pill;
+}
+
+.statusPaid {
+  background: var(--tint-green);
+  color: #34c759;
+}
+
+.statusPending {
+  background: var(--tint-orange);
+  color: #f5a623;
+}
+
+.statusCancelled {
+  background: var(--tint-gray);
+  color: $text-secondary;
 }
 
 .moreBtn {
   width: 100%;
-  min-height: 42px;
-  border-radius: 12px;
+  min-height: 44px;
+  margin-top: $space-sm;
+  border-radius: $radius-pill;
   border: 1px dashed var(--color-border);
   background: transparent;
   font-size: 13px;
   font-weight: 600;
   color: $text-secondary;
-  cursor: pointer;
-  transition: background 0.15s ease;
-
-  &:active {
-    background: var(--bg-surface-secondary);
-  }
+  @include glass.press(0.97);
 }
 
 // ── Пустое состояние ──────────────────────────────────────────────────────
 
 .empty {
+  margin-top: $space-2xl;
+  padding: $space-3xl $space-xl;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: $space-3xl $space-xl;
+  gap: $space-sm;
+  @include glass.glass-surface;
+  @include glass.entrance(0.16s);
 }
 
 .emptyIcon {
-  width: 56px;
-  height: 56px;
-  border-radius: 18px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--bg-surface-secondary);
-  color: $text-tertiary;
-  margin-bottom: $space-md;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  margin-bottom: $space-sm;
+  color: #ffffff;
+  background: linear-gradient(140deg, #5b4df0 0%, #8e5cf7 100%);
+  box-shadow: 0 6px 18px rgba(110, 84, 240, 0.35);
+}
+
+.emptyTitle {
+  font-size: 16px;
+  font-weight: 700;
+  color: $text-primary;
 }
 
 .emptyText {
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.5;
   color: $text-secondary;
-  margin: 0;
   max-width: 320px;
 }
 
-// ── Скелетон ──────────────────────────────────────────────────────────────
+// ── Светлая тема: семантические цвета темнее для читаемости ────────────────
 
-.linkSkeleton {
-  margin-bottom: $space-xl;
+:global([data-theme="light"]) {
+  .code {
+    color: #7b3ff2;
+  }
+
+  .btnCopied {
+    color: #248a3d;
+  }
+
+  .featuredIcon,
+  .featuredValue,
+  .rowIconReferred,
+  .amountPaid,
+  .statusPaid {
+    color: #248a3d;
+  }
+
+  .valuePending,
+  .amountPending,
+  .statusPending {
+    color: #b26a00;
+  }
 }

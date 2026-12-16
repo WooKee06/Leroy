@@ -89,98 +89,128 @@ const ProfilePage = observer(function ProfilePage() {
     },
   ];
 
-  const menu: {
-    icon: React.ReactNode;
-    iconBg: string;
-    iconColor: string;
-    label: string;
-    desc?: React.ReactNode;
-    path?: string;
+  const menuSections: {
+    title: string;
+    items?: {
+      icon: React.ReactNode;
+      iconBg: string;
+      iconColor: string;
+      label: string;
+      desc?: React.ReactNode;
+      path?: string;
+    }[];
+    promo?: {
+      icon: React.ReactNode;
+      label: string;
+      desc: string;
+      path: string;
+    };
   }[] = [
-    ...(accountStore.role === "seller"
-      ? [
-          {
-            icon: <FiShoppingBag size={20} />,
-            iconBg: "var(--tint-blue)",
-            iconColor: "#007aff",
-            label: "Мой магазин",
-            desc: "Управление товарами",
-            path: "/my-store" as string,
-          },
-        ]
-      : []),
-    ...(accountStore.role === "admin"
-      ? [
-          {
-            icon: <FiShield size={20} />,
-            iconBg: "var(--tint-red)",
-            iconColor: "#ff3b30",
-            label: "Админка",
-            desc: "Заказы и продавцы",
-            path: "/admin/orders" as string,
-          },
-        ]
-      : []),
     {
-      icon: <FiHeart size={20} />,
-      iconBg: "var(--tint-red)",
-      iconColor: "#ff3b30",
-      label: "Избранное",
-      desc: dataLoading ? (
-        <Skeleton width={54} height={12} radius={4} />
-      ) : (
-        `${favoriteItems.length} товара`
-      ),
-      path: "/favorites",
+      title: "Магазин",
+      items: [
+        ...(accountStore.role === "seller"
+          ? [
+              {
+                icon: <FiShoppingBag size={20} />,
+                iconBg: "var(--tint-blue)",
+                iconColor: "#007aff",
+                label: "Мой магазин",
+                desc: "Управление товарами",
+                path: "/my-store" as string,
+              },
+            ]
+          : []),
+        ...(accountStore.role === "admin"
+          ? [
+              {
+                icon: <FiShield size={20} />,
+                iconBg: "var(--tint-red)",
+                iconColor: "#ff3b30",
+                label: "Админка",
+                desc: "Заказы и продавцы",
+                path: "/admin/orders" as string,
+              },
+            ]
+          : []),
+      ],
     },
     {
-      icon: <FiMapPin size={20} />,
-      iconBg: "var(--tint-blue)",
-      iconColor: "#007aff",
-      label: "Адреса доставки",
-      desc: `${addressStore.count} адреса`,
-      path: "/addresses",
+      title: "Покупки",
+      items: [
+        {
+          icon: <FiHeart size={20} />,
+          iconBg: "var(--tint-red)",
+          iconColor: "#ff3b30",
+          label: "Избранное",
+          desc: dataLoading ? (
+            <Skeleton width={54} height={12} radius={4} />
+          ) : (
+            `${favoriteItems.length} товара`
+          ),
+          path: "/favorites",
+        },
+        {
+          icon: <FiMapPin size={20} />,
+          iconBg: "var(--tint-blue)",
+          iconColor: "#007aff",
+          label: "Адреса доставки",
+          desc: `${addressStore.count} адреса`,
+          path: "/addresses",
+        },
+      ],
     },
     {
-      icon: <FiCreditCard size={20} />,
-      iconBg: "var(--tint-green)",
-      iconColor: "#34c759",
-      label: "Способы оплаты",
-      desc: "Баланс",
-      path: "/payment-methods",
+      title: "Финансы",
+      items: [
+        {
+          icon: <FiCreditCard size={20} />,
+          iconBg: "var(--tint-orange)",
+          iconColor: "#f5a623",
+          label: "Баланс",
+          desc: `${accountStore.balance.toLocaleString("ru-RU")} ₽`,
+          path: "/balance",
+        },
+        {
+          icon: <FiCreditCard size={20} />,
+          iconBg: "var(--tint-green)",
+          iconColor: "#34c759",
+          label: "Способы оплаты",
+          desc: "Карты и ЮMoney",
+          path: "/payment-methods",
+        },
+        {
+          icon: <FiGift size={20} />,
+          iconBg: "var(--tint-purple)",
+          iconColor: "#8e5cf7",
+          label: "Мои подарки",
+          desc: "Скоро",
+          path: "/gifts",
+        },
+      ],
     },
     {
-      icon: <FiCreditCard size={20} />,
-      iconBg: "var(--tint-orange)",
-      iconColor: "#f5a623",
-      label: "Баланс",
-      desc: `${accountStore.balance.toLocaleString("ru-RU")} ₽`,
-      path: "/balance",
+      title: "Друзья",
+      promo: {
+        icon: <FiUsers size={20} />,
+        label: "Приглашай друзей",
+        desc: "200 ₽ за первый заказ друга",
+        path: "/referrals",
+      },
     },
     {
-      icon: <FiGift size={20} />,
-      iconBg: "var(--tint-purple)",
-      iconColor: "#8e5cf7",
-      label: "Мои подарки",
-      desc: "Скоро",
-      path: "/gifts",
+      title: "Прочее",
+      items: [
+        {
+          icon: <FiSettings size={20} />,
+          iconBg: "var(--tint-gray)",
+          iconColor: "#8e8e93",
+          label: "Настройки",
+          path: "/settings",
+        },
+      ],
     },
-    {
-      icon: <FiUsers size={20} />,
-      iconBg: "var(--tint-blue)",
-      iconColor: "#3478f6",
-      label: "Приглашай друзей",
-      desc: "200 ₽ за первый заказ друга",
-      path: "/referrals",
-    },
-    {
-      icon: <FiSettings size={20} />,
-      iconBg: "var(--tint-gray)",
-      iconColor: "#8e8e93",
-      label: "Настройки",
-      path: "/settings",
-    },
-  ];
+  ].filter((section) => (section.items?.length ?? 0) > 0 || section.promo);
 
   return (
     <div className={`page-wrapper ${styles.page}`}>
@@ -252,28 +282,65 @@ const ProfilePage = observer(function ProfilePage() {
         </div>
 
         <div className={styles.menu}>
-          {menu.map((m) => (
-            <button
-              key={m.label}
-              className={styles.menuItem}
-              onClick={() => m.path && navigate(m.path)}
+          {menuSections.map((section, i) => (
+            <div
+              key={section.title}
+              className={styles.menuSection}
+              style={{ animationDelay: `${0.04 * i}s` }}
             >
-              <span
-                className={styles.menuIcon}
-                style={{ background: m.iconBg, color: m.iconColor }}
-              >
-                {m.icon}
-              </span>
-              <span className={styles.menuText}>
-                <span className={styles.menuLabel}>{m.label}</span>
-                {m.desc && <span className={styles.menuDesc}>{m.desc}</span>}
-              </span>
-              <FiChevronRight
-                size={18}
-                className={styles.menuChevron}
-                color="#C7C7CC"
-              />
-            </button>
+              <h3 className={styles.menuSectionTitle}>{section.title}</h3>
+              {section.promo ? (
+                <button
+                  type="button"
+                  className={styles.promoCard}
+                  onClick={() => navigate(section.promo!.path)}
+                >
+                  <span className={styles.promoGlow} aria-hidden />
+                  <span className={styles.promoIcon}>
+                    {section.promo.icon}
+                  </span>
+                  <span className={styles.promoText}>
+                    <span className={styles.promoLabel}>
+                      {section.promo.label}
+                    </span>
+                    <span className={styles.promoDesc}>
+                      {section.promo.desc}
+                    </span>
+                  </span>
+                  <FiChevronRight
+                    size={18}
+                    className={styles.menuChevron}
+                    color="rgba(255, 255, 255, 0.9)"
+                  />
+                </button>
+              ) : (
+                <div className={styles.menuCard}>
+                  {section.items?.map((m) => (
+                    <button
+                      key={m.label}
+                      className={styles.menuItem}
+                      onClick={() => m.path && navigate(m.path)}
+                    >
+                      <span
+                        className={styles.menuIcon}
+                        style={{ background: m.iconBg, color: m.iconColor }}
+                      >
+                        {m.icon}
+                      </span>
+                      <span className={styles.menuText}>
+                        <span className={styles.menuLabel}>{m.label}</span>
+                        {m.desc && <span className={styles.menuDesc}>{m.desc}</span>}
+                      </span>
+                      <FiChevronRight
+                        size={18}
+                        className={styles.menuChevron}
+                        color="#C7C7CC"
+                      />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           ))}
         </div>
 

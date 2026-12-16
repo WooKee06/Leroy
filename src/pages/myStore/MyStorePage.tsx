@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { observer } from "mobx-react-lite";
-import { FiRefreshCw } from "react-icons/fi";
+import { FiCreditCard, FiEye, FiPackage, FiRefreshCw, FiShoppingBag, FiStar } from "react-icons/fi";
 import type { ProductDto, RawSellerOrder } from "@shared/api/models";
 import { lazy, Suspense } from "react";
 
@@ -117,11 +117,34 @@ const MyStorePage = observer(function MyStorePage() {
   }
 
   const stats = [
-    { value: FormatCompact(dashboard?.totalOrders ?? 0), label: "Заказов" },
-    { value: dashboard?.totalProducts ?? 0, label: "Товаров" },
-    { value: Number(dashboard?.rating ?? 0).toFixed(1), label: "Рейтинг" },
-    { value: FormatCompact(dashboard?.productViews ?? 0), label: "Просмотров" },
-    { value: FormatMoney(dashboard?.balance ?? 0), label: "Баланс" },
+    {
+      value: FormatCompact(dashboard?.totalOrders ?? 0),
+      label: "Заказов",
+      icon: <FiShoppingBag size={16} />,
+      tint: "var(--tint-blue)",
+      color: "#007aff",
+    },
+    {
+      value: dashboard?.totalProducts ?? 0,
+      label: "Товаров",
+      icon: <FiPackage size={16} />,
+      tint: "var(--tint-purple)",
+      color: "#a88bff",
+    },
+    {
+      value: Number(dashboard?.rating ?? 0).toFixed(1),
+      label: "Рейтинг",
+      icon: <FiStar size={16} />,
+      tint: "var(--tint-orange)",
+      color: "#f5a623",
+    },
+    {
+      value: FormatCompact(dashboard?.productViews ?? 0),
+      label: "Просмотров",
+      icon: <FiEye size={16} />,
+      tint: "var(--tint-gray)",
+      color: "#8e8e93",
+    },
   ];
 
   return (
@@ -152,7 +175,7 @@ const MyStorePage = observer(function MyStorePage() {
           </div>
         </div>
 
-        <div className={styles.statsGrid}>
+        <div className={styles.statsBento}>
           {sellerStore.deliveryConfigured === false && (
             <div className={styles.deliveryNotice}>
               <span className={styles.deliveryNoticeText}>
@@ -164,12 +187,36 @@ const MyStorePage = observer(function MyStorePage() {
               </Link>
             </div>
           )}
-          {stats.map((s) => (
-            <div className={styles.statCard} key={s.label}>
-              <div className={styles.statCardValue}>{s.value}</div>
-              <div className={styles.statCardLabel}>{s.label}</div>
-            </div>
-          ))}
+
+          {/* Баланс — герой статистики: деньги важнее счётчиков */}
+          <div className={styles.statsHero}>
+            <span className={styles.statsHeroIcon}>
+              <FiCreditCard size={18} />
+            </span>
+            <span className={styles.statsHeroInfo}>
+              <span className={styles.statsHeroValue}>
+                {FormatMoney(dashboard?.balance ?? 0)} ₽
+              </span>
+              <span className={styles.statsHeroLabel}>Баланс</span>
+            </span>
+          </div>
+
+          <div className={styles.statsGrid}>
+            {stats.map((s) => (
+              <div className={styles.statCard} key={s.label}>
+                <span
+                  className={styles.statCardIcon}
+                  style={{ background: s.tint, color: s.color }}
+                >
+                  {s.icon}
+                </span>
+                <span className={styles.statCardInfo}>
+                  <span className={styles.statCardValue}>{s.value}</span>
+                  <span className={styles.statCardLabel}>{s.label}</span>
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
 
         <Tabs tab={tab} setTab={setTab} />
