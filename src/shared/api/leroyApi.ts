@@ -35,10 +35,13 @@ import type {
   PaymentView,
   PopularCategoryDto,
   PayoutDto,
+  MyReferralsDto,
   PayoutMethodDto,
   PayoutMethodType,
   PayoutMethodsConfigDto,
   PayoutRequestResultDto,
+  ReferralPendingDto,
+  ReferralRewardsPageDto,
   ProductDto,
   ReviewDto,
   SearchResultDto,
@@ -306,6 +309,29 @@ export const leroyApi = {
       `/seller/payout-methods/${id}/default`,
       { isDefault },
     );
+  },
+
+  // ── Реферальная система ────────────────────────────────────────────────
+
+  getMyReferrals(): Promise<MyReferralsDto> {
+    return http.get<MyReferralsDto>("/referrals/me");
+  },
+
+  applyReferralCode(code: string): Promise<{ ok: boolean; referrerName: string | null }> {
+    return http.post<{ ok: boolean; referrerName: string | null }>(
+      "/referrals/apply",
+      { code },
+    );
+  },
+
+  getReferralPending(): Promise<ReferralPendingDto | null> {
+    return http.get<ReferralPendingDto | null>("/referrals/pending");
+  },
+
+  getReferralRewards(cursor?: string): Promise<ReferralRewardsPageDto> {
+    return http.get<ReferralRewardsPageDto>("/referrals/rewards", {
+      ...(cursor ? { cursor } : {}),
+    });
   },
 
   trackAnalytics(events: AnalyticsEventInput[]): Promise<{ success: boolean }> {

@@ -4,7 +4,14 @@ import { accountStore } from "@shared/stores/accountStore";
 import { themeStore } from "@shared/stores/themeStore";
 import "./app/styles/global.scss";
 import { setupTelegramAppEvents } from "./shared/lib/telegram";
+import {
+  captureRefFromUrl,
+  clearStoredRefCode,
+  getStoredRefCode,
+} from "./shared/lib/referralCode";
+import { referralsStore } from "./shared/stores/referralsStore";
 
+captureRefFromUrl(); // ?ref=КОД до рендера
 accountStore.initialize();
 themeStore.initialize();
 
@@ -48,3 +55,31 @@ if (tg) {
 }
 
 createRoot(document.getElementById("root")!).render(<App />);
+
+// Авто-применение реферального кода после инициализации аккаунта.
+// Тихое: любые ошибки не ломают логин.
+void (async () => {
+  try {
+    await accountStore.initialize();
+    if (!accountStore.isAuthenticated) return;
+
+    // Если бэк применил код при логине — не дублируем.
+    const stored = getStoredRefCode();
+    if (!stored) return;
+
+    const pending = await referralsStore.loadPending();
+    // pending с teaser = ещё не привязан и без заказов.
+    if (pending?.teaser) {
+      const result = await referralsStore.applyCode(stored);
+      if (result.ok) {
+        clearStoredRefCode();
+        console.log("[referral]", result.message);
+      }
+    } else {
+      // Уже привязан или бонус начислен — код не нужен.
+      clearStoredRefCode();
+    }
+  } catch {
+    // Тихо: рефералка никогда не ломает логин.
+  }
+})();

@@ -1087,3 +1087,45 @@ export interface CdekPickupPointLookupDto {
   name: string;
   address?: string;
 }
+
+// ── Реферальная система ───────────────────────────────────────────────────
+
+export interface ReferralStatsDto {
+  invited: number;
+  purchased: number;
+  earnedTotal: number;
+  pendingHold: number;
+}
+
+export interface MyReferralsDto {
+  code: string;
+  botLink: string;
+  webLink: string;
+  stats: ReferralStatsDto;
+}
+
+export interface ReferralPendingDto {
+  teaser?: number;
+  minOrderForFixed?: number;
+  credited?: number;
+}
+
+export type ReferralRewardStatus = "pending" | "paid" | "cancelled";
+
+export interface ReferralRewardDto {
+  id: string;
+  role: "referrer" | "referred";
+  orderId: string;
+  referrerAmount: number;
+  referredAmount: number;
+  status: ReferralRewardStatus;
+  holdUntil?: string | null;
+  paidAt?: string | null;
+  createdAt: string;
+}
+
+export interface ReferralRewardsPageDto {
+  items: ReferralRewardDto[];
+  nextCursor: string | null;
+  hasMore: boolean;
+}

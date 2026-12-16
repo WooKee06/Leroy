@@ -19,6 +19,7 @@ const pageLoaders = {
   store: () => import('@pages/store/StorePage'),
   cart: () => import('@pages/cart/CartPage'),
   profile: () => import('@pages/profile/ProfilePage'),
+  referrals: () => import('@pages/referrals/ReferralsPage'),
   settings: () => import('@pages/settings/SettingsPage'),
   addresses: () => import('@pages/addresses/AddressesPage'),
   role: () => import('@pages/role/RolePage'),
@@ -56,6 +57,7 @@ const ProductPage = lazy(pageLoaders.product);
 const StorePage = lazy(pageLoaders.store);
 const CartPage = lazy(pageLoaders.cart);
 const ProfilePage = lazy(pageLoaders.profile);
+const ReferralsPage = lazy(pageLoaders.referrals);
 const SettingsPage = lazy(pageLoaders.settings);
 const AddressesPage = lazy(pageLoaders.addresses);
 const RolePage = lazy(pageLoaders.role);
@@ -176,6 +178,7 @@ export default function App() {
             <Route path="/orders" element={<OrdersPage />} />
             <Route path="/orders/:id" element={<OrderDetailPage />} />
             <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/referrals" element={<ReferralsPage />} />
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="/addresses" element={<AddressesPage />} />
             <Route path="/role" element={<RolePage />} />

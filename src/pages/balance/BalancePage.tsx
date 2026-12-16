@@ -6,6 +6,7 @@ import {
   FiArrowUpRight,
   FiCheck,
   FiClock,
+  FiGift,
   FiRefreshCw,
   FiX,
 } from "react-icons/fi";
@@ -13,6 +14,7 @@ import { observer } from "mobx-react-lite";
 import type { WalletTransactionDto } from "@shared/api/models";
 import { leroyApi } from "@shared/api/leroyApi";
 import { accountStore } from "@shared/stores/accountStore";
+import { referralsStore } from "@shared/stores/referralsStore";
 import {
   getReceiptEmail,
   isValidReceiptEmail,
@@ -312,6 +314,38 @@ const BalancePage = observer(function BalancePage() {
         {accountStore.walletError && (
           <p className={styles.error}>{accountStore.walletError}</p>
         )}
+
+        {referralsStore.pending?.teaser ? (
+          <div className={styles.referralBanner}>
+            <FiGift size={18} />
+            <div>
+              <span className={styles.referralTitle}>
+                {referralsStore.pending.teaser.toLocaleString("ru-RU")} ₽ от
+                друга
+              </span>
+              <span className={styles.referralText}>
+                Активируются после первого заказа от{" "}
+                {(referralsStore.pending.minOrderForFixed ?? 1500).toLocaleString(
+                  "ru-RU",
+                )}{" "}
+                ₽
+              </span>
+            </div>
+          </div>
+        ) : referralsStore.pending?.credited ? (
+          <div className={styles.referralBanner}>
+            <FiGift size={18} />
+            <div>
+              <span className={styles.referralTitle}>
+                Реферальный бонус зачислен:{" "}
+                {referralsStore.pending.credited.toLocaleString("ru-RU")} ₽
+              </span>
+              <span className={styles.referralText}>
+                Тратите на покупки, вывести нельзя
+              </span>
+            </div>
+          </div>
+        ) : null}
 
         {result ? (
           <div className={styles.successBlock}>

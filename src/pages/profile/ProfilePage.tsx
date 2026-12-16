@@ -14,6 +14,7 @@ import {
   FiShield,
   FiShoppingBag,
   FiTruck,
+  FiUsers,
 } from "react-icons/fi";
 import { accountStore } from "@shared/stores/accountStore";
 import { favoritesStore } from "@shared/stores/favoritesStore";
@@ -163,6 +164,14 @@ const ProfilePage = observer(function ProfilePage() {
       label: "Мои подарки",
       desc: "Скоро",
       path: "/gifts",
+    },
+    {
+      icon: <FiUsers size={20} />,
+      iconBg: "var(--tint-blue)",
+      iconColor: "#3478f6",
+      label: "Приглашай друзей",
+      desc: "200 ₽ за первый заказ друга",
+      path: "/referrals",
     },
     {
       icon: <FiSettings size={20} />,

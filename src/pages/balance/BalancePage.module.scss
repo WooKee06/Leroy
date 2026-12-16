@@ -438,3 +438,39 @@
     text-decoration: underline;
   }
 }
+
+/* ── Плашка реферального бонуса ─────────────────────────────────────────── */
+.referralBanner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: linear-gradient(
+    135deg,
+    rgb(142 92 247 / 12%) 0%,
+    rgb(52 199 89 / 8%) 100%
+  );
+  border: 1px solid rgb(142 92 247 / 20%);
+  color: #8e5cf7;
+  margin-bottom: 20px;
+
+  div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+}
+
+.referralTitle {
+  font-size: 14px;
+  font-weight: 700;
+  color: $text-primary;
+}
+
+.referralText {
+  font-size: 12px;
+  line-height: 1.4;
+  color: $text-secondary;
+}
