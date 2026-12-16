@@ -273,6 +273,29 @@ interface CitySearchProps {
   onSelectCity: (city: CdekCity) => void;
 }
 
+/** Подпись страны в подсказке (только для нероссийских — иначе шум). */
+const COUNTRY_LABELS: Record<string, string> = {
+  PL: "Польша",
+  TJ: "Таджикистан",
+  KZ: "Казахстан",
+  BY: "Беларусь",
+  KG: "Киргизия",
+  UZ: "Узбекистан",
+  AM: "Армения",
+  GE: "Грузия",
+  AZ: "Азербайджан",
+  UA: "Украина",
+  TR: "Турция",
+  DE: "Германия",
+};
+
+/** Сначала Россия, затем остальные страны — в том порядке, как вернул API. */
+function prioritizeCities(cities: CdekCity[]): CdekCity[] {
+  return [...cities].sort(
+    (a, b) => Number(a.country_code !== "RU") - Number(b.country_code !== "RU"),
+  );
+}
+
 function CitySearch({
   query,
   onChange,
@@ -285,6 +308,7 @@ function CitySearch({
   const trimmed = query.trim();
   const showHint = trimmed.length > 0 && trimmed.length < 2;
   const showEmpty = !loading && trimmed.length >= 2 && cities.length === 0 && !error;
+  const orderedCities = prioritizeCities(cities);
 
   return (
     <>
@@ -312,25 +336,31 @@ function CitySearch({
       )}
       {showEmpty && <p className={styles.empty}>Город не найден</p>}
 
-      {!loading && cities.length > 0 && (
+      {!loading && orderedCities.length > 0 && (
         <ul className={styles.list}>
-          {cities.map((city) => (
-            <li
-              key={city.code}
-              className={styles.cityItem}
-              onClick={() => onSelectCity(city)}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") onSelectCity(city);
-              }}
-            >
-              <span className={styles.cityName}>{city.city}</span>
-              {city.region && (
-                <span className={styles.cityRegion}>{city.region}</span>
-              )}
-            </li>
-          ))}
+          {orderedCities.map((city) => {
+            const isForeign =
+              city.country_code && city.country_code !== "RU";
+            return (
+              <li
+                key={city.code}
+                className={styles.cityItem}
+                onClick={() => onSelectCity(city)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") onSelectCity(city);
+                }}
+              >
+                <span className={styles.cityName}>{city.city}</span>
+                <span className={styles.cityMeta}>
+                  {[city.region, isForeign ? COUNTRY_LABELS[city.country_code!] : null]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </span>
+              </li>
+            );
+          })}
         </ul>
       )}
     </>

@@ -364,3 +364,12 @@
     max-height: calc(90dvh - 48px);
   }
 }
+
+/* Подсказка региона/страны под названием города */
+.cityMeta {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 500;
+  color: $text-tertiary;
+}

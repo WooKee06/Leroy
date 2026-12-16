@@ -92,6 +92,9 @@ export async function searchCities(query: string): Promise<CdekCity[]> {
   return data.map((c) => ({
     code: c.code,
     city: c.name,
+    // Регион и страна нужны, чтобы различать одноимённые города:
+    // Москва (RU), Москва (PL) и Москва в Тверской/Псковской области.
+    region: c.region,
     country_code: c.countryCode,
   }));
 }
