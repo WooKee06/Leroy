@@ -64,7 +64,9 @@
     opacity: 0.6;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
     margin: 0 3px;
-    transition: width 0.25s ease, opacity 0.25s ease;
+    transition:
+      width 0.25s ease,
+      opacity 0.25s ease;
   }
 
   :global(.swiper-pagination-bullet-active) {
@@ -232,7 +234,9 @@
   border-radius: 15px;
   border: 2px solid var(--bg-tertiary);
   box-shadow: 0 0 0 1px var(--color-border);
-  transition: transform 0.2s ease-in-out, border-color 0.2s ease-in-out;
+  transition:
+    transform 0.2s ease-in-out,
+    border-color 0.2s ease-in-out;
   overflow: hidden;
   flex: none;
 }
@@ -271,7 +275,10 @@
   justify-content: center;
   font-size: 14px;
   font-weight: 600;
-  transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out, border-color 0.2s ease-in-out;
+  transition:
+    background-color 0.2s ease-in-out,
+    color 0.2s ease-in-out,
+    border-color 0.2s ease-in-out;
 }
 
 .sizeBtn {
@@ -291,6 +298,19 @@
   color: $text-secondary;
   opacity: 0.45;
   cursor: default;
+  border-radius: 100px;
+  justify-content: center;
+  align-items: center;
+  min-width: 44px;
+  height: 45px;
+  padding: 0 20px;
+  font-size: 14px;
+  font-weight: 600;
+  transition:
+    background-color 0.2s ease-in-out,
+    color 0.2s ease-in-out,
+    border-color 0.2s ease-in-out;
+  display: flex;
 }
 
 .tabs {
