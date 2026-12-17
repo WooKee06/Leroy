@@ -195,7 +195,7 @@ const MyStorePage = observer(function MyStorePage() {
             </span>
             <span className={styles.statsHeroInfo}>
               <span className={styles.statsHeroValue}>
-                {FormatMoney(dashboard?.balance ?? 0)} ₽
+                {FormatMoney(dashboard?.balance ?? 0)}
               </span>
               <span className={styles.statsHeroLabel}>Баланс</span>
             </span>

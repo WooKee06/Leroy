@@ -102,26 +102,28 @@
 }
 
 .linkLabel {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
   color: $text-secondary;
 }
 
 .codeWrap {
-  display: inline-flex;
+  display: flex;
+  justify-content: center;
+  width: 100%;
   margin-top: $space-md;
-  padding: 10px 16px;
+  padding: $space-md $space-lg;
   border-radius: $radius-md;
   background: var(--tint-purple);
 }
 
 .code {
-  font-size: 24px;
+  font-size: 28px;
   font-weight: 800;
   letter-spacing: 0.22em;
   line-height: 1;
+  text-align: center;
   color: #a88bff;
 }
 
@@ -180,13 +182,16 @@
 
 .cellFeatured {
   position: relative;
-  overflow: hidden;
   display: flex;
   align-items: center;
   gap: $space-md;
   padding: $space-lg $space-xl;
-  @include glass.glass-surface;
-  @include glass.ambient(rgba(52, 199, 89, 0.16), 92%, 18%);
+  /* Плоская поверхность: без градиента и амбиента — только светлая
+     верхняя грань и мягкая тень. */
+  border-radius: $radius-xl;
+  background: var(--bg-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: $shadow-soft, inset 0 1px 0 var(--inset-highlight);
   @include glass.entrance(0.08s);
 }
 
@@ -226,8 +231,8 @@
 .cellRow {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: $space-sm;
-  margin-top: $space-sm;
+  gap: 5px;
+  margin-top: 5px;
   @include glass.entrance(0.12s);
 }
 
@@ -236,7 +241,10 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  @include glass.glass-surface($radius-lg);
+  border-radius: $radius-lg;
+  background: var(--bg-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: $shadow-soft, inset 0 1px 0 var(--inset-highlight);
 }
 
 .cellValue {
@@ -363,10 +371,9 @@
 .statusPaid,
 .statusPending,
 .statusCancelled {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
   padding: 3px 8px;
   border-radius: $radius-pill;
 }

@@ -98,7 +98,7 @@ function ReferralsPageInner() {
                 onClick={() => void handleCopy()}
               >
                 {copied ? <FiCheck size={16} /> : <FiCopy size={16} />}
-                {copied ? "Скопировано" : "Скопировать ссылку"}
+                {copied ? "Скопировано" : "Скопировать"}
               </button>
               <button
                 type="button"
@@ -120,7 +120,7 @@ function ReferralsPageInner() {
             </span>
             <span className={styles.featuredInfo}>
               <span className={styles.featuredValue}>
-                {formatMoney(stats.earnedTotal)} ₽
+                {formatMoney(stats.earnedTotal)}
               </span>
               <span className={styles.featuredLabel}>Заработано</span>
             </span>
@@ -136,7 +136,7 @@ function ReferralsPageInner() {
             </div>
             <div className={styles.cell}>
               <span className={`${styles.cellValue} ${styles.valuePending}`}>
-                {formatMoney(stats.pendingHold)} ₽
+                {formatMoney(stats.pendingHold)}
               </span>
               <span className={styles.cellLabel}>В ожидании</span>
             </div>
@@ -233,7 +233,7 @@ function RewardRow({
         <span className={styles.rowDate}>{formatDate(reward.createdAt)}</span>
       </span>
       <span className={styles.rowRight}>
-        <span className={amountClass}>{formatMoney(amount)} ₽</span>
+        <span className={amountClass}>{formatMoney(amount)}</span>
         <span className={statusClass}>{STATUS_LABELS[reward.status]}</span>
       </span>
     </div>

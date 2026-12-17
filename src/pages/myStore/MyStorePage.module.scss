@@ -199,13 +199,15 @@
 
 .statsHero {
   position: relative;
-  overflow: hidden;
   display: flex;
   align-items: center;
   gap: $space-md;
   padding: $space-lg $space-xl;
-  @include glass.glass-surface;
-  @include glass.ambient(rgba(52, 199, 89, 0.16), 92%, 18%);
+  /* Плоская поверхность: без градиента и амбиента. */
+  border-radius: $radius-xl;
+  background: var(--bg-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: $shadow-soft, inset 0 1px 0 var(--inset-highlight);
 }
 
 .statsHeroIcon {
@@ -245,8 +247,8 @@
 .statsGrid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: $space-sm;
-  margin-top: $space-sm;
+  gap: 5px;
+  margin-top: 5px;
 }
 
 .statCard {
@@ -254,7 +256,10 @@
   align-items: center;
   gap: $space-md;
   padding: $space-md $space-lg;
-  @include glass.glass-surface($radius-lg);
+  border-radius: $radius-lg;
+  background: var(--bg-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: $shadow-soft, inset 0 1px 0 var(--inset-highlight);
 }
 
 .statCardIcon {
