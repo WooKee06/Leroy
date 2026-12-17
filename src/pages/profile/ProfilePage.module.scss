@@ -111,48 +111,94 @@
 .orderRow {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 5px;
-  margin-top: $space-lg;
+  gap: 10px;
+  margin-top: $space-md;
 }
 
+/* ── Статистика заказов: типографика вместо иконок ─────────────────────────
+   Без бордеров: карточка отделяется от фона чуть иной поверхностью
+   и мягкой тенью. Искровая линия и точка-индикатор несут цвет категории. */
 .orderTile {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: $space-lg $space-sm;
-  border-radius: $radius-lg;
-  background: $bg-surface;
-  border: 1px solid $color-border;
-  box-shadow: $shadow-soft;
-  text-align: center;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 14px 16px 12px;
+  border-radius: $radius-md;
+  background: #1b1e27;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 8px 20px rgba(0, 0, 0, 0.22);
+  text-align: left;
   transition: transform 0.14s ease;
 
   &:active {
-    transform: scale(0.95);
+    transform: scale(0.97);
   }
 }
 
-.orderIcon {
-  width: 40px;
-  height: 40px;
-  border-radius: 14px;
-  color: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
 .orderValue {
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
   color: $text-primary;
 }
 
 .orderLabel {
-  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
   color: $text-secondary;
-  white-space: nowrap;
+}
+
+.orderDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--tile-accent);
+}
+
+.orderSpark {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  width: 100%;
+  height: 26px;
+  margin-top: 10px;
+}
+
+/* Столбик месяца с заказами — акцент категории. */
+.sparkBar {
+  flex: 1;
+  min-width: 4px;
+  border-radius: 2px;
+  background: var(--tile-accent);
+  opacity: 0.9;
+}
+
+/* Пустой месяц — тихий трек, линия не исчезает при нулях. */
+.sparkTrack {
+  flex: 1;
+  min-width: 4px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--tile-accent);
+  opacity: 0.14;
+}
+
+/* Светлая тема: белый фон страницы — карточка чуть притемнена,
+   разделение мягкими тенями. */
+:global([data-theme="light"]) {
+  .orderTile {
+    background: #f7f7fa;
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.05),
+      0 8px 20px rgba(0, 0, 0, 0.05);
+  }
 }
 
 .balanceWrap {

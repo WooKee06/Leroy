@@ -3,6 +3,11 @@ import type { Order } from '@shared/api/models';
 import { leroyApi } from '@shared/api/leroyApi';
 import { getAuthToken } from '@shared/api/client';
 
+/** Группы статусов заказа — единый источник для плиток и графиков. */
+export const AWAITING_STATUSES = ['pending', 'paid', 'accepted'];
+export const SHIPPING_STATUSES = ['preparing', 'ready_for_delivery', 'shipped'];
+export const RECEIVED_STATUSES = ['delivered', 'completed'];
+
 class OrdersStore {
   orders: Order[] = [];
   loaded = false;
@@ -63,21 +68,18 @@ class OrdersStore {
   }
 
   get awaitingCount(): number {
-    return this.orders.filter((o) =>
-      ['pending', 'paid', 'accepted'].includes(o.status),
-    ).length;
+    return this.orders.filter((o) => AWAITING_STATUSES.includes(o.status))
+      .length;
   }
 
   get shippingCount(): number {
-    return this.orders.filter((o) =>
-      ['preparing', 'ready_for_delivery', 'shipped'].includes(o.status),
-    ).length;
+    return this.orders.filter((o) => SHIPPING_STATUSES.includes(o.status))
+      .length;
   }
 
   get receivedCount(): number {
-    return this.orders.filter((o) =>
-      ['delivered', 'completed'].includes(o.status),
-    ).length;
+    return this.orders.filter((o) => RECEIVED_STATUSES.includes(o.status))
+      .length;
   }
 }
 

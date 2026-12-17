@@ -2,24 +2,25 @@ import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { observer } from "mobx-react-lite";
 import {
-  FiCheck,
   FiChevronRight,
-  FiClock,
   FiCreditCard,
   FiGift,
   FiHeart,
   FiMapPin,
-  FiPackage,
   FiSettings,
   FiShield,
   FiShoppingBag,
-  FiTruck,
   FiUsers,
 } from "react-icons/fi";
 import { accountStore } from "@shared/stores/accountStore";
 import { favoritesStore } from "@shared/stores/favoritesStore";
 import { catalogStore } from "@shared/stores/catalogStore";
-import { ordersStore } from "@shared/stores/ordersStore";
+import {
+  AWAITING_STATUSES,
+  RECEIVED_STATUSES,
+  SHIPPING_STATUSES,
+  ordersStore,
+} from "@shared/stores/ordersStore";
 import PageContainer from "@shared/ui/PageContainer";
 import Skeleton from "@shared/ui/Skeleton";
 import { ProductRowSkeleton } from "@shared/ui/Skeletons";
@@ -27,6 +28,39 @@ import BalanceCard from "@widgets/home/BalanceCard/BalanceCard";
 import ProductCard from "@widgets/product/ProductCard";
 import styles from "./ProfilePage.module.scss";
 import { addressStore } from "@/shared/stores/addressStore";
+
+/** Месяцев в искровой линии. */
+const SPARK_MONTHS = 6;
+
+/** Ключи последних N календарных месяцев («YYYY-MM»), текущий — последний. */
+function lastMonthKeys(count: number): string[] {
+  const keys: string[] = [];
+  const now = new Date();
+  for (let i = count - 1; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    keys.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`);
+  }
+  return keys;
+}
+
+/**
+ * Искровая линия только из реальных данных: сколько заказов, созданных
+ * в каждый из последних месяцев, сейчас находится в статусах группы.
+ * Никакой выдуманной динамики — при пустых данных линия просто тихая.
+ */
+function monthlyCounts(
+  orders: { createdAt: string; status: string }[],
+  keys: string[],
+  statuses: string[] | null,
+): number[] {
+  return keys.map((key) =>
+    orders.filter(
+      (o) =>
+        (!statuses || statuses.includes(o.status)) &&
+        o.createdAt.slice(0, 7) === key,
+    ).length,
+  );
+}
 
 const ProfilePage = observer(function ProfilePage() {
   const navigate = useNavigate();
@@ -58,33 +92,35 @@ const ProfilePage = observer(function ProfilePage() {
   const awaiting = ordersStore.awaitingCount;
   const shipping = ordersStore.shippingCount;
   const received = ordersStore.receivedCount;
+  // Ключи месяцев пересчитываются дёшево — прямо в рендере.
+  const monthKeys = lastMonthKeys(SPARK_MONTHS);
   const orderTiles = [
     {
-      icon: <FiPackage size={20} />,
       label: "Заказы",
       value: ordersStore.orders.length,
-      tint: "#111111",
+      accent: "#8e5cf7",
+      statuses: null,
       tab: "all",
     },
     {
-      icon: <FiClock size={20} />,
       label: "Ожидают",
       value: awaiting,
-      tint: "#f5a623",
+      accent: "#f5a623",
+      statuses: AWAITING_STATUSES,
       tab: "awaiting",
     },
     {
-      icon: <FiTruck size={20} />,
       label: "В пути",
       value: shipping,
-      tint: "#007aff",
+      accent: "#007aff",
+      statuses: SHIPPING_STATUSES,
       tab: "shipping",
     },
     {
-      icon: <FiCheck size={20} />,
       label: "Получены",
       value: received,
-      tint: "#34c759",
+      accent: "#34c759",
+      statuses: RECEIVED_STATUSES,
       tab: "received",
     },
   ];
@@ -258,23 +294,50 @@ const ProfilePage = observer(function ProfilePage() {
         </div>
 
         <div className={styles.orderRow}>
-          {orderTiles.map((t) => (
-            <button
-              key={t.label}
-              className={styles.orderTile}
-              onClick={() => navigate(`/orders?tab=${t.tab}`)}
-            >
-              <span className={styles.orderIcon} style={{ background: t.tint }}>
-                {t.icon}
-              </span>
-              {dataLoading ? (
-                <Skeleton width={26} height={16} radius={4} />
-              ) : (
-                <span className={styles.orderValue}>{t.value}</span>
-              )}
-              <span className={styles.orderLabel}>{t.label}</span>
-            </button>
-          ))}
+          {orderTiles.map((t) => {
+            const spark = monthlyCounts(
+              ordersStore.orders,
+              monthKeys,
+              t.statuses,
+            );
+            const sparkMax = Math.max(...spark, 1);
+            return (
+              <button
+                key={t.label}
+                className={styles.orderTile}
+                style={{ "--tile-accent": t.accent } as React.CSSProperties}
+                onClick={() => navigate(`/orders?tab=${t.tab}`)}
+              >
+                {dataLoading ? (
+                  <Skeleton width={44} height={24} radius={6} />
+                ) : (
+                  <span className={styles.orderValue}>{t.value}</span>
+                )}
+                <span className={styles.orderLabel}>
+                  <span className={styles.orderDot} aria-hidden />
+                  {t.label}
+                </span>
+                {/* Искровая: место зарезервировано всегда — без прыжков
+                    высоты при загрузке. */}
+                <span className={styles.orderSpark} aria-hidden="true">
+                  {!dataLoading &&
+                    spark.map((count, i) =>
+                      count > 0 ? (
+                        <span
+                          key={i}
+                          className={styles.sparkBar}
+                          style={{
+                            height: `${Math.max(9, (count / sparkMax) * 100)}%`,
+                          }}
+                        />
+                      ) : (
+                        <span key={i} className={styles.sparkTrack} />
+                      ),
+                    )}
+                </span>
+              </button>
+            );
+          })}
         </div>
 
         <div className={styles.balanceWrap}>
