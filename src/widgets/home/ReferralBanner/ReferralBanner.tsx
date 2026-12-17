@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import Skeleton from "@shared/ui/Skeleton";
-import bannerImg from "./banner.jpg";
+import bannerImg from "./banner.png";
 import styles from "./ReferralBanner.module.scss";
 
 type ImgState = "loading" | "ok" | "error";
