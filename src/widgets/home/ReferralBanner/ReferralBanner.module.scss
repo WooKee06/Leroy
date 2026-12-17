@@ -1,16 +1,20 @@
 @use "../../../app/styles/variables" as *;
 
-/* ── Промобаннер рефералки: лавандово-фиолетовая семья, конверты по бокам ──
+/* ── Промобаннер рефералки: лавандово-фиолетовая семья, конверты-ассеты ────
+   Вся поверхность — ссылка на /referrals (без отдельной кнопки).
    Тёмная тема — базовая (дефолт приложения), светлая переопределяется ниже. */
 
 .banner {
   position: relative;
+  display: block;
   overflow: hidden;
   margin-top: $space-md;
-  padding: 22px 16px 18px;
+  padding: 24px 16px 20px;
   border-radius: $radius-xl;
   text-align: center;
   color: #f2f0fa;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 
   /* Глубокая графитово-фиолетовая поверхность — самостоятельный дизайн,
      не инверсия светлой. */
@@ -24,10 +28,16 @@
     0 8px 24px rgba(0, 0, 0, 0.24),
     inset 0 1px 0 rgba(255, 255, 255, 0.05);
 
-  /* Переменные иллюстрации — тема красит конверты. */
-  --env-body: #342d58;
-  --env-stroke: rgba(203, 195, 244, 0.55);
-  --env-shade: rgba(203, 195, 244, 0.16);
+  /* Доступность кликабельной поверхности: видимый только с клавиатуры. */
+  &:focus-visible {
+    outline: 2px solid rgba(203, 195, 244, 0.8);
+    outline-offset: 2px;
+  }
+
+  &:active {
+    transform: scale(0.985);
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  }
 }
 
 .blobA,
@@ -61,26 +71,27 @@
   );
 }
 
+/* Конверты — готовый глянцевый ассет: свой объём уже «запечён»,
+   CSS только позиционирует и масштабирует. */
 .envLeft,
 .envRight {
   position: absolute;
   pointer-events: none;
+  user-select: none;
 }
 
 .envLeft {
-  width: 86px;
-  left: -16px;
-  bottom: -8px;
-  transform: rotate(-10deg);
-  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.35));
+  width: 92px;
+  left: -14px;
+  bottom: -10px;
+  transform: rotate(-9deg);
 }
 
 .envRight {
-  width: 58px;
-  right: -12px;
-  top: -6px;
-  transform: rotate(8deg);
-  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.3));
+  width: 60px;
+  right: -10px;
+  top: -8px;
+  transform: rotate(7deg);
 }
 
 .content {
@@ -90,7 +101,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
 }
 
 .title {
@@ -107,50 +118,46 @@
   color: rgba(242, 240, 250, 0.72);
 }
 
-.cta {
+/* Срок акции — маленькая пилюля под описанием: заполняет место
+   бывшей кнопки и закрывает композицию. */
+.deadline {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  min-height: 44px;
-  padding: 0 22px;
-  margin-top: 3px;
+  gap: 5px;
+  margin-top: 4px;
+  padding: 4px 11px;
   border-radius: $radius-pill;
-  background: #cfc7f5;
-  color: #241f45;
-  font-size: 14px;
-  font-weight: 700;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
-  -webkit-tap-highlight-color: transparent;
-
-  &:active {
-    transform: scale(0.96);
-  }
-}
-
-.deadline {
   font-size: 11px;
-  font-weight: 600;
-  color: rgba(242, 240, 250, 0.55);
+  font-weight: 700;
+  background: rgba(139, 124, 224, 0.16);
+  color: rgba(203, 195, 244, 0.95);
+
+  &::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: rgba(203, 195, 244, 0.9);
+  }
 }
 
 /* ── Мобильная ширина: конверты меньше и глубже за краем,
       контент уже — иллюстрации не пересекаются с текстом. ── */
 @media (max-width: 480px) {
   .banner {
-    padding: 22px 44px 18px;
+    padding: 20px 44px 16px;
   }
 
   .envLeft {
-    width: 50px;
+    width: 54px;
     left: -12px;
-    bottom: -4px;
+    bottom: -6px;
   }
 
   .envRight {
-    width: 38px;
+    width: 40px;
     right: -10px;
-    top: -4px;
+    top: -5px;
   }
 
   .content {
@@ -180,17 +187,9 @@
       0 8px 24px rgba(84, 74, 176, 0.16),
       inset 0 1px 0 rgba(255, 255, 255, 0.8);
 
-    --env-body: #ffffff;
-    --env-stroke: rgba(84, 74, 176, 0.4);
-    --env-shade: rgba(84, 74, 176, 0.14);
-  }
-
-  .envLeft {
-    filter: drop-shadow(0 10px 16px rgba(84, 74, 176, 0.28));
-  }
-
-  .envRight {
-    filter: drop-shadow(0 8px 14px rgba(84, 74, 176, 0.24));
+    &:focus-visible {
+      outline-color: rgba(88, 78, 203, 0.7);
+    }
   }
 
   .title {
@@ -201,13 +200,12 @@
     color: rgba(36, 31, 69, 0.72);
   }
 
-  .cta {
-    background: #584ecb;
-    color: #ffffff;
-    box-shadow: 0 6px 16px rgba(88, 78, 203, 0.32);
-  }
-
   .deadline {
-    color: rgba(36, 31, 69, 0.5);
+    background: rgba(88, 78, 203, 0.1);
+    color: #584ecb;
+
+    &::before {
+      background: #584ecb;
+    }
   }
 }
