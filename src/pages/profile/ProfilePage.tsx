@@ -15,6 +15,7 @@ import {
   FiUsers,
 } from "react-icons/fi";
 import { accountStore } from "@shared/stores/accountStore";
+import { REFERRAL_PROMO_UNTIL } from "@shared/lib/referralCode";
 import { favoritesStore } from "@shared/stores/favoritesStore";
 import { catalogStore } from "@shared/stores/catalogStore";
 import {
@@ -174,6 +175,8 @@ const ProfilePage = observer(function ProfilePage() {
       icon: React.ReactNode;
       label: string;
       desc: string;
+      /** Срок акции — маленькая строка под описанием. */
+      deadline?: string;
       path: string;
     };
   }[] = [
@@ -266,6 +269,7 @@ const ProfilePage = observer(function ProfilePage() {
         icon: <FiUsers size={20} />,
         label: "Приглашай друзей",
         desc: "200 ₽ за первый заказ друга",
+        deadline: `Акция до ${REFERRAL_PROMO_UNTIL}`,
         path: "/referrals",
       },
     },
@@ -461,6 +465,11 @@ const ProfilePage = observer(function ProfilePage() {
                     <span className={styles.promoDesc}>
                       {section.promo.desc}
                     </span>
+                    {section.promo.deadline && (
+                      <span className={styles.promoDeadline}>
+                        {section.promo.deadline}
+                      </span>
+                    )}
                   </span>
                   <FiChevronRight
                     size={18}

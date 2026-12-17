@@ -15,6 +15,7 @@ import type { WalletTransactionDto } from "@shared/api/models";
 import { leroyApi } from "@shared/api/leroyApi";
 import { accountStore } from "@shared/stores/accountStore";
 import { referralsStore } from "@shared/stores/referralsStore";
+import { REFERRAL_PROMO_UNTIL } from "@shared/lib/referralCode";
 import {
   getReceiptEmail,
   isValidReceiptEmail,
@@ -330,7 +331,7 @@ const BalancePage = observer(function BalancePage() {
                 {(referralsStore.pending.minOrderForFixed ?? 1500).toLocaleString(
                   "ru-RU",
                 )}{" "}
-                ₽
+                ₽ · акция до {REFERRAL_PROMO_UNTIL}
               </span>
             </div>
           </div>

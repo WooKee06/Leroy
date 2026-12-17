@@ -13,6 +13,9 @@
 
 const REF_KEY = "leroy_ref_code";
 
+/** Акция ограничена по сроку — единая дата для всех поверхностей. */
+export const REFERRAL_PROMO_UNTIL = "10 января";
+
 export function captureRefFromUrl(): string | null {
   try {
     const url = new URL(window.location.href);

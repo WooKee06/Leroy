@@ -450,6 +450,14 @@
   text-overflow: ellipsis;
 }
 
+/* Срок акции — тише описания, но заметно. */
+.promoDeadline {
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.6);
+}
+
 .recs {
   margin-top: $space-3xl;
 

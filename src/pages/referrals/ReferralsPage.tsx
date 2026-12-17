@@ -14,6 +14,7 @@ import PageHeader from "@shared/ui/PageHeader";
 import Skeleton from "@shared/ui/Skeleton";
 import { trackAnalytics } from "@shared/lib/analytics";
 import { formatMoney, formatDate } from "@shared/lib/admin";
+import { REFERRAL_PROMO_UNTIL } from "@shared/lib/referralCode";
 import styles from "./ReferralsPage.module.scss";
 
 const STATUS_LABELS: Record<string, string> = {
@@ -45,7 +46,7 @@ function ReferralsPageInner() {
 
   const handleShare = () => {
     const url = `https://t.me/share/url?url=${encodeURIComponent(referralsStore.botLink)}&text=${encodeURIComponent(
-      "Заходи на Avelon Marketplace — маркетплейс одежды прямо в Telegram. По моей ссылке получишь 200 ₽ бонуса на первый заказ от 1500 ₽!",
+      `Заходи на Avelon Marketplace — маркетплейс одежды прямо в Telegram. По моей ссылке получишь 200 ₽ бонуса на первый заказ от 1500 ₽! Акция до ${REFERRAL_PROMO_UNTIL}.`,
     )}`;
     window.open(url, "_blank", "noopener,noreferrer");
     trackAnalytics([{ type: "product_view", metadata: { action: "referral_share" } }]);
@@ -76,7 +77,8 @@ function ReferralsPageInner() {
             другу на первый заказ от 1 500 ₽
           </p>
           <p className={styles.promoNote}>
-            Бонусы тратятся на покупки и не выводятся
+            Акция действует до {REFERRAL_PROMO_UNTIL}. Бонусы тратятся на
+            покупки и не выводятся.
           </p>
         </section>
 
