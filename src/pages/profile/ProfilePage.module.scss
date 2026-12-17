@@ -169,7 +169,7 @@
   justify-content: space-between;
   gap: 8px;
   width: 100%;
-  min-height: 28px;
+  min-height: 34px;
   margin-top: 10px;
 }
 
@@ -195,6 +195,73 @@
   display: block;
   flex-shrink: 0;
   margin-left: auto;
+}
+
+/* Линия рисуется слева направо при появлении данных (pathLength=1). */
+.sparkLine {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: spark-draw 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Заливка проявляется, когда линия почти дорисована. */
+.sparkArea {
+  opacity: 0;
+  animation: spark-fade 0.35s ease-out 0.3s forwards;
+}
+
+/* «Дыхание» точки актуального месяца — тихий бесконечный пульс. */
+.sparkPulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spark-pulse 2.2s ease-out infinite;
+}
+
+@keyframes spark-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes spark-fade {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes spark-pulse {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.5;
+  }
+
+  70% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+/* Reduced motion: всё видно сразу, без анимаций. */
+@media (prefers-reduced-motion: reduce) {
+  .sparkLine {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  .sparkArea {
+    animation: none;
+    opacity: 1;
+  }
+
+  .sparkPulse {
+    animation: none;
+    opacity: 0;
+  }
 }
 
 /* Светлая тема: карточки чисто белые, от белого фона отделяются

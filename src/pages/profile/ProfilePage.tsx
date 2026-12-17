@@ -35,9 +35,9 @@ import { addressStore } from "@/shared/stores/addressStore";
 const SPARK_MONTHS = 6;
 
 /** Геометрия мини-графика (SVG). */
-const SPARK_W = 72;
-const SPARK_H = 28;
-const SPARK_PAD = 3;
+const SPARK_W = 76;
+const SPARK_H = 34;
+const SPARK_PAD = 4;
 
 /** Ключи последних N календарных месяцев («YYYY-MM»), текущий — последний. */
 function lastMonthKeys(count: number): string[] {
@@ -78,7 +78,8 @@ function sparkPoints(counts: number[]): Array<{ x: number; y: number }> {
   }));
 }
 
-/** Плавная кривая через точки: Catmull-Rom → кубические Безье. */
+/** Плавная кривая через точки: Catmull-Rom → кубические Безье.
+ *  Делитель 5 (вместо каноничного 6) — чуть пружинистее изгибы. */
 function smoothPath(pts: Array<{ x: number; y: number }>): string {
   if (pts.length < 2) return "";
   let d = `M ${pts[0].x.toFixed(2)} ${pts[0].y.toFixed(2)}`;
@@ -87,10 +88,10 @@ function smoothPath(pts: Array<{ x: number; y: number }>): string {
     const p1 = pts[i];
     const p2 = pts[i + 1];
     const p3 = pts[i + 2] ?? p2;
-    const c1x = p1.x + (p2.x - p0.x) / 6;
-    const c1y = p1.y + (p2.y - p0.y) / 6;
-    const c2x = p2.x - (p3.x - p1.x) / 6;
-    const c2y = p2.y - (p3.y - p1.y) / 6;
+    const c1x = p1.x + (p2.x - p0.x) / 5;
+    const c1y = p1.y + (p2.y - p0.y) / 5;
+    const c2x = p2.x - (p3.x - p1.x) / 5;
+    const c2y = p2.y - (p3.y - p1.y) / 5;
     d += ` C ${c1x.toFixed(2)} ${c1y.toFixed(2)}, ${c2x.toFixed(2)} ${c2y.toFixed(2)}, ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
   }
   return d;
@@ -395,25 +396,34 @@ const ProfilePage = observer(function ProfilePage() {
                     >
                       <defs>
                         <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor={t.accent} stopOpacity="0.22" />
+                          <stop offset="0%" stopColor={t.accent} stopOpacity="0.24" />
                           <stop offset="100%" stopColor={t.accent} stopOpacity="0" />
                         </linearGradient>
                       </defs>
-                      <path d={area} fill={`url(#${gradId})`} />
+                      <path
+                        d={area}
+                        className={styles.sparkArea}
+                        fill={`url(#${gradId})`}
+                      />
                       <path
                         d={line}
+                        className={styles.sparkLine}
+                        pathLength={1}
                         fill="none"
                         stroke={t.accent}
-                        strokeWidth="1.75"
+                        strokeWidth="2"
                         strokeLinecap="round"
                         strokeLinejoin="round"
                       />
+                      {/* «Дышащая» точка актуального месяца — живой конец линии. */}
                       <circle
+                        className={styles.sparkPulse}
                         cx={last.x}
                         cy={last.y}
-                        r="2.5"
+                        r="3"
                         fill={t.accent}
                       />
+                      <circle cx={last.x} cy={last.y} r="3" fill={t.accent} />
                     </svg>
                   )}
                 </span>
