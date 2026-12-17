@@ -2,6 +2,8 @@ import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { observer } from "mobx-react-lite";
 import {
+  FiArrowDownRight,
+  FiArrowUpRight,
   FiChevronRight,
   FiCreditCard,
   FiGift,
@@ -32,6 +34,11 @@ import { addressStore } from "@/shared/stores/addressStore";
 /** Месяцев в искровой линии. */
 const SPARK_MONTHS = 6;
 
+/** Геометрия мини-графика (SVG). */
+const SPARK_W = 72;
+const SPARK_H = 28;
+const SPARK_PAD = 3;
+
 /** Ключи последних N календарных месяцев («YYYY-MM»), текущий — последний. */
 function lastMonthKeys(count: number): string[] {
   const keys: string[] = [];
@@ -60,6 +67,33 @@ function monthlyCounts(
         o.createdAt.slice(0, 7) === key,
     ).length,
   );
+}
+
+/** Счётчики → точки кривой: слева направо, нули лежат у основания. */
+function sparkPoints(counts: number[]): Array<{ x: number; y: number }> {
+  const max = Math.max(...counts, 1);
+  return counts.map((c, i) => ({
+    x: (i / (counts.length - 1)) * SPARK_W,
+    y: SPARK_H - SPARK_PAD - (c / max) * (SPARK_H - SPARK_PAD * 2),
+  }));
+}
+
+/** Плавная кривая через точки: Catmull-Rom → кубические Безье. */
+function smoothPath(pts: Array<{ x: number; y: number }>): string {
+  if (pts.length < 2) return "";
+  let d = `M ${pts[0].x.toFixed(2)} ${pts[0].y.toFixed(2)}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] ?? pts[i];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[i + 2] ?? p2;
+    const c1x = p1.x + (p2.x - p0.x) / 6;
+    const c1y = p1.y + (p2.y - p0.y) / 6;
+    const c2x = p2.x - (p3.x - p1.x) / 6;
+    const c2y = p2.y - (p3.y - p1.y) / 6;
+    d += ` C ${c1x.toFixed(2)} ${c1y.toFixed(2)}, ${c2x.toFixed(2)} ${c2y.toFixed(2)}, ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
+  }
+  return d;
 }
 
 const ProfilePage = observer(function ProfilePage() {
@@ -300,7 +334,21 @@ const ProfilePage = observer(function ProfilePage() {
               monthKeys,
               t.statuses,
             );
-            const sparkMax = Math.max(...spark, 1);
+            const pts = sparkPoints(spark);
+            const line = smoothPath(pts);
+            const last = pts[pts.length - 1];
+            const area = `${line} L ${SPARK_W} ${SPARK_H} L 0 ${SPARK_H} Z`;
+            const gradId = `og-spark-${t.tab}`;
+
+            // Тренд — только из реальных данных: текущий месяц против
+            // предыдущего. Нет базы для сравнения — не показываем ничего.
+            const cur = spark[spark.length - 1];
+            const prev = spark[spark.length - 2] ?? 0;
+            const trendPct =
+              prev > 0 && cur !== prev
+                ? Math.round(((cur - prev) / prev) * 100)
+                : null;
+
             return (
               <button
                 key={t.label}
@@ -317,23 +365,57 @@ const ProfilePage = observer(function ProfilePage() {
                   <span className={styles.orderDot} aria-hidden />
                   {t.label}
                 </span>
-                {/* Искровая: место зарезервировано всегда — без прыжков
-                    высоты при загрузке. */}
-                <span className={styles.orderSpark} aria-hidden="true">
-                  {!dataLoading &&
-                    spark.map((count, i) =>
-                      count > 0 ? (
-                        <span
-                          key={i}
-                          className={styles.sparkBar}
-                          style={{
-                            height: `${Math.max(9, (count / sparkMax) * 100)}%`,
-                          }}
-                        />
+                {/* Низ карточки: слева честный тренд (если есть база),
+                    справа плавная искровая. Высота зарезервирована —
+                    без прыжков при загрузке. */}
+                <span className={styles.orderFooter}>
+                  {!dataLoading && trendPct !== null && (
+                    <span
+                      className={`${styles.orderTrend} ${
+                        trendPct > 0 ? styles.trendUp : styles.trendDown
+                      }`}
+                    >
+                      {trendPct > 0 ? (
+                        <FiArrowUpRight size={12} />
                       ) : (
-                        <span key={i} className={styles.sparkTrack} />
-                      ),
-                    )}
+                        <FiArrowDownRight size={12} />
+                      )}
+                      {trendPct > 0 ? "+" : "−"}
+                      {Math.abs(trendPct)}%
+                    </span>
+                  )}
+                  {!dataLoading && (
+                    <svg
+                      className={styles.orderSpark}
+                      viewBox={`0 0 ${SPARK_W} ${SPARK_H}`}
+                      width={SPARK_W}
+                      height={SPARK_H}
+                      aria-hidden="true"
+                      focusable="false"
+                    >
+                      <defs>
+                        <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor={t.accent} stopOpacity="0.22" />
+                          <stop offset="100%" stopColor={t.accent} stopOpacity="0" />
+                        </linearGradient>
+                      </defs>
+                      <path d={area} fill={`url(#${gradId})`} />
+                      <path
+                        d={line}
+                        fill="none"
+                        stroke={t.accent}
+                        strokeWidth="1.75"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                      <circle
+                        cx={last.x}
+                        cy={last.y}
+                        r="2.5"
+                        fill={t.accent}
+                      />
+                    </svg>
+                  )}
                 </span>
               </button>
             );
