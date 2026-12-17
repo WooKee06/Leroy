@@ -1,6 +1,6 @@
 @use "../../../app/styles/variables" as *;
 
-/* ── Промобаннер рефералки: лавандово-фиолетовая семья, конверты-ассеты ────
+/* ── Промобаннер рефералки: лавандово-фиолетовая семья, крупные конверты ───
    Вся поверхность — ссылка на /referrals (без отдельной кнопки).
    Тёмная тема — базовая (дефолт приложения), светлая переопределяется ниже. */
 
@@ -9,7 +9,7 @@
   display: block;
   overflow: hidden;
   margin-top: $space-md;
-  padding: 24px 16px 20px;
+  padding: 26px 16px 22px;
   border-radius: $radius-xl;
   text-align: center;
   color: #f2f0fa;
@@ -48,8 +48,8 @@
 }
 
 .blobA {
-  width: 190px;
-  height: 190px;
+  width: 200px;
+  height: 200px;
   top: -110px;
   right: -60px;
   background: radial-gradient(
@@ -60,8 +60,8 @@
 }
 
 .blobB {
-  width: 150px;
-  height: 150px;
+  width: 160px;
+  height: 160px;
   bottom: -90px;
   left: -50px;
   background: radial-gradient(
@@ -71,8 +71,8 @@
   );
 }
 
-/* Конверты — готовый глянцевый ассет: свой объём уже «запечён»,
-   CSS только позиционирует и масштабирует. */
+/* Конверты — заметная часть композиции: крупные, «влетают» из углов
+   и обрезаются скруглениями баннера. Свой глянец уже в ассете. */
 .envLeft,
 .envRight {
   position: absolute;
@@ -81,17 +81,17 @@
 }
 
 .envLeft {
-  width: 92px;
-  left: -14px;
-  bottom: -10px;
-  transform: rotate(-9deg);
+  width: 250px;
+  left: -75px;
+  bottom: -55px;
+  transform: rotate(-11deg);
 }
 
 .envRight {
-  width: 60px;
-  right: -10px;
-  top: -8px;
-  transform: rotate(7deg);
+  width: 165px;
+  right: -50px;
+  top: -45px;
+  transform: rotate(9deg);
 }
 
 .content {
@@ -118,50 +118,29 @@
   color: rgba(242, 240, 250, 0.72);
 }
 
-/* Срок акции — маленькая пилюля под описанием: заполняет место
-   бывшей кнопки и закрывает композицию. */
-.deadline {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  margin-top: 4px;
-  padding: 4px 11px;
-  border-radius: $radius-pill;
-  font-size: 11px;
-  font-weight: 700;
-  background: rgba(139, 124, 224, 0.16);
-  color: rgba(203, 195, 244, 0.95);
-
-  &::before {
-    content: "";
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: rgba(203, 195, 244, 0.9);
-  }
-}
-
-/* ── Мобильная ширина: конверты меньше и глубже за краем,
-      контент уже — иллюстрации не пересекаются с текстом. ── */
+/* ── Мобильная ширина: конверты остаются крупными, но глубже
+      за краем — текст не перекрывается. ── */
 @media (max-width: 480px) {
   .banner {
-    padding: 20px 44px 16px;
+    padding: 22px 56px 18px;
   }
 
   .envLeft {
-    width: 54px;
-    left: -12px;
-    bottom: -6px;
+    width: 135px;
+    left: -88px;
+    bottom: -32px;
+    transform: rotate(-9deg);
   }
 
   .envRight {
-    width: 40px;
-    right: -10px;
-    top: -5px;
+    width: 105px;
+    right: -58px;
+    top: -26px;
+    transform: rotate(8deg);
   }
 
   .content {
-    max-width: 230px;
+    max-width: 210px;
   }
 
   .title {
@@ -170,6 +149,23 @@
 
   .subtitle {
     font-size: 12.5px;
+  }
+}
+
+/* Совсем узкие экраны (320–360px): конверты уходят ещё глубже. */
+@media (max-width: 360px) {
+  .envLeft {
+    left: -98px;
+    bottom: -36px;
+  }
+
+  .envRight {
+    right: -68px;
+    top: -30px;
+  }
+
+  .content {
+    max-width: 200px;
   }
 }
 
@@ -198,14 +194,5 @@
 
   .subtitle {
     color: rgba(36, 31, 69, 0.72);
-  }
-
-  .deadline {
-    background: rgba(88, 78, 203, 0.1);
-    color: #584ecb;
-
-    &::before {
-      background: #584ecb;
-    }
   }
 }
