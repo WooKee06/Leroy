@@ -86,7 +86,9 @@ export function applyProductFilters(
     );
   }
   if (filters.sizes.length > 0) {
-    list = list.filter((p) => p.sizes?.some((s) => filters.sizes.includes(s)));
+    list = list.filter((p) =>
+      p.sizes?.some((s) => filters.sizes.includes(s.name)),
+    );
   }
 
   const minRating = filters.minRating;
@@ -117,7 +119,7 @@ export function collectColors(
 
 export function collectSizes(products: Product[]): string[] {
   const set = new Set<string>();
-  products.forEach((p) => p.sizes?.forEach((s) => set.add(s)));
+  products.forEach((p) => p.sizes?.forEach((s) => set.add(s.name)));
   return [...set].sort((a, b) => a.localeCompare(b, "ru", { numeric: true }));
 }
 

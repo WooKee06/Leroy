@@ -189,17 +189,26 @@ const QuickViewBody = observer(function QuickViewBody({
 
           {product.sizes && (
             <div className={styles.sizes}>
-              {product.sizes.map((size) => (
-                <button
-                  key={size}
-                  className={
-                    selectedSize === size ? styles.sizeActive : styles.size
-                  }
-                  onClick={() => setSelectedSize(size)}
-                >
-                  {size}
-                </button>
-              ))}
+              {product.sizes.map((size) => {
+                const active = selectedSize === size.name;
+                return (
+                  <button
+                    key={size.name}
+                    className={
+                      active
+                        ? styles.sizeActive
+                        : size.available
+                          ? styles.size
+                          : styles.sizeUnavailable
+                    }
+                    onClick={() => size.available && setSelectedSize(size.name)}
+                    disabled={!size.available}
+                    title={size.available ? undefined : "Нет в наличии"}
+                  >
+                    {size.name}
+                  </button>
+                );
+              })}
             </div>
           )}
         </div>

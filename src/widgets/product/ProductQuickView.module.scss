@@ -210,6 +210,14 @@
   color: $text-primary;
 }
 
+/* Размер без остатка: виден, но не выбирается. */
+.sizeUnavailable {
+  background: transparent;
+  color: $text-secondary;
+  opacity: 0.45;
+  cursor: default;
+}
+
 .sizeActive {
   background: var(--inverted);
   color: var(--inverted-fg);

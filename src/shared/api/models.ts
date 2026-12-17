@@ -1,3 +1,9 @@
+export interface ProductSize {
+  name: string;
+  /** Есть ли остаток на этом размере — без него кнопка гасится. */
+  available: boolean;
+}
+
 export interface Product {
   id: string;
   name: string;
@@ -10,7 +16,7 @@ export interface Product {
   rating: number;
   reviewCount: number;
   description: string;
-  sizes?: string[];
+  sizes?: ProductSize[];
   colors?: { name: string; hex: string; image?: string }[];
   isNew?: boolean;
   isFeatured?: boolean;
@@ -364,7 +370,7 @@ export function mapProduct(
 
   const sizes = (product.variants ?? [])
     .filter((v) => v.type === "size")
-    .map((v) => v.value);
+    .map((v) => ({ name: v.value, available: (v.stock ?? 0) > 0 }));
   const colors = (product.variants ?? [])
     .filter((v) => v.type === "color")
     .map((v) => ({

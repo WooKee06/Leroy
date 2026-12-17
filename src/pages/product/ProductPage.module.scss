@@ -284,6 +284,15 @@
   color: var(--inverted-fg);
 }
 
+/* Размер без остатка: виден, но не выбирается — так покупатель видит
+   всю размерную сетку магазина. */
+.sizeUnavailable {
+  background: transparent;
+  color: $text-secondary;
+  opacity: 0.45;
+  cursor: default;
+}
+
 .tabs {
   position: relative;
   display: grid;

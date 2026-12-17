@@ -127,7 +127,10 @@ function ProductPage() {
 
   useEffect(() => {
     if (product) {
-      const size = selectedSize ?? product.sizes?.[0];
+      const size =
+        selectedSize ??
+        product.sizes?.find((s) => s.available)?.name ??
+        product.sizes?.[0]?.name;
       productBarStore.set(product, 1, size, selectedColor);
     }
   }, [product?.id, selectedSize, selectedColor]); // eslint-disable-line
@@ -281,15 +284,27 @@ function ProductPage() {
 
           {product.sizes && (
             <div className={styles.sizes}>
-              {product.sizes.map((size) => (
-                <button
-                  key={size}
-                  className={selectedSize === size ? styles.sizeActive : styles.sizeBtn}
-                  onClick={() => setSelectedSize(size)}
-                >
-                  {size}
-                </button>
-              ))}
+              {product.sizes.map((size) => {
+                const active = selectedSize === size.name;
+                return (
+                  <button
+                    key={size.name}
+                    className={
+                      active
+                        ? styles.sizeActive
+                        : size.available
+                          ? styles.sizeBtn
+                          : styles.sizeUnavailable
+                    }
+                    onClick={() => size.available && setSelectedSize(size.name)}
+                    disabled={!size.available}
+                    title={size.available ? undefined : "Нет в наличии"}
+                    aria-disabled={!size.available}
+                  >
+                    {size.name}
+                  </button>
+                );
+              })}
             </div>
           )}
 
