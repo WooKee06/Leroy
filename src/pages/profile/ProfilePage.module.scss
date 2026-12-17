@@ -385,13 +385,13 @@
   text-align: left;
   color: #ffffff;
   background: linear-gradient(
-    140deg,
-    #5b4df0 0%,
-    #8e5cf7 52%,
-    #a970f5 100%
+    135deg,
+    #1d2145 0%,
+    #34386e 55%,
+    #565bb0 100%
   );
   box-shadow:
-    0 6px 20px rgba(110, 84, 240, 0.26),
+    0 6px 20px rgba(44, 52, 120, 0.3),
     inset 0 1px 0 rgba(255, 255, 255, 0.22);
   @include glass.press(0.98);
 }
@@ -418,7 +418,8 @@
   width: 44px;
   height: 44px;
   flex-shrink: 0;
-  border-radius: 50%;
+  /* Скруглённый квадрат — как у иконок остальных пунктов меню. */
+  border-radius: 14px;
   display: grid;
   place-items: center;
   color: #ffffff;

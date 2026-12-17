@@ -95,6 +95,8 @@ const BalancePage = observer(function BalancePage() {
   useEffect(() => {
     let alive = true;
     void accountStore.loadWallet(true);
+    // Плашка реферального бонуса: без этого вызова баннер не показывается.
+    void referralsStore.loadPending();
 
     (async () => {
       try {

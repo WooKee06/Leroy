@@ -12,13 +12,13 @@
   padding: $space-2xl;
   color: #ffffff;
   background: linear-gradient(
-    140deg,
-    #5b4df0 0%,
-    #8e5cf7 52%,
-    #a970f5 100%
+    135deg,
+    #1d2145 0%,
+    #34386e 55%,
+    #565bb0 100%
   );
   box-shadow:
-    0 6px 24px rgba(110, 84, 240, 0.28),
+    0 6px 24px rgba(44, 52, 120, 0.32),
     inset 0 1px 0 rgba(255, 255, 255, 0.22);
   @include glass.entrance;
 }
@@ -115,7 +115,8 @@
   margin-top: $space-md;
   padding: $space-md $space-lg;
   border-radius: $radius-md;
-  background: var(--tint-purple);
+  /* Тинт семейства индиго (#565bb0). */
+  background: rgba(86, 91, 176, 0.16);
 }
 
 .code {
@@ -124,7 +125,7 @@
   letter-spacing: 0.22em;
   line-height: 1;
   text-align: center;
-  color: #a88bff;
+  color: #8b93dd;
 }
 
 .linkActions {
@@ -428,8 +429,8 @@
   place-items: center;
   margin-bottom: $space-sm;
   color: #ffffff;
-  background: linear-gradient(140deg, #5b4df0 0%, #8e5cf7 100%);
-  box-shadow: 0 6px 18px rgba(110, 84, 240, 0.35);
+  background: linear-gradient(140deg, #1d2145 0%, #565bb0 100%);
+  box-shadow: 0 6px 18px rgba(44, 52, 120, 0.38);
 }
 
 .emptyTitle {
@@ -449,7 +450,11 @@
 
 :global([data-theme="light"]) {
   .code {
-    color: #7b3ff2;
+    color: #3f4690;
+  }
+
+  .codeWrap {
+    background: rgba(86, 91, 176, 0.12);
   }
 
   .btnCopied {
