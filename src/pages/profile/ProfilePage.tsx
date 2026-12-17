@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { observer } from "mobx-react-lite";
 import {
   FiArrowDownRight,
-  FiArrowRight,
   FiArrowUpRight,
   FiChevronRight,
   FiCreditCard,
@@ -14,9 +13,7 @@ import {
   FiShield,
   FiShoppingBag,
 } from "react-icons/fi";
-import { EnvelopeSvg } from "@shared/ui/ReferralArt";
 import { accountStore } from "@shared/stores/accountStore";
-import { REFERRAL_PROMO_UNTIL } from "@shared/lib/referralCode";
 import { favoritesStore } from "@shared/stores/favoritesStore";
 import { catalogStore } from "@shared/stores/catalogStore";
 import {
@@ -172,13 +169,6 @@ const ProfilePage = observer(function ProfilePage() {
       desc?: React.ReactNode;
       path?: string;
     }[];
-    promo?: {
-      label: string;
-      desc: string;
-      /** Срок акции — маленькая строка под описанием. */
-      deadline?: string;
-      path: string;
-    };
   }[] = [
     {
       title: "Магазин",
@@ -264,15 +254,6 @@ const ProfilePage = observer(function ProfilePage() {
       ],
     },
     {
-      title: "Друзья",
-      promo: {
-        label: "Приглашай друзей",
-        desc: "200 ₽ за первый заказ друга",
-        deadline: `Акция до ${REFERRAL_PROMO_UNTIL}`,
-        path: "/referrals",
-      },
-    },
-    {
       title: "Прочее",
       items: [
         {
@@ -284,7 +265,7 @@ const ProfilePage = observer(function ProfilePage() {
         },
       ],
     },
-  ].filter((section) => (section.items?.length ?? 0) > 0 || section.promo);
+  ].filter((section) => (section.items?.length ?? 0) > 0);
 
   return (
     <div className={`page-wrapper ${styles.page}`}>
@@ -447,60 +428,31 @@ const ProfilePage = observer(function ProfilePage() {
               style={{ animationDelay: `${0.04 * i}s` }}
             >
               <h3 className={styles.menuSectionTitle}>{section.title}</h3>
-              {section.promo ? (
-                <button
-                  type="button"
-                  className={styles.promoCard}
-                  onClick={() => navigate(section.promo!.path)}
-                >
-                  <span className={styles.promoGlow} aria-hidden />
-                  <span className={styles.promoEnv} aria-hidden>
-                    <EnvelopeSvg />
-                  </span>
-                  <span className={styles.promoText}>
-                    <span className={styles.promoLabel}>
-                      {section.promo.label}
-                    </span>
-                    <span className={styles.promoDesc}>
-                      {section.promo.desc}
-                    </span>
-                    {section.promo.deadline && (
-                      <span className={styles.promoDeadline}>
-                        {section.promo.deadline}
-                      </span>
-                    )}
-                  </span>
-                  <span className={styles.promoGo} aria-hidden>
-                    <FiArrowRight size={15} />
-                  </span>
-                </button>
-              ) : (
-                <div className={styles.menuCard}>
-                  {section.items?.map((m) => (
-                    <button
-                      key={m.label}
-                      className={styles.menuItem}
-                      onClick={() => m.path && navigate(m.path)}
+              <div className={styles.menuCard}>
+                {section.items?.map((m) => (
+                  <button
+                    key={m.label}
+                    className={styles.menuItem}
+                    onClick={() => m.path && navigate(m.path)}
+                  >
+                    <span
+                      className={styles.menuIcon}
+                      style={{ background: m.iconBg, color: m.iconColor }}
                     >
-                      <span
-                        className={styles.menuIcon}
-                        style={{ background: m.iconBg, color: m.iconColor }}
-                      >
-                        {m.icon}
-                      </span>
-                      <span className={styles.menuText}>
-                        <span className={styles.menuLabel}>{m.label}</span>
-                        {m.desc && <span className={styles.menuDesc}>{m.desc}</span>}
-                      </span>
-                      <FiChevronRight
-                        size={18}
-                        className={styles.menuChevron}
-                        color="#C7C7CC"
-                      />
-                    </button>
-                  ))}
-                </div>
-              )}
+                      {m.icon}
+                    </span>
+                    <span className={styles.menuText}>
+                      <span className={styles.menuLabel}>{m.label}</span>
+                      {m.desc && <span className={styles.menuDesc}>{m.desc}</span>}
+                    </span>
+                    <FiChevronRight
+                      size={18}
+                      className={styles.menuChevron}
+                      color="#C7C7CC"
+                    />
+                  </button>
+                ))}
+              </div>
             </div>
           ))}
         </div>
