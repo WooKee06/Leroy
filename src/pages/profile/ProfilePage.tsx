@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { observer } from "mobx-react-lite";
 import {
   FiArrowDownRight,
+  FiArrowRight,
   FiArrowUpRight,
   FiChevronRight,
   FiCreditCard,
@@ -12,8 +13,8 @@ import {
   FiSettings,
   FiShield,
   FiShoppingBag,
-  FiUsers,
 } from "react-icons/fi";
+import { EnvelopeSvg } from "@shared/ui/ReferralArt";
 import { accountStore } from "@shared/stores/accountStore";
 import { REFERRAL_PROMO_UNTIL } from "@shared/lib/referralCode";
 import { favoritesStore } from "@shared/stores/favoritesStore";
@@ -172,7 +173,6 @@ const ProfilePage = observer(function ProfilePage() {
       path?: string;
     }[];
     promo?: {
-      icon: React.ReactNode;
       label: string;
       desc: string;
       /** Срок акции — маленькая строка под описанием. */
@@ -266,7 +266,6 @@ const ProfilePage = observer(function ProfilePage() {
     {
       title: "Друзья",
       promo: {
-        icon: <FiUsers size={20} />,
         label: "Приглашай друзей",
         desc: "200 ₽ за первый заказ друга",
         deadline: `Акция до ${REFERRAL_PROMO_UNTIL}`,
@@ -455,8 +454,8 @@ const ProfilePage = observer(function ProfilePage() {
                   onClick={() => navigate(section.promo!.path)}
                 >
                   <span className={styles.promoGlow} aria-hidden />
-                  <span className={styles.promoIcon}>
-                    {section.promo.icon}
+                  <span className={styles.promoEnv} aria-hidden>
+                    <EnvelopeSvg />
                   </span>
                   <span className={styles.promoText}>
                     <span className={styles.promoLabel}>
@@ -471,11 +470,9 @@ const ProfilePage = observer(function ProfilePage() {
                       </span>
                     )}
                   </span>
-                  <FiChevronRight
-                    size={18}
-                    className={styles.menuChevron}
-                    color="rgba(255, 255, 255, 0.9)"
-                  />
+                  <span className={styles.promoGo} aria-hidden>
+                    <FiArrowRight size={15} />
+                  </span>
                 </button>
               ) : (
                 <div className={styles.menuCard}>

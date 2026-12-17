@@ -1,0 +1,213 @@
+@use "../../../app/styles/variables" as *;
+
+/* ── Промобаннер рефералки: лавандово-фиолетовая семья, конверты по бокам ──
+   Тёмная тема — базовая (дефолт приложения), светлая переопределяется ниже. */
+
+.banner {
+  position: relative;
+  overflow: hidden;
+  margin-top: $space-md;
+  padding: 22px 16px 18px;
+  border-radius: $radius-xl;
+  text-align: center;
+  color: #f2f0fa;
+
+  /* Глубокая графитово-фиолетовая поверхность — самостоятельный дизайн,
+     не инверсия светлой. */
+  background: linear-gradient(
+    115deg,
+    #221e33 0%,
+    #282140 55%,
+    #322855 100%
+  );
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+
+  /* Переменные иллюстрации — тема красит конверты. */
+  --env-body: #342d58;
+  --env-stroke: rgba(203, 195, 244, 0.55);
+  --env-shade: rgba(203, 195, 244, 0.16);
+}
+
+.blobA,
+.blobB {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 50%;
+}
+
+.blobA {
+  width: 190px;
+  height: 190px;
+  top: -110px;
+  right: -60px;
+  background: radial-gradient(
+    closest-side,
+    rgba(139, 124, 224, 0.22),
+    transparent
+  );
+}
+
+.blobB {
+  width: 150px;
+  height: 150px;
+  bottom: -90px;
+  left: -50px;
+  background: radial-gradient(
+    closest-side,
+    rgba(139, 124, 224, 0.16),
+    transparent
+  );
+}
+
+.envLeft,
+.envRight {
+  position: absolute;
+  pointer-events: none;
+}
+
+.envLeft {
+  width: 86px;
+  left: -16px;
+  bottom: -8px;
+  transform: rotate(-10deg);
+  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.35));
+}
+
+.envRight {
+  width: 58px;
+  right: -12px;
+  top: -6px;
+  transform: rotate(8deg);
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.3));
+}
+
+.content {
+  position: relative;
+  max-width: 360px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.title {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+  line-height: 1.2;
+  color: #f2f0fa;
+}
+
+.subtitle {
+  font-size: 13px;
+  line-height: 1.45;
+  color: rgba(242, 240, 250, 0.72);
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 22px;
+  margin-top: 3px;
+  border-radius: $radius-pill;
+  background: #cfc7f5;
+  color: #241f45;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  -webkit-tap-highlight-color: transparent;
+
+  &:active {
+    transform: scale(0.96);
+  }
+}
+
+.deadline {
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(242, 240, 250, 0.55);
+}
+
+/* ── Мобильная ширина: конверты меньше и глубже за краем,
+      контент уже — иллюстрации не пересекаются с текстом. ── */
+@media (max-width: 480px) {
+  .banner {
+    padding: 22px 44px 18px;
+  }
+
+  .envLeft {
+    width: 50px;
+    left: -12px;
+    bottom: -4px;
+  }
+
+  .envRight {
+    width: 38px;
+    right: -10px;
+    top: -4px;
+  }
+
+  .content {
+    max-width: 230px;
+  }
+
+  .title {
+    font-size: 17px;
+  }
+
+  .subtitle {
+    font-size: 12.5px;
+  }
+}
+
+/* ── Светлая тема: белый → лавандовый, тёмная типографика ── */
+:global([data-theme="light"]) {
+  .banner {
+    color: #241f45;
+    background: linear-gradient(
+      115deg,
+      #ffffff 0%,
+      #efecfb 48%,
+      #e0d9f6 100%
+    );
+    box-shadow:
+      0 8px 24px rgba(84, 74, 176, 0.16),
+      inset 0 1px 0 rgba(255, 255, 255, 0.8);
+
+    --env-body: #ffffff;
+    --env-stroke: rgba(84, 74, 176, 0.4);
+    --env-shade: rgba(84, 74, 176, 0.14);
+  }
+
+  .envLeft {
+    filter: drop-shadow(0 10px 16px rgba(84, 74, 176, 0.28));
+  }
+
+  .envRight {
+    filter: drop-shadow(0 8px 14px rgba(84, 74, 176, 0.24));
+  }
+
+  .title {
+    color: #241f45;
+  }
+
+  .subtitle {
+    color: rgba(36, 31, 69, 0.72);
+  }
+
+  .cta {
+    background: #584ecb;
+    color: #ffffff;
+    box-shadow: 0 6px 16px rgba(88, 78, 203, 0.32);
+  }
+
+  .deadline {
+    color: rgba(36, 31, 69, 0.5);
+  }
+}

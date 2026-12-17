@@ -369,9 +369,9 @@
   opacity: 0.9;
 }
 
-// ── Промо-ряд «Приглашай друзей» ───────────────────────────────────────────
-// Тот же бренд-градиент, что на странице рефералки: визуальный мост
-// между профилем и промо-страницей. Одинаков в обеих темах.
+/* ── Промо «Приглашай друзей» — мини-баннер в семье главного ──────────────
+   Лавандово-фиолетовая поверхность + конверт-иллюстрация + круглая
+   кнопка-стрелка: специальная возможность, а не пункт настроек. */
 
 .promoCard {
   position: relative;
@@ -380,19 +380,24 @@
   display: flex;
   align-items: center;
   gap: $space-md;
-  padding: $space-lg $space-lg;
+  padding: $space-lg;
   border-radius: $radius-xl;
   text-align: left;
-  color: #ffffff;
+  color: #f2f0fa;
   background: linear-gradient(
-    135deg,
-    #1d2145 0%,
-    #34386e 55%,
-    #565bb0 100%
+    115deg,
+    #282140 0%,
+    #322855 70%,
+    #3d2f6b 100%
   );
   box-shadow:
-    0 6px 20px rgba(44, 52, 120, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    0 6px 18px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+  --env-body: #3a3164;
+  --env-stroke: rgba(203, 195, 244, 0.6);
+  --env-shade: rgba(203, 195, 244, 0.16);
+
   @include glass.press(0.98);
 }
 
@@ -402,28 +407,23 @@
   pointer-events: none;
   background:
     radial-gradient(
-      56% 70% at 88% 10%,
-      rgba(255, 255, 255, 0.18),
-      transparent 60%
+      56% 70% at 88% 8%,
+      rgba(139, 124, 224, 0.24),
+      transparent 62%
     ),
     radial-gradient(
-      50% 62% at 96% 100%,
-      rgba(52, 199, 89, 0.28),
-      transparent 62%
+      44% 56% at 4% 100%,
+      rgba(139, 124, 224, 0.14),
+      transparent 60%
     );
 }
 
-.promoIcon {
+.promoEnv {
   position: relative;
-  width: 44px;
-  height: 44px;
+  width: 52px;
   flex-shrink: 0;
-  /* Скруглённый квадрат — как у иконок остальных пунктов меню. */
-  border-radius: 14px;
-  display: grid;
-  place-items: center;
-  color: #ffffff;
-  @include glass.glass-over-color(10px);
+  transform: rotate(-7deg);
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.3));
 }
 
 .promoText {
@@ -438,13 +438,13 @@
 .promoLabel {
   font-size: 15px;
   font-weight: 700;
-  color: #ffffff;
+  color: #f2f0fa;
 }
 
 .promoDesc {
   font-size: 12px;
   line-height: 1.35;
-  color: rgba(255, 255, 255, 0.82);
+  color: rgba(242, 240, 250, 0.8);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -455,7 +455,62 @@
   margin-top: 2px;
   font-size: 11px;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(203, 195, 244, 0.75);
+}
+
+/* Круглая кнопка-стрелка — явный индикатор перехода. */
+.promoGo {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #cfc7f5;
+  color: #241f45;
+}
+
+/* ── Светлая тема: белый → лаванда, тёмный текст, фиолетовая кнопка ── */
+:global([data-theme="light"]) {
+  .promoCard {
+    color: #241f45;
+    background: linear-gradient(
+      115deg,
+      #f6f4fd 0%,
+      #ece7fa 60%,
+      #ded5f4 100%
+    );
+    box-shadow:
+      0 6px 18px rgba(84, 74, 176, 0.16),
+      inset 0 1px 0 rgba(255, 255, 255, 0.85);
+
+    --env-body: #ffffff;
+    --env-stroke: rgba(84, 74, 176, 0.42);
+    --env-shade: rgba(84, 74, 176, 0.14);
+  }
+
+  .promoEnv {
+    filter: drop-shadow(0 8px 12px rgba(84, 74, 176, 0.26));
+  }
+
+  .promoLabel {
+    color: #241f45;
+  }
+
+  .promoDesc {
+    color: rgba(36, 31, 69, 0.72);
+  }
+
+  .promoDeadline {
+    color: rgba(88, 78, 203, 0.85);
+  }
+
+  .promoGo {
+    background: #584ecb;
+    color: #ffffff;
+    box-shadow: 0 4px 10px rgba(88, 78, 203, 0.3);
+  }
 }
 
 .recs {

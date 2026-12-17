@@ -11,6 +11,7 @@ import { ProductGridSkeleton } from "@shared/ui/ProductSkeletons";
 import HeroSection from "@widgets/home/HeroSection/HeroSection";
 
 import BalanceCard from "@widgets/home/BalanceCard/BalanceCard";
+import ReferralBanner from "@widgets/home/ReferralBanner/ReferralBanner";
 
 import FeaturedProducts from "@widgets/home/FeaturedProducts/FeaturedProducts";
 import styles from "./HomePage.module.scss";
@@ -81,6 +82,7 @@ function HomePage() {
 
         {/* <QuickActions /> */}
         <BalanceCard />
+        <ReferralBanner />
       </PageContainer>
       <PageContainer>
         <div className={styles.productsHeader}>
