@@ -38,7 +38,9 @@ function ReferralsPageInner() {
       await navigator.clipboard.writeText(referralsStore.webLink);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-      trackAnalytics([{ type: "product_view", metadata: { action: "referral_copy" } }]);
+      trackAnalytics([
+        { type: "product_view", metadata: { action: "referral_copy" } },
+      ]);
     } catch {
       // clipboard может быть недоступен в WebView
     }
@@ -49,7 +51,9 @@ function ReferralsPageInner() {
       `Заходи на Avelon Marketplace — маркетплейс одежды прямо в Telegram. По моей ссылке получишь 200 ₽ бонуса на первый заказ от 1500 ₽! Акция до ${REFERRAL_PROMO_UNTIL}.`,
     )}`;
     window.open(url, "_blank", "noopener,noreferrer");
-    trackAnalytics([{ type: "product_view", metadata: { action: "referral_share" } }]);
+    trackAnalytics([
+      { type: "product_view", metadata: { action: "referral_share" } },
+    ]);
   };
 
   const stats = referralsStore.stats;
@@ -71,7 +75,9 @@ function ReferralsPageInner() {
           <div className={styles.promoIcon}>
             <FiGift size={24} />
           </div>
-          <span className={styles.promoChip}>Тебе — 10% от заказа · до 300 ₽</span>
+          <span className={styles.promoChip}>
+            Тебе — 10% от заказа · до 300 ₽
+          </span>
           <p className={styles.promoValue}>200 ₽</p>
           <p className={styles.promoValueLabel}>
             другу на первый заказ от 1 500 ₽
@@ -177,9 +183,6 @@ function ReferralsPageInner() {
         {/* ── Пустое состояние ─────────────────────────────────────────── */}
         {rewards.items.length === 0 && !referralsStore.rewardsLoading && (
           <section className={styles.empty}>
-            <div className={styles.emptyIcon}>
-              <FiUsers size={26} />
-            </div>
             <p className={styles.emptyTitle}>Пока никого не пригласил</p>
             <p className={styles.emptyText}>
               Поделись ссылкой с друзьями — получишь 10% от их первого заказа
@@ -224,9 +227,7 @@ function RewardRow({
   return (
     <div className={`${styles.row} ${isLast ? styles.rowLast : ""}`}>
       <span
-        className={
-          isReferrer ? styles.rowIconReferrer : styles.rowIconReferred
-        }
+        className={isReferrer ? styles.rowIconReferrer : styles.rowIconReferred}
       >
         {isReferrer ? <FiUsers size={16} /> : <FiGift size={16} />}
       </span>
