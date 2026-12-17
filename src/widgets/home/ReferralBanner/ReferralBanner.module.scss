@@ -1,34 +1,25 @@
 @use "../../../app/styles/variables" as *;
 
-/* ── Промобаннер рефералки: готовый дизайн-ассет ──────────────────────────
-   Вся поверхность — ссылка на /referrals. Пока JPG грузится — скелетон
-   (место зарезервировано через aspect-ratio, без прыжков макета);
-   при ошибке загрузки показывается текстовая версия на градиенте.
-   Тёмная тема — базовая, светлая переопределяет фон фолбэка. */
+/* ── Промобаннер рефералки: просто картинка, без подложек и теней ───────────
+   Скругления режут ассет (overflow hidden); пока JPG не загрузился —
+   на его месте скелетон. Место зарезервировано aspect-ratio — без
+   прыжков макета. Вся поверхность — ссылка на /referrals. */
 
 .banner {
   position: relative;
   display: block;
   overflow: hidden;
-  /* Пропорции ассета сохраняются: на узких экранах — во всю ширину,
-     на широких — карточка по центру, без гигантской высоты. */
+  /* На узких экранах — во всю ширину, на широких — карточка по центру,
+     чтобы пропорция 2:1 не растягивалась в гигантскую полосу.
+     Пропорция на КОНТЕЙНЕРЕ: высота зарезервирована в любом состоянии —
+     картинка, скелетон загрузки, скелетон ошибки. */
   max-width: 560px;
   margin-top: $space-md;
   margin-inline: auto;
+  aspect-ratio: 1774 / 887;
   border-radius: $radius-xl;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-
-  /* Поверхность под скелетоном и текстовым фолбэком (тёмная тема). */
-  background: linear-gradient(
-    115deg,
-    #221e33 0%,
-    #282140 55%,
-    #322855 100%
-  );
-  box-shadow:
-    0 8px 24px rgba(0, 0, 0, 0.24),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05);
 
   /* Доступность кликабельной поверхности: видимый только с клавиатуры. */
   &:focus-visible {
@@ -45,9 +36,7 @@
 .img {
   display: block;
   width: 100%;
-  height: auto;
-  /* Место под картинку зарезервировано до загрузки — макет не прыгает. */
-  aspect-ratio: 1774 / 887;
+  height: 100%;
   user-select: none;
   -webkit-user-drag: none;
 }
@@ -55,57 +44,5 @@
 .imgSkeleton {
   position: absolute;
   inset: 0;
-}
-
-/* ── Текстовый фолбэк (только если картинка не загрузилась) ── */
-.content {
-  position: relative;
-  padding: 28px 20px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  text-align: center;
-  color: #f2f0fa;
-}
-
-.title {
-  font-size: 19px;
-  font-weight: 800;
-  letter-spacing: -0.4px;
-  line-height: 1.2;
-  color: #f2f0fa;
-}
-
-.subtitle {
-  font-size: 13px;
-  line-height: 1.45;
-  color: rgba(242, 240, 250, 0.72);
-}
-
-:global([data-theme="light"]) {
-  .banner {
-    background: linear-gradient(
-      115deg,
-      #ffffff 0%,
-      #efecfb 48%,
-      #e0d9f6 100%
-    );
-
-    &:focus-visible {
-      outline-color: rgba(88, 78, 203, 0.7);
-    }
-  }
-
-  .content {
-    color: #241f45;
-  }
-
-  .title {
-    color: #241f45;
-  }
-
-  .subtitle {
-    color: rgba(36, 31, 69, 0.72);
-  }
+  pointer-events: none;
 }
