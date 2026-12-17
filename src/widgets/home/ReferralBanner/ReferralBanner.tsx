@@ -39,11 +39,16 @@ export default function ReferralBanner() {
         loading="lazy"
       />
 
-      {/* Центральный текстовый слой — над конвертами */}
+      {/* Центральный текстовый слой — над конвертами.
+          <br class=br> бьёт строки на сбалансированные пары; пробелы
+          вокруг сохранены — на десктопе перенос скрыт и текст цельный. */}
       <div className={styles.content}>
-        <h2 className={styles.title}>Приглашай друзей и получай бонусы</h2>
+        <h2 className={styles.title}>
+          Приглашай друзей <br className={styles.br} /> и получай бонусы
+        </h2>
         <p className={styles.subtitle}>
-          За каждого приглашённого друга вы получите бонусы на баланс
+          За каждого приглашённого друга <br className={styles.br} /> вы
+          получите бонусы на баланс
         </p>
       </div>
     </Link>
