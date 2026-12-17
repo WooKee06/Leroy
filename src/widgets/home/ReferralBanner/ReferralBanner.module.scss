@@ -1,26 +1,25 @@
 @use "../../../app/styles/variables" as *;
 
-/* ── Промобаннер рефералки: лавандово-фиолетовая семья ─────────────────────
-   Вся поверхность — ссылка на /referrals (без отдельной кнопки).
-   Десктоп: чистая типографика (согласованный вариант).
-   Мобильный (≤480px): диагональная композиция из TARGET DESIGN —
-   конверт снизу слева + конверт сверху справа, текст поверх.
-   Тёмная тема — базовая, светлая переопределяется ниже. */
+/* ── Промобаннер рефералки: готовый дизайн-ассет ──────────────────────────
+   Вся поверхность — ссылка на /referrals. Пока JPG грузится — скелетон
+   (место зарезервировано через aspect-ratio, без прыжков макета);
+   при ошибке загрузки показывается текстовая версия на градиенте.
+   Тёмная тема — базовая, светлая переопределяет фон фолбэка. */
 
 .banner {
   position: relative;
   display: block;
   overflow: hidden;
+  /* Пропорции ассета сохраняются: на узких экранах — во всю ширину,
+     на широких — карточка по центру, без гигантской высоты. */
+  max-width: 560px;
   margin-top: $space-md;
-  padding: 26px 16px 22px;
+  margin-inline: auto;
   border-radius: $radius-xl;
-  text-align: center;
-  color: #f2f0fa;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 
-  /* Глубокая графитово-фиолетовая поверхность — самостоятельный дизайн,
-     не инверсия светлой. */
+  /* Поверхность под скелетоном и текстовым фолбэком (тёмная тема). */
   background: linear-gradient(
     115deg,
     #221e33 0%,
@@ -43,64 +42,31 @@
   }
 }
 
-.blobA,
-.blobB {
-  position: absolute;
-  pointer-events: none;
-  border-radius: 50%;
-}
-
-.blobA {
-  width: 200px;
-  height: 200px;
-  top: -110px;
-  right: -60px;
-  background: radial-gradient(
-    closest-side,
-    rgba(139, 124, 224, 0.22),
-    transparent
-  );
-}
-
-.blobB {
-  width: 160px;
-  height: 160px;
-  bottom: -90px;
-  left: -50px;
-  background: radial-gradient(
-    closest-side,
-    rgba(139, 124, 224, 0.16),
-    transparent
-  );
-}
-
-/* Конверты — независимые декоративные слои: не в потоке, клику не мешают.
-   На десктопе скрыты (согласованная чистая типографика). */
-.envLeft,
-.envRight {
-  position: absolute;
-  display: none;
-  pointer-events: none;
+.img {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* Место под картинку зарезервировано до загрузки — макет не прыгает. */
+  aspect-ratio: 1774 / 887;
   user-select: none;
-  object-fit: contain;
-  z-index: 0;
+  -webkit-user-drag: none;
 }
 
-/* Центральный текстовый слой — всегда над декорациями.
-   Мобильные переносы строк скрыты на десктопе — там текст льётся естественно. */
+.imgSkeleton {
+  position: absolute;
+  inset: 0;
+}
+
+/* ── Текстовый фолбэк (только если картинка не загрузилась) ── */
 .content {
   position: relative;
-  z-index: 1;
-  max-width: 360px;
-  margin: 0 auto;
+  padding: 28px 20px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 7px;
-}
-
-.br {
-  display: none;
+  gap: 8px;
+  text-align: center;
+  color: #f2f0fa;
 }
 
 .title {
@@ -117,98 +83,22 @@
   color: rgba(242, 240, 250, 0.72);
 }
 
-/* ── Мобильная композиция по TARGET (≤480px) ──────────────────────────────
-   Высокая сцена 300-336px, крупная типографика (24px, два принудительных
-   переноса), узкая колонка 74%, конверты 39/37% ширины прижаты к углам —
-   артворк виден практически целиком, текст в свободной полосе между ними. */
-@media (max-width: 480px) {
-  .banner {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    /* без горизонтального паддинга: колонка = честные 78% ширины
-       баннера (измеренные строки влезают с запасом) */
-    padding: 0;
-    min-height: clamp(300px, 84vw, 336px);
-  }
-
-  .envLeft,
-  .envRight {
-    display: block;
-  }
-
-  /* Левый конверт: нижняя левая четверть, наклон −10°. */
-  .envLeft {
-    width: 39%;
-    left: -1.5%;
-    bottom: -3%;
-    transform: rotate(-10deg);
-  }
-
-  /* Правый конверт: верхняя правая четверть, встречный наклон +10°. */
-  .envRight {
-    width: 37%;
-    right: -1.5%;
-    top: -2.5%;
-    transform: rotate(10deg);
-  }
-
-  /* Переносы строк из формулировки ТЗ — только на мобильном. */
-  .br {
-    display: inline;
-  }
-
-  /* Центральный текст: колонка 78% (измерено: заголовок 24px = 223px,
-      описание 15px = 238px — обе строки влезают с запасом), лёгкий
-      сдвиг вниз — в свободную полосу между диагональными конвертами. */
-  .content {
-    width: 78%;
-    max-width: 78%;
-    transform: translateY(3px);
-    gap: 6px;
-  }
-
-  .title {
-    font-size: 24px;
-    font-weight: 700;
-    line-height: 1.4;
-  }
-
-  .subtitle {
-    font-size: 15px;
-    line-height: 1.4;
-  }
-}
-
-/* Совсем узкие экраны (≤330px): та же композиция, типографика
-   под фактическую ширину строк (заголовок 195px, описание 207px). */
-@media (max-width: 330px) {
-  .title {
-    font-size: 21px;
-  }
-
-  .subtitle {
-    font-size: 13px;
-  }
-}
-
-/* ── Светлая тема: белый → лавандовый, тёмная типографика ── */
 :global([data-theme="light"]) {
   .banner {
-    color: #241f45;
     background: linear-gradient(
       115deg,
       #ffffff 0%,
       #efecfb 48%,
       #e0d9f6 100%
     );
-    box-shadow:
-      0 8px 24px rgba(84, 74, 176, 0.16),
-      inset 0 1px 0 rgba(255, 255, 255, 0.8);
 
     &:focus-visible {
       outline-color: rgba(88, 78, 203, 0.7);
     }
+  }
+
+  .content {
+    color: #241f45;
   }
 
   .title {
