@@ -118,29 +118,35 @@
   color: rgba(242, 240, 250, 0.72);
 }
 
-/* ── Мобильная ширина: конверты остаются крупными, но глубже
-      за краем — текст не перекрывается. ── */
+/* ── Мобильная композиция — отдельная, а не уменьшенный десктоп:
+      текст смещён вверх, конверты занимают нижние углы и видны
+      почти целиком (~75% площади), масштаб плавно едет по vw. ── */
 @media (max-width: 480px) {
   .banner {
-    padding: 22px 56px 18px;
+    /* padding-bottom резервирует нижнюю полосу под конверты
+       с запасом над их верхними краями (~8px) */
+    padding: 20px 16px clamp(72px, 19vw, 84px);
   }
 
   .envLeft {
-    width: 135px;
-    left: -88px;
-    bottom: -32px;
-    transform: rotate(-9deg);
+    width: clamp(96px, 27vw, 118px);
+    left: -3vw;
+    bottom: -3vw;
+    transform: rotate(-8deg);
   }
 
   .envRight {
-    width: 105px;
-    right: -58px;
-    top: -26px;
-    transform: rotate(8deg);
+    /* базовое правило держит top: сбрасываем — на мобильном
+       конверт уходит в нижний угол */
+    top: auto;
+    width: clamp(78px, 22vw, 98px);
+    right: -2.5vw;
+    bottom: -3vw;
+    transform: rotate(7deg);
   }
 
   .content {
-    max-width: 210px;
+    max-width: 250px;
   }
 
   .title {
@@ -149,23 +155,6 @@
 
   .subtitle {
     font-size: 12.5px;
-  }
-}
-
-/* Совсем узкие экраны (320–360px): конверты уходят ещё глубже. */
-@media (max-width: 360px) {
-  .envLeft {
-    left: -98px;
-    bottom: -36px;
-  }
-
-  .envRight {
-    right: -68px;
-    top: -30px;
-  }
-
-  .content {
-    max-width: 200px;
   }
 }
 
