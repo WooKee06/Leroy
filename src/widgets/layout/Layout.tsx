@@ -67,7 +67,7 @@ export default function Layout() {
           <nav className={styles.desktopFooterLinks} aria-label="Ссылки">
             <Link className={styles.desktopFooterLink} to="/offer">Оферта</Link>
             <Link className={styles.desktopFooterLink} to="/requisites">Реквизиты</Link>
-            <a className={styles.desktopFooterLink} href="https://t.me/leroy_marketplace_bot" target="_blank" rel="noreferrer">Telegram</a>
+            <a className={styles.desktopFooterLink} href="https://t.me/avelon_marketplace_bot" target="_blank" rel="noreferrer">Telegram</a>
           </nav>
         </div>
       </footer>
