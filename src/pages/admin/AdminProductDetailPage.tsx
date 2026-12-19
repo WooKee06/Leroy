@@ -141,6 +141,20 @@ function AdminProductDetailPage() {
               <p className={styles.description}>
                 {product.description || "Описание отсутствует"}
               </p>
+              {/* Характеристики, заполненные продавцом: админ видит
+                  ровно то, что уйдёт на витрину. */}
+              {(product.attributes ?? []).length > 0 && (
+                <div className={styles.attrs}>
+                  {(product.attributes ?? []).map((attr) => (
+                    <div key={attr.name} className={styles.attrRow}>
+                      <span className={styles.attrName}>{attr.name}</span>
+                      <span className={styles.attrValue}>
+                        {attr.value || "—"}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
               <DetailGrid>
                 <DetailItem label="Цена">{formatMoney(product.price)}</DetailItem>
                 <DetailItem label="Остаток">{product.stock ?? 0} шт.</DetailItem>
