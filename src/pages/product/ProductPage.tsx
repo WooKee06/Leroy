@@ -357,56 +357,25 @@ function ProductPage() {
   );
 }
 
-const SPECS_BY_CATEGORY: Record<string, [string, string][]> = {
-  clothing: [
-    ["Состав", "Хлопок 95%, эластан 5%"],
-    ["Страна", "Россия"],
-    ["Уход", "Машинная стирка при 30°"],
-    ["Фасон", "Прямой"],
-  ],
-  shoes: [
-    ["Материал верха", "Натуральная кожа"],
-    ["Подошва", "Каучук"],
-    ["Размерная сетка", "36–45"],
-    ["Сезон", "Всесезонный"],
-  ],
-  electronics: [
-    ["Гарантия", "12 месяцев"],
-    ["Страна", "Китай"],
-    ["Питание", "Аккумулятор"],
-    ["Разъём", "USB-C"],
-  ],
-  beauty: [
-    ["Объём", "50 мл"],
-    ["Срок годности", "36 месяцев"],
-    ["Страна", "Франция"],
-  ],
-  home: [
-    ["Материал", "Натуральное дерево"],
-    ["Страна", "Россия"],
-  ],
-  accessories: [
-    ["Материал", "Нержавеющая сталь"],
-    ["Страна", "Италия"],
-  ],
-  default: [
-    ["Страна", "Россия"],
-    ["Гарантия", "6 месяцев"],
-  ],
-};
-
+/**
+ * Характеристики товара — только реальные данные: то, что заполнил
+ * продавец (product.attributes), плюс выбранные цвет/размер и служебные
+ * строки. Никаких захардкоженных «Материал: Нержавеющая сталь».
+ */
 function buildSpecs(
   product: Product,
   color?: string,
   size?: string,
 ): [string, string][] {
-  const base = SPECS_BY_CATEGORY[product.category] ?? SPECS_BY_CATEGORY.default;
   const options: [string, string][] = [];
   if (color) options.push(["Цвет", color]);
   if (size) options.push(["Размер", size]);
+  const attributes = (product.attributes ?? [])
+    .filter((a) => a.name?.trim())
+    .map((a) => [a.name, a.value?.trim() || "—"] as [string, string]);
   return [
     ...options,
-    ...base,
+    ...attributes,
     ["Продавец", product.seller.name],
     ["Реализация", "В наличии"],
     ["Возврат", "14 дней"],

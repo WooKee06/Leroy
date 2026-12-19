@@ -506,6 +506,7 @@ export const leroyApi = {
     stock?: number;
     oldPrice?: number;
     tags?: string[];
+    attributes?: Array<{ name: string; value: string }>;
     variants?: Array<{
       type: "size" | "color";
       value: string;
@@ -532,6 +533,7 @@ export const leroyApi = {
       stock?: number;
       oldPrice?: number;
       tags?: string[];
+      attributes?: Array<{ name: string; value: string }>;
       variants?: Array<{
         type: "size" | "color";
         value: string;

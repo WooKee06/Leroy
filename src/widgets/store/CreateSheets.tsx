@@ -481,6 +481,33 @@ function ProductForm({
     initialProduct ? String(initialProduct.stock ?? "") : "",
   );
   const [tags, setTags] = useState((initialProduct?.tags ?? []).join(", "));
+  // Характеристики: базовые поля выбранной категории + любые свои.
+  const [attrs, setAttrs] = useState<Array<{ name: string; value: string }>>(
+    () =>
+      (initialProduct?.attributes ?? []).map((a) => ({
+        name: a.name,
+        value: a.value,
+      })),
+  );
+
+  // При выборе категории добавляем её базовые поля (если их ещё нет),
+  // чтобы блок характеристик не был пустым. Зависимость — сама категория:
+  // сработает и при выборе, и если каталог догрузился позже клика.
+  const selectedCategory = catalogStore.categories.find(
+    (c) => c.id === categoryId,
+  );
+  useEffect(() => {
+    const base: string[] = selectedCategory?.baseAttributes ?? [];
+    if (base.length === 0) return;
+    setAttrs((prev) => {
+      const known = new Set(prev.map((a) => a.name.trim().toLowerCase()));
+      const missing = base
+        .map((n) => n.trim())
+        .filter((n) => n && !known.has(n.toLowerCase()));
+      if (missing.length === 0) return prev;
+      return [...prev, ...missing.map((name) => ({ name, value: "" }))];
+    });
+  }, [selectedCategory]);
   const [weightG, setWeightG] = useState(
     initialProduct ? String(initialProduct.weightG ?? "") : "",
   );
@@ -572,6 +599,20 @@ function ProductForm({
     return Number.isFinite(n) && n >= 0 ? n : undefined;
   };
 
+  const setAttr = (index: number, patch: { name?: string; value?: string }) => {
+    setAttrs((prev) =>
+      prev.map((a, i) => (i === index ? { ...a, ...patch } : a)),
+    );
+  };
+
+  const removeAttr = (index: number) => {
+    setAttrs((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const addAttr = () => {
+    setAttrs((prev) => [...prev, { name: "", value: "" }]);
+  };
+
   const parseNumberOrUndefined = (value: string): number | undefined => {
     const n = Number(value.trim());
     return Number.isFinite(n) && n > 0 ? n : undefined;
@@ -615,6 +656,21 @@ function ProductForm({
           .split(",")
           .map((t) => t.trim())
           .filter(Boolean),
+        attributes:
+          attrs
+            .map((a) => ({
+              name: a.name.trim().slice(0, 60),
+              value: a.value.trim().slice(0, 300),
+            }))
+            .filter((a) => a.name)
+            .length > 0
+            ? attrs
+                .map((a) => ({
+                  name: a.name.trim().slice(0, 60),
+                  value: a.value.trim().slice(0, 300),
+                }))
+                .filter((a) => a.name)
+            : undefined,
         variants: variants.length
           ? variants
               .filter((v) => v.value.trim())
@@ -759,6 +815,47 @@ function ProductForm({
                   placeholder="new, sale"
                 />
               </label>
+            </div>
+
+            {/* ── Характеристики: базовые поля категории + свои ── */}
+            <div className={styles.field}>
+              <span className={styles.fieldLabel}>Характеристики</span>
+              <div className={styles.attrs}>
+                {attrs.map((attr, index) => (
+                  <div key={index} className={styles.attrRow}>
+                    <input
+                      className={`${styles.input} ${styles.attrName}`}
+                      value={attr.name}
+                      onChange={(e) => setAttr(index, { name: e.target.value })}
+                      placeholder="Название (Цвет…)"
+                      maxLength={60}
+                    />
+                    <input
+                      className={`${styles.input} ${styles.attrValue}`}
+                      value={attr.value}
+                      onChange={(e) => setAttr(index, { value: e.target.value })}
+                      placeholder="Значение"
+                      maxLength={300}
+                    />
+                    <button
+                      type="button"
+                      className={styles.attrRemove}
+                      onClick={() => removeAttr(index)}
+                      aria-label="Удалить характеристику"
+                    >
+                      <FiX size={16} />
+                    </button>
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  className={styles.attrAdd}
+                  onClick={addAttr}
+                >
+                  <FiPlus size={15} />
+                  Добавить характеристику
+                </button>
+              </div>
             </div>
 
             <div className={styles.field}>
@@ -955,6 +1052,10 @@ function ProductForm({
   );
 }
 
+/* Категории приезжают из mobx-стора — форма обязана быть observer,
+   иначе чипы категорий не отрисуются при поздней загрузке каталога. */
+const ObservedProductForm = observer(ProductForm);
+
 export const ProductFormSheet = observer(function ProductFormSheet({
   open,
   onClose,
@@ -971,7 +1072,7 @@ export const ProductFormSheet = observer(function ProductFormSheet({
       zIndex={100}
     >
       {open && (
-        <ProductForm
+        <ObservedProductForm
           key={mode === "edit" ? `edit-${initialProduct?.id}` : "create"}
           onClose={onClose}
           onDone={onDone}

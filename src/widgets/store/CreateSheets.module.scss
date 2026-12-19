@@ -528,3 +528,57 @@
     text-decoration: underline;
   }
 }
+
+/* ── Характеристики товара: базовые поля категории + свои ───────────────── */
+.attrs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.attrRow {
+  display: grid;
+  grid-template-columns: 2fr 3fr 40px;
+  gap: 8px;
+  align-items: center;
+}
+
+.attrName {
+  font-weight: 600;
+}
+
+.attrValue {
+  min-width: 0;
+}
+
+.attrRemove {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: $radius-md;
+  color: $text-secondary;
+  transition: background 0.15s ease, color 0.15s ease;
+
+  &:active {
+    background: var(--tint-red);
+    color: #ff3b30;
+  }
+}
+
+.attrAdd {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: $radius-md;
+  border: 1px dashed var(--color-border);
+  font-size: 13px;
+  font-weight: 600;
+  color: $text-secondary;
+  transition: background 0.15s ease;
+
+  &:active {
+    background: var(--bg-surface-secondary);
+  }
+}

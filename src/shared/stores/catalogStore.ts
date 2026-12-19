@@ -43,6 +43,7 @@ class CatalogStore {
           id: c.slug || c.id,
           name: c.name,
           icon: c.icon ?? '',
+          baseAttributes: c.baseAttributes ?? [],
         })).filter((c) => c.id !== 'all');
         this.categories.unshift({ id: 'all', name: 'Все', icon: 'discover' });
         this.stores = storePage.items

@@ -20,6 +20,8 @@ export interface Product {
   colors?: { name: string; hex: string; image?: string }[];
   isNew?: boolean;
   isFeatured?: boolean;
+  /** Характеристики, заполненные продавцом. */
+  attributes?: ProductAttribute[];
 }
 
 export interface Seller {
@@ -42,6 +44,14 @@ export interface Category {
   id: string;
   name: string;
   icon: string;
+  /** Базовые поля характеристик категории — подставляются в форму товара. */
+  baseAttributes?: string[];
+}
+
+/** Пара «имя — значение» характеристики товара (заполняет продавец). */
+export interface ProductAttribute {
+  name: string;
+  value: string;
 }
 
 export interface Review {
@@ -145,6 +155,8 @@ export interface CategoryDto {
   name: string;
   slug: string;
   icon?: string;
+  /** Базовые поля характеристик категории (цвет/производитель/страна...). */
+  baseAttributes?: string[];
 }
 
 /** Category with usage stats from GET /api/search/popular-categories. */
@@ -208,6 +220,8 @@ export interface ProductDto {
   reviewCount?: number;
   salesCount?: number;
   tags?: string[];
+  /** Характеристики: базовые поля категории + любые свои. */
+  attributes?: ProductAttribute[];
   variants?: ProductVariantDto[];
   /** Weight and dimensions used by delivery quotes. */
   weightG?: number;
@@ -396,6 +410,7 @@ export function mapProduct(
     rating: Number(product.rating ?? 0),
     reviewCount: product.reviewCount ?? 0,
     description: product.description ?? "",
+    attributes: product.attributes ?? [],
     sizes: sizes.length > 0 ? sizes : undefined,
     colors: colors.length > 0 ? colors : undefined,
     isNew: !!product.tags?.includes("new"),
