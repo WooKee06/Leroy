@@ -510,11 +510,20 @@ const Balance = ({ formatMoney, formatDate }: Props) => {
     } catch (e) {
       const msg = e instanceof Error ? e.message : "";
       if (/insufficient balance/i.test(msg)) {
-        setPayoutError("Недостаточно средств для выплаты. Проверьте доступный баланс.");
-      } else if (msg) {
-        setPayoutError(msg);
+        setPayoutError("Недостаточно средств на балансе");
+      } else if (/Insufficient.*Available/i.test(msg)) {
+        const available = msg.match(/Available:\s*([\d.]+)/)?.[1];
+        setPayoutError(
+          available
+            ? `Доступно только ${available} ₽`
+            : "Недостаточно средств на балансе",
+        );
+      } else if (/way.*not found|method.*not found/i.test(msg)) {
+        setPayoutError("Способ вывода не найден. Попробуйте привязать карту заново");
+      } else if (/legacy.*not configured/i.test(msg)) {
+        setPayoutError("Шлюз выплат временно недоступен. Попробуйте позже");
       } else {
-        setPayoutError("Не удалось запросить выплату");
+        setPayoutError("Не удалось запросить выплату. Попробуйте позже");
       }
     } finally {
       setPayoutLoading(false);

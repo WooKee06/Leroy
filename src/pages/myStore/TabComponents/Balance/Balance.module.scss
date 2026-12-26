@@ -107,17 +107,44 @@
 }
 
 .payoutError {
-  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
   font-size: 13px;
+  font-weight: 600;
   line-height: 1.4;
   color: #ff3b30;
+  background: rgba(255, 59, 48, 0.1);
+
+  &::before {
+    content: "⚠";
+    font-size: 14px;
+    flex-shrink: 0;
+  }
 }
 
 .payoutSuccess {
-  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
   font-size: 13px;
+  font-weight: 600;
   line-height: 1.4;
   color: #34c759;
+  color: #34c759;
+  background: rgba(52, 199, 89, 0.1);
+
+  &::before {
+    content: "✓";
+    font-size: 14px;
+    flex-shrink: 0;
+  }
 }
 .recentList {
   margin-top: 8px;
