@@ -642,6 +642,8 @@ export interface PayoutMethodDto {
   maskedNumber: string;
   isDefault: boolean;
   createdAt: string;
+  /** cps_ymAccount — идентификатор пользователя в ЮKassa. */
+  ymAccount?: string | null;
 }
 
 /** GET /seller/payout-methods: список + конфиг привязки (виджет ЮKassa). */

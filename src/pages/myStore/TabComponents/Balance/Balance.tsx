@@ -2,7 +2,7 @@ import { sellerStore } from "@/shared/stores/sellerStore";
 import styles from "./Balance.module.scss";
 import { FiCreditCard, FiDollarSign, FiEye, FiEyeOff, FiPlus, FiTrash2, FiX } from "react-icons/fi";
 import Skeleton from "@/shared/ui/Skeleton";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { observer } from "mobx-react-lite";
 import { leroyApi } from "@shared/api/leroyApi";
 import type {
@@ -11,8 +11,7 @@ import type {
   PayoutMethodType,
   WalletTransactionDto,
 } from "@shared/api/models";
-import type { PayoutWidgetResult } from "./PayoutCardWidget";
-import PayoutCardWidget from "./PayoutCardWidget";
+
 import { AnimatePresence, m } from "framer-motion";
 import walletAvelonImg from "./wallet-card-avelon.webp";
 import walletYooMoneyImg from "./wallet-card-yoomoney.webp";
@@ -103,38 +102,7 @@ const MethodsBlock = observer(() => {
     void sellerStore.loadPayoutMethods();
   }, []);
 
-  /** Привязка по токену из виджета: PAN на сервер не попадает вовсе. */
-  const bindFromWidget = useCallback(async (result: PayoutWidgetResult) => {
-    setSaving(true);
-    setFormError("");
-    try {
-      await sellerStore.addPayoutMethod({
-        type: "bank_card",
-        externalToken: result.payoutToken,
-        maskedLast4: result.last4,
-        holderName: holderRef.current.trim() || undefined,
-      });
-      setHolder("");
-      setFormOpen(false);
-    } catch (e) {
-      setFormError(
-        e instanceof Error && e.message ? e.message : "Не удалось привязать карту",
-      );
-    } finally {
-      setSaving(false);
-    }
-  }, []);
-
-  const onWidgetToken = useCallback(
-    (result: PayoutWidgetResult) => {
-      void bindFromWidget(result);
-    },
-    [bindFromWidget],
-  );
-
-  const onWidgetError = useCallback((message: string) => {
-    setFormError(message);
-  }, []);
+  /** Сброс формы (виджет заменён cardauth — кнопка на форме ведёт на ЮKassa). */
 
   const submit = async () => {
     const normalized = normalizeNumber(number, type);
@@ -328,27 +296,23 @@ const MethodsBlock = observer(() => {
           {useWidget ? (
             gatewayId ? (
               <div className={styles.formFields}>
-                <div className={styles.field}>
-                  <span className={styles.fieldLabel}>Имя держателя (необязательно)</span>
-                  <input
-                    className={styles.input}
-                    placeholder="IVAN IVANOV"
-                    value={holder}
-                    maxLength={64}
-                    autoComplete="cc-name"
-                    onChange={(e) => setHolder(formatHolder(e.target.value))}
-                  />
-                  <span className={styles.fieldHint}>Как указано на карте.</span>
-                </div>
                 <div className={styles.widgetWrap}>
                   <p className={styles.secureNote}>
-                    Номер карты вводится в защищённой форме ЮKassa. Мы не храним данные вашей карты.
+                    Данные карты и паспорта вводятся в защищённой форме ЮKassa —
+                    мы их не видим и не храним. После проверки ЮKassa вернёт вас
+                    обратно, и карта появится в списке.
                   </p>
-                  <PayoutCardWidget
-                    gatewayId={gatewayId}
-                    onToken={onWidgetToken}
-                    onError={onWidgetError}
-                  />
+                  <a
+                    className={styles.cardAuthLink}
+                    href={
+                      'https://yookassa.ru/cardauth' +
+                      '?url_success=' + encodeURIComponent('https://app.avelonstore.ru/payout-card/callback') +
+                      '&url_error=' + encodeURIComponent('https://app.avelonstore.ru/payout-card/callback') +
+                      '&identify=true'
+                    }
+                  >
+                    Привязать карту через ЮKassa
+                  </a>
                 </div>
               </div>
             ) : (

@@ -1,0 +1,65 @@
+@use "../../app/styles/variables" as *;
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: $space-3xl $space-xl;
+  border-radius: $radius-xl;
+  background: var(--bg-surface);
+  box-shadow: $shadow-soft;
+}
+
+.icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  margin-bottom: $space-lg;
+  background: var(--tint-blue);
+  color: #007aff;
+}
+
+.iconSuccess {
+  background: var(--tint-green);
+  color: #34c759;
+}
+
+.iconError {
+  background: var(--tint-red);
+  color: #ff3b30;
+}
+
+.title {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  color: $text-primary;
+  margin-bottom: $space-sm;
+}
+
+.text {
+  font-size: 14px;
+  line-height: 1.5;
+  color: $text-secondary;
+  max-width: 320px;
+  margin-bottom: $space-lg;
+}
+
+.btn {
+  min-height: 48px;
+  padding: 0 $space-3xl;
+  border-radius: $radius-pill;
+  background: var(--inverted);
+  color: var(--inverted-fg);
+  font-size: 14px;
+  font-weight: 600;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  -webkit-tap-highlight-color: transparent;
+
+  &:active {
+    transform: scale(0.96);
+  }
+}

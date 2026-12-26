@@ -290,7 +290,10 @@ export const leroyApi = {
     holderName?: string;
     /** PAN — только в dev/mock-режиме; в live используется токен виджета. */
     cardNumber?: string;
+    /** Синоним карты из формы cardauth ЮKassa. */
     externalToken?: string;
+    /** cps_ymAccount — идентификатор пользователя в ЮKassa (330 дней). */
+    ymAccount?: string;
     maskedLast4?: string;
     isDefault?: boolean;
   }): Promise<PayoutMethodDto> {

@@ -33,6 +33,7 @@ const pageLoaders = {
   balance: () => import('@pages/balance/BalancePage'),
   gifts: () => import('@pages/gifts/GiftsPage'),
   paymentMethods: () => import('@pages/paymentMethods/PaymentMethodsPage'),
+  payoutCardCallback: () => import('@pages/paymentMethods/PayoutCardCallback'),
   oferta: () => import('@pages/oferta/OfertaPage'),
   requisites: () => import('@pages/requisites/RequisitesPage'),
   adminLogin: () => import('@pages/admin/AdminLoginPage'),
@@ -71,6 +72,7 @@ const DiscoverPage = lazy(pageLoaders.discover);
 const BalancePage = lazy(pageLoaders.balance);
 const GiftsPage = lazy(pageLoaders.gifts);
 const PaymentMethodsPage = lazy(pageLoaders.paymentMethods);
+const PayoutCardCallback = lazy(pageLoaders.payoutCardCallback);
 const OfertaPage = lazy(pageLoaders.oferta);
 const RequisitesPage = lazy(pageLoaders.requisites);
 const AdminLoginPage = lazy(pageLoaders.adminLogin);
@@ -174,6 +176,7 @@ export default function App() {
             <Route path="/balance" element={<BalancePage />} />
             <Route path="/gifts" element={<GiftsPage />} />
             <Route path="/payment-methods" element={<PaymentMethodsPage />} />
+            <Route path="/payout-card/callback" element={<PayoutCardCallback />} />
             <Route path="/favorites" element={<FavoritesPage />} />
             <Route path="/orders" element={<OrdersPage />} />
             <Route path="/orders/:id" element={<OrderDetailPage />} />
