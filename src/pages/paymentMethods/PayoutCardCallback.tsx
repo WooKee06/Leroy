@@ -53,6 +53,9 @@ function PayoutCardCallbackInner() {
           isDefault: true,
         });
         setState("success");
+        // Автовозврат в магазин через полторы секунды — увидит «Карта
+        // привязана!» и не застрянет на промежуточной странице.
+        setTimeout(() => navigate("/my-store"), 1500);
       } catch (e) {
         setState("error");
         setError(
@@ -64,7 +67,7 @@ function PayoutCardCallbackInner() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleBack = () => navigate("/payment-methods");
+  const handleBack = () => navigate("/my-store");
 
   return (
     <div className="page-wrapper">
