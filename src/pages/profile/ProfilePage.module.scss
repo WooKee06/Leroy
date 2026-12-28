@@ -49,21 +49,52 @@
   text-overflow: ellipsis;
 }
 
-.stats {
+/* ── Слайдер статистики: горизонтальная лента со свайпом ────────────── */
+.statsSlider {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
   gap: $space-sm;
   margin-top: $space-2xl;
-  padding: $space-md 0;
-  border-top: 1px solid $color-divider;
-  border-bottom: 1px solid $color-divider;
+  padding: $space-sm 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Подсказка, что лента скроллится: затухание справа */
+  mask-image: linear-gradient(
+    90deg,
+    #000 0,
+    #000 calc(100% - 20px),
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    #000 0,
+    #000 calc(100% - 20px),
+    transparent 100%
+  );
 }
 
-.stat {
-  flex: 1;
-  min-width: 0;
-  text-align: center;
+.statCard {
+  flex-shrink: 0;
+  min-width: 88px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: $space-md $space-lg;
+  border-radius: $radius-md;
+  background: color-mix(in srgb, var(--bg-surface) 92%, transparent);
+  box-shadow: $shadow-card, inset 0 1px 0 var(--inset-highlight);
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+  -webkit-tap-highlight-color: transparent;
+
+  &:active {
+    transform: scale(0.95);
+  }
 }
 
 .statValue {
@@ -73,13 +104,9 @@
   letter-spacing: -0.3px;
 }
 
-.statSkeleton {
-  margin: 1px auto 2px;
-}
-
 .statLabel {
-  margin-top: 2px;
-  font-size: 12px;
+  font-size: 11px;
+  font-weight: 600;
   color: $text-secondary;
   white-space: nowrap;
 }
@@ -113,174 +140,6 @@
   grid-template-columns: repeat(2, 1fr);
   gap: 10px;
   margin-top: $space-md;
-}
-
-/* ── Статистика заказов: типографика вместо иконок ─────────────────────────
-   Без бордеров: карточка отделяется от фона чуть иной поверхностью
-   и мягкой тенью. Искровая линия и точка-индикатор несут цвет категории. */
-.orderTile {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  padding: 14px 16px 12px;
-  border-radius: $radius-md;
-  background: #1b1e27;
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.3),
-    0 8px 20px rgba(0, 0, 0, 0.22);
-  text-align: left;
-  transition: transform 0.14s ease;
-
-  &:active {
-    transform: scale(0.97);
-  }
-}
-
-.orderValue {
-  font-size: 24px;
-  font-weight: 800;
-  letter-spacing: -0.5px;
-  line-height: 1.15;
-  font-variant-numeric: tabular-nums;
-  color: $text-primary;
-}
-
-.orderLabel {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  color: $text-secondary;
-}
-
-.orderDot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--tile-accent);
-}
-
-/* ── Низ карточки: тренд слева, плавная искровая справа ─────────────────── */
-.orderFooter {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 8px;
-  width: 100%;
-  min-height: 34px;
-  margin-top: 10px;
-}
-
-.orderTrend {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: -0.1px;
-  font-variant-numeric: tabular-nums;
-}
-
-.trendUp {
-  color: #34c759;
-}
-
-.trendDown {
-  color: #ff3b30;
-}
-
-.orderSpark {
-  display: block;
-  flex-shrink: 0;
-  margin-left: auto;
-}
-
-/* Линия рисуется слева направо при появлении данных (pathLength=1). */
-.sparkLine {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: spark-draw 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-/* Заливка проявляется, когда линия почти дорисована. */
-.sparkArea {
-  opacity: 0;
-  animation: spark-fade 0.35s ease-out 0.3s forwards;
-}
-
-/* «Дыхание» точки актуального месяца — тихий бесконечный пульс. */
-.sparkPulse {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: spark-pulse 2.2s ease-out infinite;
-}
-
-@keyframes spark-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-@keyframes spark-fade {
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes spark-pulse {
-  0% {
-    transform: scale(0.6);
-    opacity: 0.5;
-  }
-
-  70% {
-    transform: scale(2.4);
-    opacity: 0;
-  }
-
-  100% {
-    transform: scale(2.4);
-    opacity: 0;
-  }
-}
-
-/* Reduced motion: всё видно сразу, без анимаций. */
-@media (prefers-reduced-motion: reduce) {
-  .sparkLine {
-    animation: none;
-    stroke-dashoffset: 0;
-  }
-
-  .sparkArea {
-    animation: none;
-    opacity: 1;
-  }
-
-  .sparkPulse {
-    animation: none;
-    opacity: 0;
-  }
-}
-
-/* Светлая тема: карточки чисто белые, от белого фона отделяются
-   только мягкой тенью (чуть плотнее — иначе сливались бы). */
-:global([data-theme="light"]) {
-  .orderTile {
-    background: #ffffff;
-    box-shadow:
-      0 1px 2px rgba(0, 0, 0, 0.04),
-      0 6px 16px rgba(0, 0, 0, 0.08);
-  }
-
-  .trendUp {
-    color: #248a3d;
-  }
-
-  .trendDown {
-    color: #d70015;
-  }
 }
 
 .balanceWrap {
