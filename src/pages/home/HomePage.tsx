@@ -46,7 +46,9 @@ function HomePage() {
   const [activeFilter, setActiveFilter] = useState<FilterId>("all");
 
   useEffect(() => {
-    void catalogStore.load();
+    // Даем transition-анимации завершиться до тяжёлого рендера стора.
+    const t = setTimeout(() => void catalogStore.load(), 200);
+    return () => clearTimeout(t);
   }, []);
 
   const categoryProducts = catalogStore.products;

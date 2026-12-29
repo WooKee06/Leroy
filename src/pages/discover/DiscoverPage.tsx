@@ -212,7 +212,8 @@ const DiscoverPage = observer(function DiscoverPage() {
   }, []);
 
   useEffect(() => {
-    void catalogStore.load();
+    const t = setTimeout(() => void catalogStore.load(), 200);
+    return () => clearTimeout(t);
   }, []);
 
   const handleQueryChange = useCallback((value: string) => {

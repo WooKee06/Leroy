@@ -29,9 +29,12 @@ const ProfilePage = observer(function ProfilePage() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    void favoritesStore.ensureLoaded();
-    void catalogStore.load();
-    void ordersStore.ensureLoaded();
+    const t = setTimeout(() => {
+      void favoritesStore.ensureLoaded();
+      void catalogStore.load();
+      void ordersStore.ensureLoaded();
+    }, 200);
+    return () => clearTimeout(t);
   }, []);
 
   const favoriteItems = favoritesStore.products;

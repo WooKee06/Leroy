@@ -44,7 +44,8 @@ const StoresPage = observer(function StoresPage() {
   const [activeCat, setActiveCat] = useState("all");
 
   useEffect(() => {
-    void catalogStore.load();
+    const t = setTimeout(() => void catalogStore.load(), 200);
+    return () => clearTimeout(t);
   }, []);
 
   const sellers = catalogStore.stores;
