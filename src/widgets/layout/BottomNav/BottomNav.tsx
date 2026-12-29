@@ -44,6 +44,12 @@ function BottomNav() {
   const location = useLocation();
   const navigate = useNavigate();
 
+  const activeIndex = items.findIndex((item) =>
+    item.path === "/"
+      ? location.pathname === "/"
+      : location.pathname.startsWith(item.path),
+  );
+
   const getActive = (path: string) => {
     if (path === "/") return location.pathname === "/";
     return location.pathname.startsWith(path);
@@ -59,6 +65,14 @@ function BottomNav() {
       exit={{ opacity: 0, y: 10 }}
       transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
     >
+      {/* Плавающий тумблер — скользит под активную иконку */}
+      <m.div
+        className={styles.thumb}
+        initial={false}
+        animate={{ x: `${(activeIndex >= 0 ? activeIndex : 0) * 100}%` }}
+        transition={{ type: "spring", stiffness: 400, damping: 32 }}
+      />
+
       {items.map((item) => {
         const active = getActive(item.path);
         const isCenter = item.key === "discover";
