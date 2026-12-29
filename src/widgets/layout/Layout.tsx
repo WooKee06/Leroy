@@ -1,6 +1,7 @@
 import { Suspense, useLayoutEffect, type CSSProperties } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { Link, useLocation, useOutlet } from 'react-router-dom';
+import { TabArea } from '../../app/TabArea';
 import BottomNav from './BottomNav/BottomNav';
 import BottomActionBar from './BottomActionBar/BottomActionBar';
 import PersistentHeader from './PersistentHeader/PersistentHeader';
@@ -42,14 +43,26 @@ export default function Layout() {
   return (
     <div className={styles.layout}>
       <PersistentHeader />
-      <main
-        key={location.pathname}
-        className={styles.layoutMain}
-        style={pageStyle}
-      >
-        <ScrollToTop />
-        <Suspense fallback={<RouteFallback />}>{outlet}</Suspense>
-      </main>
+      {/* Таб-страницы: всегда смонтированы (display toggle).
+          На таб-роуте показываем TabArea вместо Outlet — страницы
+          не размонтируются при свитче → анимации не лагают. */}
+      {showBottomNav ? (
+        <main className={styles.layoutMain}>
+          <ScrollToTop />
+          <Suspense fallback={<RouteFallback />}>
+            <TabArea />
+          </Suspense>
+        </main>
+      ) : (
+        <main
+          key={location.pathname}
+          className={styles.layoutMain}
+          style={pageStyle}
+        >
+          <ScrollToTop />
+          <Suspense fallback={<RouteFallback />}>{outlet}</Suspense>
+        </main>
+      )}
 
       <AnimatePresence>
         {showBottomNav && <BottomNav key="bottom-nav" />}

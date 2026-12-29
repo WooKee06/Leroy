@@ -2,7 +2,6 @@ import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { LazyMotion, MotionConfig, domAnimation } from 'framer-motion';
 import Layout from '@widgets/layout/Layout';
-import HomePage from '@pages/home/HomePage';
 import LoginGate from '@widgets/auth/LoginGate';
 import RequireRole from '@shared/guards/RequireRole';
 import RequireAdmin from '@shared/guards/RequireAdmin';
@@ -57,18 +56,15 @@ const AdminLayout = lazy(() => import('@widgets/admin/AdminLayout/AdminLayout'))
 const ProductPage = lazy(pageLoaders.product);
 const StorePage = lazy(pageLoaders.store);
 const CartPage = lazy(pageLoaders.cart);
-const ProfilePage = lazy(pageLoaders.profile);
 const ReferralsPage = lazy(pageLoaders.referrals);
 const SettingsPage = lazy(pageLoaders.settings);
 const AddressesPage = lazy(pageLoaders.addresses);
 const RolePage = lazy(pageLoaders.role);
-const StoresPage = lazy(pageLoaders.stores);
 const FavoritesPage = lazy(pageLoaders.favorites);
 const MyStorePage = lazy(pageLoaders.myStore);
 const StoreEditPage = lazy(pageLoaders.storeEdit);
 const OrdersPage = lazy(pageLoaders.orders);
 const OrderDetailPage = lazy(pageLoaders.orderDetail);
-const DiscoverPage = lazy(pageLoaders.discover);
 const BalancePage = lazy(pageLoaders.balance);
 const GiftsPage = lazy(pageLoaders.gifts);
 const PaymentMethodsPage = lazy(pageLoaders.paymentMethods);
@@ -158,10 +154,13 @@ export default function App() {
         </Route>
 
         <Route element={<Layout />}>
-          <Route path="/" element={<HomePage />} />
+          {/* Таб-страницы рендерит Layout (TabArea) — НЕ Outlet.
+              Роуты существуют только для URL matching. */}
+          <Route path="/" element={null} />
           <Route path="/search" element={<Navigate to="/discover" replace />} />
-          <Route path="/discover" element={<DiscoverPage />} />
-          <Route path="/stores" element={<StoresPage />} />
+          <Route path="/discover" element={null} />
+          <Route path="/stores" element={null} />
+          <Route path="/profile" element={null} />
           <Route path="/product/:id" element={<ProductPage />} />
           <Route path="/store/:id" element={<StorePage />} />
           <Route path="/cart" element={<CartPage />} />
@@ -180,7 +179,6 @@ export default function App() {
             <Route path="/favorites" element={<FavoritesPage />} />
             <Route path="/orders" element={<OrdersPage />} />
             <Route path="/orders/:id" element={<OrderDetailPage />} />
-            <Route path="/profile" element={<ProfilePage />} />
             <Route path="/referrals" element={<ReferralsPage />} />
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="/addresses" element={<AddressesPage />} />
