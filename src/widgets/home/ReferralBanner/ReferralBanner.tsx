@@ -30,6 +30,7 @@ export default function ReferralBanner() {
             <Skeleton className={styles.imgSkeleton} />
           )}
           <img
+            loading="lazy"
             src={bannerImg}
             alt=""
             aria-hidden="true"

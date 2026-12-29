@@ -87,7 +87,6 @@
   background: rgba(0, 0, 0, 0.24);
   backdrop-filter: blur(3px);
   -webkit-backdrop-filter: blur(3px);
-  will-change: opacity;
 }
 
 .layer {
@@ -111,7 +110,6 @@
   background: var(--bg-surface);
   box-shadow: $shadow-nav;
   pointer-events: auto;
-  will-change: transform, opacity;
 }
 
 .hero {
