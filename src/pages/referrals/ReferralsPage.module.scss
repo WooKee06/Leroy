@@ -98,7 +98,6 @@
   margin-top: $space-lg;
   padding: $space-xl;
   @include glass.glass-surface;
-  @include glass.entrance(0.05s);
 }
 
 .linkLabel {
@@ -193,7 +192,6 @@
   background: var(--bg-surface);
   border: 1px solid var(--color-border);
   box-shadow: $shadow-soft, inset 0 1px 0 var(--inset-highlight);
-  @include glass.entrance(0.08s);
 }
 
 .featuredIcon {
@@ -234,7 +232,6 @@
   grid-template-columns: repeat(3, 1fr);
   gap: 5px;
   margin-top: 5px;
-  @include glass.entrance(0.12s);
 }
 
 .cell {
@@ -271,7 +268,6 @@
 
 .history {
   margin-top: $space-2xl;
-  @include glass.entrance(0.16s);
 }
 
 .historyTitle {
@@ -418,7 +414,6 @@
   text-align: center;
   gap: $space-sm;
   @include glass.glass-surface;
-  @include glass.entrance(0.16s);
 }
 
 .emptyIcon {
