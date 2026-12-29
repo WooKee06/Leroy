@@ -1,5 +1,5 @@
-import { useCallback, useMemo, useRef, useState } from "react";
-import { m, useMotionValue, animate, type PanInfo } from "framer-motion";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { m, useMotionValue, animate } from "framer-motion";
 import { useLocation, useNavigate } from "react-router-dom";
 import { FiGrid, FiHome, FiUser } from "react-icons/fi";
 import { AiTwotoneShop } from "react-icons/ai";
@@ -19,24 +19,25 @@ const ITEMS: NavItem[] = [
   { key: "profile", path: "/profile", label: "Профиль", icon: <FiUser strokeWidth={1.5} /> },
 ];
 
-const SPRING = { type: "spring" as const, stiffness: 500, damping: 35, mass: 0.8 };
+const SPRING = { type: "spring" as const, stiffness: 480, damping: 34 };
 
 /**
- * Плавающая навигация с перетаскиваемым активным переключателем.
+ * Плавающая навигация с перетаскиваемым слайдером.
  *
- * Механика:
- *  — при нажатии на иконку slider плавно перемещается к ней;
- *  — при drag пальцем slider следует за пальцем, а после отпускания
- *    пружинно фиксируется на ближайшей вкладке и переключает маршрут;
- *  — индикатор всегда синхронизирован с react-router (location.pathname);
- *  — prefers-reduced-motion: пружины заменяются на мгновенный переход.
+ * Перетаскивание реализовано через pointer events (не framer drag) —
+ * полный контроль над скоростью и ноль накладных расходов.
  */
 function BottomNav() {
   const location = useLocation();
   const navigate = useNavigate();
-  const navRef = useRef<HTMLDivElement>(null);
 
-  // Индекс активной вкладки — из маршрута.
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [slotW, setSlotW] = useState(80);
+  const thumbX = useMotionValue(0);
+  const [dragging, setDragging] = useState(false);
+  const dragStartX = useRef(0);
+  const thumbStartX = useRef(0);
+
   const activeIndex = useMemo(() => {
     const i = ITEMS.findIndex((item) =>
       item.path === "/"
@@ -46,119 +47,103 @@ function BottomNav() {
     return i >= 0 ? i : 0;
   }, [location.pathname]);
 
-  // Слайдер: позиция в пикселях (left), ширина = 1/4 панели.
-  const [thumbWidth, setThumbWidth] = useState(0);
-  const thumbX = useMotionValue(0);
-  const [dragging, setDragging] = useState(false);
+  // Замер при монтировании.
+  useEffect(() => {
+    const el = panelRef.current;
+    if (!el) return;
+    const w = el.offsetWidth / ITEMS.length;
+    setSlotW(w);
+    thumbX.set(activeIndex * w);
+  }, [activeIndex, thumbX]);
 
-  // Инициализация размера при монтировании панели.
-  const onPanelMount = useCallback(
-    (el: HTMLDivElement | null) => {
-      (navRef as React.MutableRefObject<HTMLDivElement | null>).current = el;
-      if (!el) return;
-      const w = el.offsetWidth;
-      setThumbWidth(w / ITEMS.length);
-      thumbX.set((activeIndex * w) / ITEMS.length);
-    },
-    [activeIndex, thumbX],
-  );
+  // Синхронизация с маршрутом (кнопка «Назад», переходы из UI).
+  useEffect(() => {
+    if (dragging) return;
+    const el = panelRef.current;
+    if (!el) return;
+    const w = el.offsetWidth / ITEMS.length;
+    setSlotW(w);
+    animate(thumbX, activeIndex * w, SPRING);
+  }, [activeIndex, dragging, thumbX]);
 
-  // Реагируем на смену маршрута: слайдер плавно переезжает.
   const goTo = useCallback(
     (index: number) => {
-      const el = navRef.current;
-      if (!el) return;
-      const target = (index * el.offsetWidth) / ITEMS.length;
-      animate(thumbX, target, SPRING);
-      if (index !== activeIndex) {
-        navigate(ITEMS[index].path);
-      }
+      if (index < 0 || index >= ITEMS.length) return;
+      animate(thumbX, index * slotW, SPRING);
+      if (index !== activeIndex) navigate(ITEMS[index].path);
     },
-    [activeIndex, navigate, thumbX],
+    [activeIndex, navigate, slotW, thumbX],
   );
 
-  // При смене маршрута (например, «Назад») — слайдер обновляется.
-  const lastRouteIndex = useRef(activeIndex);
-  if (lastRouteIndex.current !== activeIndex && !dragging) {
-    lastRouteIndex.current = activeIndex;
-    const el = navRef.current;
-    if (el) {
-      animate(thumbX, (activeIndex * el.offsetWidth) / ITEMS.length, SPRING);
-    }
-  }
+  // ── Pointer events: чистое перетаскивание ─────────────────────────
+  const onPointerDown = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setDragging(true);
+      dragStartX.current = e.clientX;
+      thumbStartX.current = thumbX.get();
+      (e.target as HTMLElement).setPointerCapture(e.pointerId);
+    },
+    [thumbX],
+  );
 
-  // ── Drag-механика: пальцем двигаем слайдер ─────────────────────────
-  const onDragStart = useCallback(() => {
-    setDragging(true);
-  }, []);
-
-  const onDrag = useCallback(
-    (_: unknown, info: PanInfo) => {
-      const el = navRef.current;
-      if (!el || !thumbWidth) return;
-      const raw = thumbX.get() + info.delta.x;
-      const max = el.offsetWidth - thumbWidth;
+  const onPointerMove = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      if (!dragging) return;
+      e.preventDefault();
+      const dx = e.clientX - dragStartX.current;
+      const raw = thumbStartX.current + dx;
+      const max = (ITEMS.length - 1) * slotW;
       thumbX.set(Math.max(0, Math.min(raw, max)));
     },
-    [thumbX, thumbWidth],
+    [dragging, slotW, thumbX],
   );
 
-  const onDragEnd = useCallback(
-    (_: unknown, info: PanInfo) => {
+  const onPointerUp = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      if (!dragging) return;
+      e.preventDefault();
       setDragging(false);
-      const el = navRef.current;
-      if (!el || !thumbWidth) return;
-      // Ближайшая вкладка к текущей позиции слайдера (+ учёт velocity).
-      const raw = thumbX.get() + info.velocity.x * 0.15;
-      const clamped = Math.max(0, Math.min(raw, el.offsetWidth - thumbWidth));
-      const slot = thumbWidth || el.offsetWidth / ITEMS.length;
-      const nearest = Math.round(clamped / slot);
-      const target = Math.max(0, Math.min(nearest, ITEMS.length - 1));
-      goTo(target);
+      const current = thumbX.get();
+      const nearest = Math.max(
+        0,
+        Math.min(Math.round(current / slotW), ITEMS.length - 1),
+      );
+      goTo(nearest);
     },
-    [goTo, thumbX, thumbWidth],
+    [dragging, goTo, slotW, thumbX],
   );
 
   return (
     <m.div
-      ref={onPanelMount}
+      ref={panelRef}
       className={styles.panel}
-      initial={{ opacity: 0, y: 20, scale: 0.96 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
     >
-      {/* Активный переключатель — плавающая капсула под пальцем */}
+      {/* Слайдер */}
       <m.div
         className={styles.thumb}
-        style={{ x: thumbX, width: thumbWidth || "25%" }}
-        drag="x"
-        dragConstraints={navRef}
-        dragElastic={0.08}
-        dragMomentum={false}
-        onDragStart={onDragStart}
-        onDrag={onDrag}
-        onDragEnd={onDragEnd}
-        whileTap={{ scale: 0.94 }}
-        transition={SPRING}
+        style={{ x: thumbX, width: slotW }}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
       />
 
-      {/* Иконки — не двигаются, только меняют цвет */}
+      {/* Иконки */}
       {ITEMS.map((item, i) => (
         <button
           key={item.key}
           type="button"
-          className={`${styles.iconBtn} ${i === activeIndex ? styles.iconBtnActive : ""}`}
+          className={`${styles.icon} ${i === activeIndex ? styles.iconActive : ""}`}
           onClick={() => goTo(i)}
           aria-label={item.label}
           aria-current={i === activeIndex ? "page" : undefined}
         >
-          <m.span
-            className={styles.iconWrap}
-            animate={{ scale: i === activeIndex ? 1.08 : 1 }}
-            transition={SPRING}
-          >
-            {item.icon}
-          </m.span>
+          {item.icon}
         </button>
       ))}
     </m.div>
