@@ -154,6 +154,7 @@
 }
 
 .menuSection {
+  @include glass.entrance;
 }
 
 .menuSectionTitle {

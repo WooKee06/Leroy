@@ -194,6 +194,7 @@
 
 .statsBento {
   margin-bottom: $space-xl;
+  @include glass.entrance(0.05s);
 }
 
 .statsHero {
