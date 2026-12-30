@@ -582,22 +582,73 @@
   }
 }
 
-/* ── Товар на изготовление ─────────────────────────────────────────────── */
-.madeToOrderToggle {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 0;
-  cursor: pointer;
-  user-select: none;
+/* ── Тип продажи: сегмент-контрол + срок изготовления ──────────────────── */
+.saleTypeSection {
+  margin-bottom: $space-lg;
+}
+
+// Tabs приносит свой нижний отступ (20px) — вплотную к блоку срока он лишний.
+.saleTypeTabs > div {
+  margin-bottom: 0;
+}
+
+.saleTypeDetails {
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--bg-surface-secondary);
+}
+
+.daysField {
+  display: block;
+}
+
+.daysFieldLabel {
+  display: block;
+  margin-bottom: 8px;
   font-size: 14px;
   font-weight: 600;
   color: $text-primary;
+}
 
-  input[type="checkbox"] {
-    width: 20px;
-    height: 20px;
-    accent-color: var(--inverted);
-    cursor: pointer;
+.daysInputWrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 16px;
+  border-radius: 14px;
+  background: var(--bg-surface);
+  border: 1px solid var(--color-border);
+}
+
+.daysInput {
+  width: 44px;
+  border: none;
+  background: transparent;
+  outline: none;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 700;
+  color: $text-primary;
+
+  &::-webkit-outer-spin-button,
+  &::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
   }
+}
+
+.daysSuffix {
+  font-size: 14px;
+  font-weight: 500;
+  color: $text-secondary;
+}
+
+.daysHint {
+  display: block;
+  margin-top: 10px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: $text-secondary;
 }

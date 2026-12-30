@@ -58,8 +58,6 @@ function ProductPage() {
     initialCache?.reviews ?? [],
   );
   const [notFound, setNotFound] = useState(false);
-  const [restockSubscribed, setRestockSubscribed] = useState(false);
-  const [restockLoading, setRestockLoading] = useState(false);
 
   const [selectedSize, setSelectedSize] = useState<string | undefined>(undefined);
   const [colorName, setColorName] = useState<string | undefined>(undefined);
@@ -137,6 +135,20 @@ function ProductPage() {
       productBarStore.set(product, 1, size, selectedColor);
     }
   }, [product?.id, selectedSize, selectedColor]); // eslint-disable-line
+
+  /**
+   * Товара нет в наличии: спрашиваем, подписан ли покупатель на поступление,
+   * чтобы нижняя панель сразу показала «Сообщим о поступлении».
+   */
+  useEffect(() => {
+    if (!product || product.isMadeToOrder || product.stock !== 0) return;
+    productBarStore.setRestockSubscribed(false);
+    if (!accountStore.isAuthenticated) return;
+    leroyApi
+      .checkRestockSubscription(product.id)
+      .then((r) => productBarStore.setRestockSubscribed(r.subscribed))
+      .catch(() => undefined);
+  }, [product?.id]); // eslint-disable-line
 
   if (notFound) {
     return (
@@ -229,36 +241,6 @@ function ProductPage() {
               {product.productionDays ? ` · ${product.productionDays} дн.` : ""}
             </div>
           )}
-          {!product.isMadeToOrder && product.stock === 0 && (
-            <div className={styles.outOfStockNotice}>
-              <span>Нет в наличии</span>
-              {!restockSubscribed ? (
-                <button
-                  type="button"
-                  className={styles.notifyBtn}
-                  disabled={restockLoading || !accountStore.isAuthenticated}
-                  onClick={async () => {
-                    setRestockLoading(true);
-                    try {
-                      await leroyApi.subscribeRestock(product.id);
-                      setRestockSubscribed(true);
-                    } catch {
-                      // Тихо: подписка не должна ломать страницу товара.
-                    } finally {
-                      setRestockLoading(false);
-                    }
-                  }}
-                >
-                  {restockLoading ? "Подписка…" : "Сообщить о наличии"}
-                </button>
-              ) : (
-                <span className={styles.notifyDone}>
-                  ✓ Сообщим вам о поступлении
-                </span>
-              )}
-            </div>
-          )}
-
           <div className={styles.ratingRow}>
             <span className={styles.stars}>
               {[1, 2, 3, 4, 5].map((i) => (

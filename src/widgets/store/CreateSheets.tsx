@@ -1,5 +1,5 @@
 
-import { FiImage, FiPlus, FiX } from "react-icons/fi";
+import { FiImage, FiPackage, FiPlus, FiTool, FiX } from "react-icons/fi";
 import { observer } from "mobx-react-lite";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { catalogStore } from "@shared/stores/catalogStore";
@@ -8,6 +8,7 @@ import { fileUrlFromApi } from "@shared/api/client";
 import type { ProductDto, StoreDto } from "@shared/api/models";
 import ImageCropModal from "@shared/ui/ImageCropModal";
 import ModalSheet from "@shared/ui/ModalSheet/ModalSheet";
+import Tabs, { type TabItem } from "@shared/ui/Tabs/Tabs";
 import { CURRENT_OFFER_VERSION } from "@shared/lib/offer";
 import styles from "./CreateSheets.module.scss";
 
@@ -453,6 +454,12 @@ interface ProductSheetProps extends SheetProps {
   initialProduct?: ProductDto;
 }
 
+/** Тип продажи: обычный складской товар или изготовление на заказ. */
+const SALE_TYPE_TABS: TabItem<"ready" | "made">[] = [
+  { id: "ready", label: "Готов к отправке", icon: <FiPackage size={16} /> },
+  { id: "made", label: "На заказ", icon: <FiTool size={16} /> },
+];
+
 /**
  * Тело формы товара. Монтируется по ключу (create / edit-<id>) на каждое
  * открытие: состояние инициализируется из initialProduct в первом рендере —
@@ -817,37 +824,6 @@ function ProductForm({
                 />
               </label>
 
-              {/* Товар на изготовление */}
-              <div className={styles.field}>
-                <label className={styles.madeToOrderToggle}>
-                  <input
-                    type="checkbox"
-                    checked={isMadeToOrder}
-                    onChange={(e) => setIsMadeToOrder(e.target.checked)}
-                  />
-                  <span>Изготавливается на заказ</span>
-                </label>
-                {isMadeToOrder && (
-                  <label className={styles.field}>
-                    <span className={styles.fieldLabel}>
-                      Срок изготовления (дней)
-                    </span>
-                    <input
-                      className={styles.input}
-                      inputMode="numeric"
-                      value={productionDays}
-                      onChange={(e) =>
-                        setProductionDays(e.target.value.replace(/[^\d]/g, "").slice(0, 3))
-                      }
-                      placeholder="7"
-                    />
-                    <span className={styles.fieldHint}>
-                      Покажем покупателю при заказе: «Изготавливается N дней».
-                    </span>
-                  </label>
-                )}
-              </div>
-
               <label className={styles.field}>
                 <span className={styles.fieldLabel}>Теги (через запятую)</span>
                 <input
@@ -857,6 +833,44 @@ function ProductForm({
                   placeholder="new, sale"
                 />
               </label>
+            </div>
+
+            {/* Тип продажи: сегмент-контрол, как табы «Товары/Заказы/Баланс» */}
+            <div className={styles.saleTypeSection}>
+              <span className={styles.fieldLabel}>Тип продажи</span>
+              <div className={styles.saleTypeTabs}>
+                <Tabs
+                  tabs={SALE_TYPE_TABS}
+                  activeTab={isMadeToOrder ? "made" : "ready"}
+                  onChange={(id) => setIsMadeToOrder(id === "made")}
+                />
+              </div>
+              {isMadeToOrder && (                <div className={styles.saleTypeDetails}>
+                  <label className={styles.daysField}>
+                    <span className={styles.daysFieldLabel}>
+                      Срок изготовления
+                    </span>
+                    <span className={styles.daysInputWrap}>
+                      <input
+                        className={styles.daysInput}
+                        inputMode="numeric"
+                        value={productionDays}
+                        onChange={(e) =>
+                          setProductionDays(
+                            e.target.value.replace(/[^\d]/g, "").slice(0, 3),
+                          )
+                        }
+                        placeholder="7"
+                      />
+                      <span className={styles.daysSuffix}>дней</span>
+                    </span>
+                  </label>
+                  <span className={styles.daysHint}>
+                    Покажем покупателю на странице товара: «Изготавливается на
+                    заказ · N дней».
+                  </span>
+                </div>
+              )}
             </div>
 
             {/* ── Характеристики: базовые поля категории + свои ── */}

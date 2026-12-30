@@ -1,5 +1,7 @@
 import { makeAutoObservable } from "mobx";
 import type { Product } from "@shared/api/models";
+import { leroyApi } from "@shared/api/leroyApi";
+import { accountStore } from "@shared/stores/accountStore";
 import { cartStore } from "@shared/stores/cartStore";
 
 class ProductBarStore {
@@ -7,6 +9,9 @@ class ProductBarStore {
   qty = 1;
   selectedSize: string | undefined = undefined;
   selectedColor: string | undefined = undefined;
+  /** Подписан ли покупатель на уведомление о поступлении этого товара. */
+  restockSubscribed = false;
+  restockLoading = false;
 
   constructor() {
     makeAutoObservable(this);
@@ -22,6 +27,36 @@ class ProductBarStore {
     this.qty = qty;
     this.selectedSize = selectedSize;
     this.selectedColor = selectedColor;
+  }
+
+  /** Товара нет в наличии (и это не изготовление на заказ). */
+  get outOfStock(): boolean {
+    const p = this.product;
+    return !!p && !p.isMadeToOrder && (p.stock ?? 0) === 0;
+  }
+
+  setRestockSubscribed(subscribed: boolean) {
+    this.restockSubscribed = subscribed;
+  }
+
+  /**
+   * Подписка на уведомление о поступлении. Неавторизованным показываем
+   * логин-промпт: анонимную подписку backend не примет.
+   */
+  async subscribeRestock() {
+    const product = this.product;
+    if (!product || this.restockSubscribed || this.restockLoading) return;
+    if (!accountStore.isAuthenticated) {
+      accountStore.openLoginPrompt();
+      return;
+    }
+    this.restockLoading = true;
+    try {
+      await leroyApi.subscribeRestock(product.id);
+      this.restockSubscribed = true;
+    } finally {
+      this.restockLoading = false;
+    }
   }
 
   inc() {

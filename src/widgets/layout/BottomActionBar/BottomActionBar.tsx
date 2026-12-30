@@ -3,6 +3,7 @@ import { AnimatePresence, m } from "framer-motion";
 import { observer } from "mobx-react-lite";
 import {
   FiArrowLeft,
+  FiBell,
   FiCheck,
   FiMinus,
   FiPlus,
@@ -26,8 +27,12 @@ function BottomActionBar() {
 
   const show = shape.left !== "" || shape.right !== "";
 
+  // Нет в наличии: вместо степпера и корзины — подписка на поступление.
+  const outOfStock = shape.right === "cart" && productBarStore.outOfStock;
+
   const renderLeft = () => {
     if (shape.left === "qty") {
+      if (outOfStock) return null;
       return (
         <div className={styles.qty}>
           <button
@@ -64,6 +69,30 @@ function BottomActionBar() {
 
   const renderRight = () => {
     if (shape.right === "cart") {
+      if (outOfStock) {
+        const subscribed = productBarStore.restockSubscribed;
+        return (
+          <button
+            className={subscribed ? styles.notifyBtnDone : styles.notifyBtn}
+            onClick={() => productBarStore.subscribeRestock()}
+            disabled={subscribed || productBarStore.restockLoading}
+            aria-label={
+              subscribed
+                ? "Сообщим о поступлении товара"
+                : "Сообщить о поступлении товара"
+            }
+          >
+            <span key={subscribed ? "done" : "idle"} className={styles.cartIcon}>
+              {subscribed ? <FiCheck size={16} /> : <FiBell size={16} />}
+            </span>
+            {subscribed
+              ? "Сообщим о поступлении"
+              : productBarStore.restockLoading
+                ? "Подписка…"
+                : "Сообщить о поступлении"}
+          </button>
+        );
+      }
       const inCart = productBarStore.inCart;
       return (
         <button
@@ -96,7 +125,7 @@ function BottomActionBar() {
     <AnimatePresence>
       {show && (
         <m.div
-          className={styles.bar}
+          className={`${styles.bar} ${outOfStock ? styles.barNotify : ""}`}
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 14 }}
