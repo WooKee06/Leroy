@@ -1,3 +1,6 @@
+import { useId } from "react";
+import { m } from "framer-motion";
+import { SPRING } from "@shared/lib/motion";
 import styles from "./Tabs.module.scss";
 
 export interface TabItem<T extends string = string> {
@@ -13,18 +16,25 @@ interface Props<T extends string> {
   onChange: (id: T) => void;
 }
 
+/**
+ * Сегмент-контрол (LersTech-паттерн): активная пилюля — shared element
+ * c layoutId, framer переносит её между кнопками со спрингом.
+ * Никакой математики позиций и CSS-переменных — только transform.
+ */
 export default function Tabs<T extends string>({
   tabs,
   activeTab,
   onChange,
 }: Props<T>) {
-  const activeIndex = Math.max(
-    0,
-    tabs.findIndex((t) => t.id === activeTab),
-  );
+  // layoutId уникален для каждого экземпляра Tabs на странице.
+  const instanceId = useId();
 
   return (
-    <div className={styles.tabs} role="tablist">
+    <div
+      className={styles.tabs}
+      role="tablist"
+      style={{ ["--tab-count" as string]: tabs.length }}
+    >
       {tabs.map((tab) => {
         const isActive = tab.id === activeTab;
         return (
@@ -36,6 +46,13 @@ export default function Tabs<T extends string>({
             onClick={() => onChange(tab.id)}
             type="button"
           >
+            {isActive && (
+              <m.span
+                layoutId={`tabs-pill-${instanceId}`}
+                className={styles.activeIndicator}
+                transition={SPRING}
+              />
+            )}
             {tab.icon && <span className={styles.icon}>{tab.icon}</span>}
             <span className={styles.label}>{tab.label}</span>
             {tab.badge !== undefined && (
@@ -44,13 +61,6 @@ export default function Tabs<T extends string>({
           </button>
         );
       })}
-      <span
-        className={styles.activeIndicator}
-        style={{
-          ["--active-index" as string]: activeIndex,
-          ["--tab-count" as string]: tabs.length,
-        }}
-      />
     </div>
   );
 }

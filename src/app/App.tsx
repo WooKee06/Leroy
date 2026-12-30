@@ -6,6 +6,7 @@ import LoginGate from '@widgets/auth/LoginGate';
 import RequireRole from '@shared/guards/RequireRole';
 import RequireAdmin from '@shared/guards/RequireAdmin';
 import RouteFallback from '@shared/ui/RouteFallback';
+import BootSplash from '@app/providers/BootSplash';
 
 /**
  * Route-level code splitting: главная (самый частый вход) остаётся в основном
@@ -128,8 +129,9 @@ export default function App() {
       <MotionConfig reducedMotion="user">
         <BrowserRouter>
           <LoginGate />
-          <Suspense fallback={<RouteFallback />}>
-            <Routes>
+          <BootSplash>
+            <Suspense fallback={<RouteFallback />}>
+              <Routes>
         {/* Admin: отдельный layout и отдельная защита, вне пользовательского UI. */}
         <Route path="/admin/login" element={<AdminLoginPage />} />
         <Route element={<RequireAdmin />}>
@@ -193,7 +195,8 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
             </Routes>
-          </Suspense>
+            </Suspense>
+          </BootSplash>
         </BrowserRouter>
       </MotionConfig>
     </LazyMotion>

@@ -176,7 +176,9 @@ export default function ModalSheet({
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
-            transition={{ type: "tween", duration: 0.2, ease: [0.32, 0.72, 0, 1] }}
+            /* Спринг вместо tween: шторка «садится» с мягким
+               торможением — тот же характер, что у пилюль (LersTech). */
+            transition={{ type: "spring", stiffness: 420, damping: 40 }}
           >
             {children}
           </m.div>

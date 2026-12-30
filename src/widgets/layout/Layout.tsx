@@ -1,5 +1,5 @@
 import { Suspense, useLayoutEffect, type CSSProperties } from 'react';
-import { AnimatePresence } from 'framer-motion';
+import { AnimatePresence, m } from 'framer-motion';
 import { Link, useLocation, useOutlet } from 'react-router-dom';
 import { TabArea } from '../../app/TabArea';
 import BottomNav from './BottomNav/BottomNav';
@@ -8,6 +8,7 @@ import PersistentHeader from './PersistentHeader/PersistentHeader';
 import ProductQuickView from '@widgets/product/ProductQuickView';
 import CheckoutSheet from '@widgets/checkout/CheckoutSheet';
 import RouteFallback from '@shared/ui/RouteFallback';
+import { PAGE_TRANSITION } from '@shared/lib/motion';
 import styles from './Layout.module.scss';
 
 /**
@@ -54,14 +55,23 @@ export default function Layout() {
           </Suspense>
         </main>
       ) : (
-        <main
-          key={location.pathname}
-          className={styles.layoutMain}
-          style={pageStyle}
-        >
-          <ScrollToTop />
-          <Suspense fallback={<RouteFallback />}>{outlet}</Suspense>
-        </main>
+        /* Переход между страницами как в LersTech: старая уходит,
+           новая въезжает (mode="wait"), только transform/opacity. */
+        <AnimatePresence mode="wait" initial={false}>
+          <m.div
+            key={location.pathname}
+            className={styles.pageTransition}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={PAGE_TRANSITION}
+          >
+            <main className={styles.layoutMain} style={pageStyle}>
+              <ScrollToTop />
+              <Suspense fallback={<RouteFallback />}>{outlet}</Suspense>
+            </main>
+          </m.div>
+        </AnimatePresence>
       )}
 
       <AnimatePresence>

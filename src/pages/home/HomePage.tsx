@@ -46,9 +46,9 @@ function HomePage() {
   const [activeFilter, setActiveFilter] = useState<FilterId>("all");
 
   useEffect(() => {
-    // Даем transition-анимации завершиться до тяжёлого рендера стора.
-    const t = setTimeout(() => void catalogStore.load(), 200);
-    return () => clearTimeout(t);
+    // Данные уже стартуют в BootSplash; здесь — страховка (load() идемпотентен:
+    // если каталог уже грузится/загружен, повторный вызов ничего не делает).
+    void catalogStore.load();
   }, []);
 
   const categoryProducts = catalogStore.products;
