@@ -425,6 +425,7 @@ export function mapProduct(
     colors: colors.length > 0 ? colors : undefined,
     isNew: !!product.tags?.includes("new"),
     isFeatured: !!product.isFeatured,
+    stock: Number(product.stock ?? 0),
     isMadeToOrder: product.isMadeToOrder ?? false,
     productionDays: product.productionDays ?? null,
   };
