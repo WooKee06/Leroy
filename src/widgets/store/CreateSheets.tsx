@@ -481,6 +481,13 @@ function ProductForm({
     initialProduct ? String(initialProduct.stock ?? "") : "",
   );
   const [tags, setTags] = useState((initialProduct?.tags ?? []).join(", "));
+  // Товар «на изготовление»: продавец указывает срок производства.
+  const [isMadeToOrder, setIsMadeToOrder] = useState(
+    initialProduct?.isMadeToOrder ?? false,
+  );
+  const [productionDays, setProductionDays] = useState(
+    initialProduct?.productionDays ? String(initialProduct.productionDays) : "",
+  );
   // Характеристики: базовые поля выбранной категории + любые свои.
   const [attrs, setAttrs] = useState<Array<{ name: string; value: string }>>(
     () =>
@@ -651,6 +658,10 @@ function ProductForm({
         description: description.trim() || undefined,
         images: images.length ? images : undefined,
         stock: parseIntOrUndefined(stock),
+        isMadeToOrder,
+        productionDays: isMadeToOrder
+          ? parseIntOrUndefined(productionDays) ?? 7
+          : undefined,
         oldPrice: parseNumberOrUndefined(oldPrice),
         tags: tags
           .split(",")
@@ -805,6 +816,37 @@ function ProductForm({
                   placeholder="10"
                 />
               </label>
+
+              {/* Товар на изготовление */}
+              <div className={styles.field}>
+                <label className={styles.madeToOrderToggle}>
+                  <input
+                    type="checkbox"
+                    checked={isMadeToOrder}
+                    onChange={(e) => setIsMadeToOrder(e.target.checked)}
+                  />
+                  <span>Изготавливается на заказ</span>
+                </label>
+                {isMadeToOrder && (
+                  <label className={styles.field}>
+                    <span className={styles.fieldLabel}>
+                      Срок изготовления (дней)
+                    </span>
+                    <input
+                      className={styles.input}
+                      inputMode="numeric"
+                      value={productionDays}
+                      onChange={(e) =>
+                        setProductionDays(e.target.value.replace(/[^\d]/g, "").slice(0, 3))
+                      }
+                      placeholder="7"
+                    />
+                    <span className={styles.fieldHint}>
+                      Покажем покупателю при заказе: «Изготавливается N дней».
+                    </span>
+                  </label>
+                )}
+              </div>
 
               <label className={styles.field}>
                 <span className={styles.fieldLabel}>Теги (через запятую)</span>

@@ -337,6 +337,16 @@ export const leroyApi = {
     });
   },
 
+  // Restock notification (pre-order when out of stock)
+
+  subscribeRestock(productId: string): Promise<{ ok: boolean }> {
+    return http.post<{ ok: boolean }>(`/products/${productId}/notify`);
+  },
+
+  checkRestockSubscription(productId: string): Promise<{ subscribed: boolean }> {
+    return http.get<{ subscribed: boolean }>(`/products/${productId}/notify`);
+  },
+
   trackAnalytics(events: AnalyticsEventInput[]): Promise<{ success: boolean }> {
     return http.post<{ success: boolean }>("/analytics/events", { events });
   },

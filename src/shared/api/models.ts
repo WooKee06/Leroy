@@ -20,6 +20,12 @@ export interface Product {
   colors?: { name: string; hex: string; image?: string }[];
   isNew?: boolean;
   isFeatured?: boolean;
+  /** Остаток на складе. */
+  stock?: number;
+  /** Товар изготавливается на заказ. */
+  isMadeToOrder?: boolean;
+  /** Срок изготовления в днях. */
+  productionDays?: number | null;
   /** Характеристики, заполненные продавцом. */
   attributes?: ProductAttribute[];
 }
@@ -213,6 +219,10 @@ export interface ProductDto {
   stock: number;
   isActive: boolean;
   isFeatured?: boolean;
+  /** Товар изготавливается на заказ. */
+  isMadeToOrder?: boolean;
+  /** Срок изготовления в днях. */
+  productionDays?: number | null;
   /** Present in seller/admin previews; never in public catalog responses. */
   moderationStatus?: ProductModerationStatus;
   moderationReason?: string | null;
@@ -415,6 +425,8 @@ export function mapProduct(
     colors: colors.length > 0 ? colors : undefined,
     isNew: !!product.tags?.includes("new"),
     isFeatured: !!product.isFeatured,
+    isMadeToOrder: product.isMadeToOrder ?? false,
+    productionDays: product.productionDays ?? null,
   };
 }
 

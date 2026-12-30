@@ -581,3 +581,23 @@
     background: var(--bg-surface-secondary);
   }
 }
+
+/* ── Товар на изготовление ─────────────────────────────────────────────── */
+.madeToOrderToggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+  cursor: pointer;
+  user-select: none;
+  font-size: 14px;
+  font-weight: 600;
+  color: $text-primary;
+
+  input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--inverted);
+    cursor: pointer;
+  }
+}
