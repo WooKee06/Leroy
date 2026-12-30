@@ -32,3 +32,6 @@ stats.html
 *.sln
 *.sw?
 stats.html
+
+# Local dev screenshots (not for repo)
+dev-shots/
