@@ -13,16 +13,20 @@ interface NavItem {
 }
 
 const items: NavItem[] = [
-  { key: "home", path: "/", label: "Главная", icon: () => <FiHome strokeWidth={1} /> },
-  { key: "catalog", path: "/discover", label: "Каталог", icon: () => <FiGrid strokeWidth={1} /> },
-  { key: "stores", path: "/stores", label: "Магазины", icon: () => <AiTwotoneShop strokeWidth={1} /> },
-  { key: "profile", path: "/profile", label: "Профиль", icon: () => <FiUser strokeWidth={1} /> },
+  { key: "home", path: "/", label: "Главная", icon: () => <FiHome strokeWidth={1.7} /> },
+  { key: "catalog", path: "/discover", label: "Каталог", icon: () => <FiGrid strokeWidth={1.7} /> },
+  { key: "stores", path: "/stores", label: "Магазины", icon: () => <AiTwotoneShop strokeWidth={1.7} /> },
+  { key: "profile", path: "/profile", label: "Профиль", icon: () => <FiUser strokeWidth={1.7} /> },
 ];
 
 /**
- * Пилюля активной вкладки — shared element (layoutId): framer сам
- * анимирует один и тот же элемент между кнопками. Никаких измерений
- * DOM (offsetLeft) и императивных animate() — только композитор.
+ * Навбар без подписей — только иконки (подписи под иконками убраны:
+ * название и так читается из иконки, а бар стал чище).
+ *
+ * Пилюля — shared element (layoutId): domMax включает layout-анимации,
+ * поэтому пилюля реально ЛЕТИТ между слотами со спрингом, а не
+ * телепортируется. При посадке мягко «раздувается» (scale 0.7 → 1),
+ * иконка активной вкладки подпрыгивает (scale 0.55 → 1).
  */
 function BottomNav() {
   const location = useLocation();
@@ -36,10 +40,13 @@ function BottomNav() {
   return (
     <m.nav
       className={styles.bottomNav}
-      initial={{ opacity: 0, y: 10 }}
+      initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: 10 }}
-      transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+      exit={{ opacity: 0, y: 14 }}
+      transition={{
+        y: { type: "spring", stiffness: 380, damping: 30 },
+        opacity: { duration: 0.2 },
+      }}
     >
       {items.map((item) => {
         const active = getActive(item.path);
@@ -58,21 +65,34 @@ function BottomNav() {
             aria-label={item.label}
             aria-current={active ? "page" : undefined}
           >
-            {/* Пилюля рисуется только в активной кнопке — layoutId
-                переносит её между слотами при переключении. */}
+            {/* Пилюля рисуется только в активной кнопке: layoutId
+                переносит её между слотами (настоящий полёт — domMax). */}
             {active && (
               <m.span
                 layoutId="bottom-nav-pill"
                 className={styles.thumb}
+                initial={{ scale: 0.7, opacity: 0.4 }}
+                animate={{ scale: 1, opacity: 1 }}
                 transition={SPRING}
               />
             )}
 
+            {/* Иконка: при активации подпрыгивает (scale + лёгкий y). */}
             <span className={styles.bottomNavItemIcon}>
-              {item.icon(active)}
+              {active ? (
+                <m.span
+                  key="icon-on"
+                  className={styles.iconPop}
+                  initial={{ scale: 0.55, y: 2 }}
+                  animate={{ scale: 1, y: 0 }}
+                  transition={SPRING}
+                >
+                  {item.icon(active)}
+                </m.span>
+              ) : (
+                item.icon(false)
+              )}
             </span>
-
-            <span className={styles.bottomNavItemLabel}>{item.label}</span>
           </button>
         );
       })}

@@ -20,16 +20,18 @@
 }
 
 /* ── Пилюля активной вкладки (shared element, layoutId) ─────────────
-   Живёт внутри активной кнопки, inset: 0 — framer анимирует её
-   перемещение между слотами сам, чистым transform'ом. */
+   Компактный «сквиркл» по центру кнопки: летит между слотами
+   (domMax layout-анимация) и мягко раздувается при посадке. */
 .thumb {
   position: absolute;
-  inset: 0;
-  border-radius: 100px;
+  top: 50%;
+  left: calc(50% - 24px);
+  margin-top: -24px;
+  width: 48px;
+  height: 48px;
+  border-radius: 18px;
   background: var(--bg-surface);
   z-index: 0;
-  /* Слой пилюли постоянен: она либо анимируется, либо статична
-     под иконкой — промоушен не дёргает слои при каждом свитче. */
   will-change: transform;
 }
 
@@ -51,54 +53,22 @@
   }
 }
 
-.bottomNavItemCenter {
-  max-width: 56px;
-  aspect-ratio: 1;
-  align-self: center;
-  margin: 0 auto;
-  justify-content: center;
-}
-
-.bottomNavItemCenter .bottomNavItemIcon {
-  color: var(--inverted-fg);
-}
-
 .bottomNavItemActive {
   color: var(--text-primary);
 }
 
-.bottomNavItemActive .bottomNavItemLabel {
-  color: $text-primary;
-}
-
+/* Только иконки — подписи убраны, иконка чуть крупнее. */
 .bottomNavItemIcon {
   position: relative;
   z-index: 2;
-  font-size: 18px;
+  font-size: 21px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.bottomNavItemLabel {
-  font-size: 10px;
-  font-weight: 500;
-  color: $text-tertiary;
-  -webkit-font-smoothing: antialiased;
-}
-
-.bottomNavBadge {
-  position: absolute;
-  top: 6px;
-  left: 56%;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 4px;
-  border-radius: 9px;
-  background: #ff3b30;
-  color: #ffffff;
-  font-size: 11px;
-  font-weight: 600;
+/* Обёртка для «подпрыгивания» активной иконки. */
+.iconPop {
   display: flex;
   align-items: center;
   justify-content: center;

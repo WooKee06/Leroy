@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { LazyMotion, MotionConfig, domAnimation } from 'framer-motion';
+import { LazyMotion, MotionConfig, domMax } from 'framer-motion';
 import Layout from '@widgets/layout/Layout';
 import LoginGate from '@widgets/auth/LoginGate';
 import RequireRole from '@shared/guards/RequireRole';
@@ -125,7 +125,7 @@ export default function App() {
   }, []);
 
   return (
-    <LazyMotion features={domAnimation} strict>
+    <LazyMotion features={domMax} strict>
       <MotionConfig reducedMotion="user">
         <BrowserRouter>
           <LoginGate />
