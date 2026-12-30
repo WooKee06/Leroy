@@ -131,11 +131,15 @@ function BottomActionBar() {
           exit={{ opacity: 0, y: 14 }}
           transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
         >
-          <div className={styles.left}>
-            <div key={shape.left || "empty"} className={styles.slot}>
-              {renderLeft()}
+          {/* Нет в наличии: левого слота нет вообще — иначе пустой div
+              добавляет лишний gap слева от цены. */}
+          {!outOfStock && (
+            <div className={styles.left}>
+              <div key={shape.left || "empty"} className={styles.slot}>
+                {renderLeft()}
+              </div>
             </div>
-          </div>
+          )}
 
           <div className={styles.center}>
             {shape.left === "qty" && (

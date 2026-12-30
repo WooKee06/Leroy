@@ -3,7 +3,9 @@
 .tabs {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(var(--tab-count), 1fr);
+  /* Ячейка не уже самого длинного контента: подпись с иконкой
+     никогда не упирается в края пилюли (LersTech-стиль). */
+  grid-template-columns: repeat(var(--tab-count), minmax(max-content, 1fr));
   gap: 4px;
   padding: 2px;
   margin-bottom: 20px;
@@ -24,7 +26,9 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 16px 12px;
+  /* Горизонтальный запас: иконка/текст не касаются краёв пилюли
+     даже на узких экранах (LersTech использует 0 16px). */
+  padding: 16px 14px;
   border: none;
   border-radius: $radius-sm;
   background: transparent;
