@@ -49,7 +49,7 @@ function BottomNav() {
   useEffect(() => {
     const el = navRef.current;
     if (!el) return;
-    slotW.current = el.offsetWidth / items.length;
+    slotW.current = el.clientWidth / items.length;
     thumbX.set(idx * slotW.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -59,7 +59,7 @@ function BottomNav() {
   useEffect(() => {
     const el = navRef.current;
     if (!el) return;
-    slotW.current = el.offsetWidth / items.length;
+    slotW.current = el.clientWidth / items.length;
     animate(thumbX, idx * slotW.current, { duration: 0.32, ease: EASE });
   }, [idx, thumbX]);
 
