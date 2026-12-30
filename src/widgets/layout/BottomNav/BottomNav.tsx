@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { m, useMotionValue, animate } from "framer-motion";
 import { useLocation, useNavigate } from "react-router-dom";
 import { FiGrid, FiHome, FiUser } from "react-icons/fi";
@@ -45,23 +45,31 @@ function BottomNav() {
 
   const idx = activeIndex >= 0 ? activeIndex : 0;
 
-  // Замер слота + стартовая позиция.
+  // Позиция тумблера = позиция самой кнопки — не вычисляем математикой,
+  // а измеряем реальный DOM. Тумблер всегда точно под иконкой.
+  const getThumbTarget = useCallback(
+    (index: number): number => {
+      const el = navRef.current;
+      if (!el) return index * slotW.current;
+      const btn = el.querySelectorAll("button")[index];
+      if (!btn) return index * slotW.current;
+      // offsetLeft кнопки относительно nav; тумблер имеет left: 3px,
+      // вычитаем его чтобы получить правильный x.
+      return btn.offsetLeft - 3;
+    },
+    [],
+  );
+
+  // Стартовая позиция после монтирования.
   useEffect(() => {
-    const el = navRef.current;
-    if (!el) return;
-    slotW.current = el.clientWidth / items.length;
-    thumbX.set(idx * slotW.current);
+    thumbX.set(getThumbTarget(idx));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // При смене маршрута — imperative animate (не через animate prop):
-  // старт мгновенный, без задержки на React re-render.
+  // При смене маршрута — imperative animate: старт мгновенный.
   useEffect(() => {
-    const el = navRef.current;
-    if (!el) return;
-    slotW.current = el.clientWidth / items.length;
-    animate(thumbX, idx * slotW.current, { duration: 0.32, ease: EASE });
-  }, [idx, thumbX]);
+    animate(thumbX, getThumbTarget(idx), { duration: 0.32, ease: EASE });
+  }, [idx, getThumbTarget, thumbX]);
 
   const getActive = (path: string) => {
     if (path === "/") return location.pathname === "/";
