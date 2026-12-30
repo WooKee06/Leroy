@@ -20,16 +20,12 @@
 }
 
 /* ── Пилюля активной вкладки (shared element, layoutId) ─────────────
-   Компактный «сквиркл» по центру кнопки: летит между слотами
-   (domMax layout-анимация) и мягко раздувается при посадке. */
+   Капсула во весь слот с 3px от краёв — как в исходном дизайне.
+   Летает между слотами (domMax) и мягко раздувается при посадке. */
 .thumb {
   position: absolute;
-  top: 50%;
-  left: calc(50% - 24px);
-  margin-top: -24px;
-  width: 48px;
-  height: 48px;
-  border-radius: 18px;
+  inset: 3px;
+  border-radius: 100px;
   background: var(--bg-surface);
   z-index: 0;
   will-change: transform;
