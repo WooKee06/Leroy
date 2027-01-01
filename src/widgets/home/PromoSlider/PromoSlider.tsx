@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, Pagination } from "swiper/modules";
 import { observer } from "mobx-react-lite";
-import { FiActivity, FiGrid } from "react-icons/fi";
 import { catalogStore } from "@shared/stores/catalogStore";
 import StoreVerifiedSeal from "@shared/ui/store/StoreVerifiedSeal";
 import styles from "./PromoSlider.module.scss";
@@ -96,17 +95,6 @@ function PromoSlider() {
                       ? `${store.description.slice(0, 75)}...`
                       : store.description}
                   </p>
-                </div>
-
-                <div className={styles.buttons}>
-                  <span className={styles.btnLight}>
-                    <FiActivity size={16} />
-                    Активность
-                  </span>
-                  <span className={styles.btnDark}>
-                    <FiGrid size={16} />
-                    Коллекция
-                  </span>
                 </div>
               </div>
             </SwiperSlide>
