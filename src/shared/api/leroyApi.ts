@@ -343,6 +343,10 @@ export const leroyApi = {
     return http.post<{ ok: boolean }>(`/products/${productId}/notify`);
   },
 
+  unsubscribeRestock(productId: string): Promise<{ ok: boolean }> {
+    return http.delete<{ ok: boolean }>(`/products/${productId}/notify`);
+  },
+
   checkRestockSubscription(productId: string): Promise<{ subscribed: boolean }> {
     return http.get<{ subscribed: boolean }>(`/products/${productId}/notify`);
   },

@@ -1,6 +1,3 @@
-import { useId } from "react";
-import { m } from "framer-motion";
-import { SPRING } from "@shared/lib/motion";
 import styles from "./Tabs.module.scss";
 
 export interface TabItem<T extends string = string> {
@@ -17,18 +14,17 @@ interface Props<T extends string> {
 }
 
 /**
- * Сегмент-контрол (LersTech-паттерн): активная пилюля — shared element
- * c layoutId, framer переносит её между кнопками со спрингом.
- * Никакой математики позиций и CSS-переменных — только transform.
+ * Сегмент-контрол без layout-анимаций: активная кнопка просто
+ * перекрашивается (фон + цвет иконки/текста) через CSS-транзишен.
+ * Раньше пилюля летала между слотами framer'ом (layoutId) — на
+ * переключателях вроде «Готов к отправке / На заказ» иконки при
+ * перелёте дёргались и пропадали.
  */
 export default function Tabs<T extends string>({
   tabs,
   activeTab,
   onChange,
 }: Props<T>) {
-  // layoutId уникален для каждого экземпляра Tabs на странице.
-  const instanceId = useId();
-
   return (
     <div
       className={styles.tabs}
@@ -46,13 +42,6 @@ export default function Tabs<T extends string>({
             onClick={() => onChange(tab.id)}
             type="button"
           >
-            {isActive && (
-              <m.span
-                layoutId={`tabs-pill-${instanceId}`}
-                className={styles.activeIndicator}
-                transition={SPRING}
-              />
-            )}
             {tab.icon && <span className={styles.icon}>{tab.icon}</span>}
             <span className={styles.label}>{tab.label}</span>
             {tab.badge !== undefined && (

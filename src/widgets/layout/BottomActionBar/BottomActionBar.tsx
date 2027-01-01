@@ -4,6 +4,7 @@ import { observer } from "mobx-react-lite";
 import {
   FiArrowLeft,
   FiBell,
+  FiBellOff,
   FiCheck,
   FiMinus,
   FiPlus,
@@ -74,21 +75,21 @@ function BottomActionBar() {
         return (
           <button
             className={subscribed ? styles.notifyBtnDone : styles.notifyBtn}
-            onClick={() => productBarStore.subscribeRestock()}
-            disabled={subscribed || productBarStore.restockLoading}
+            onClick={() => productBarStore.toggleRestock()}
+            disabled={productBarStore.restockLoading}
             aria-label={
               subscribed
-                ? "Сообщим о поступлении товара"
+                ? "Отменить уведомление о поступлении товара"
                 : "Сообщить о поступлении товара"
             }
           >
             <span key={subscribed ? "done" : "idle"} className={styles.cartIcon}>
-              {subscribed ? <FiCheck size={16} /> : <FiBell size={16} />}
+              {subscribed ? <FiBellOff size={16} /> : <FiBell size={16} />}
             </span>
-            {subscribed
-              ? "Сообщим о поступлении"
-              : productBarStore.restockLoading
-                ? "Подписка…"
+            {productBarStore.restockLoading
+              ? "Подписка…"
+              : subscribed
+                ? "Отменить уведомление"
                 : "Сообщить о поступлении"}
           </button>
         );

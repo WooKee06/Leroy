@@ -1,4 +1,5 @@
 import { useLocation, useNavigate } from "react-router-dom";
+import { useState } from "react";
 import { m } from "framer-motion";
 import { FiGrid, FiHome, FiUser } from "react-icons/fi";
 import { AiTwotoneShop } from "react-icons/ai";
@@ -32,6 +33,14 @@ function BottomNav() {
   const location = useLocation();
   const navigate = useNavigate();
 
+  /**
+   * Навбар появляется со spring-сдвигом (y: 14 → 0). Если пилюля
+   * зарегистрируется раньше, её «нулевая» позиция запечётся со смещением
+   * родителя — первый перелёт стартует из неверной точки. Shared element
+   * включаем только после посадки навбара, до этого рисуем статичный фон.
+   */
+  const [settled, setSettled] = useState(false);
+
   const getActive = (path: string) => {
     if (path === "/") return location.pathname === "/";
     return location.pathname.startsWith(path);
@@ -47,6 +56,7 @@ function BottomNav() {
         y: { type: "spring", stiffness: 380, damping: 30 },
         opacity: { duration: 0.2 },
       }}
+      onAnimationComplete={() => setSettled(true)}
     >
       {items.map((item) => {
         const active = getActive(item.path);
@@ -66,16 +76,20 @@ function BottomNav() {
             aria-current={active ? "page" : undefined}
           >
             {/* Пилюля рисуется только в активной кнопке: layoutId
-                переносит её между слотами (настоящий полёт — domMax). */}
-            {active && (
-              <m.span
-                layoutId="bottom-nav-pill"
-                className={styles.thumb}
-                initial={{ scale: 0.7, opacity: 0.4 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={SPRING}
-              />
-            )}
+                переносит её между слотами (настоящий полёт — domMax).
+                До посадки навбара — статичный фон без layoutId. */}
+            {active &&
+              (settled ? (
+                <m.span
+                  layoutId="bottom-nav-pill"
+                  className={styles.thumb}
+                  initial={{ scale: 0.7, opacity: 0.4 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={SPRING}
+                />
+              ) : (
+                <span className={styles.thumb} />
+              ))}
 
             {/* Иконка: при активации подпрыгивает (scale + лёгкий y). */}
             <span className={styles.bottomNavItemIcon}>

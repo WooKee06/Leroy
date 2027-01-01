@@ -12,6 +12,9 @@ class ProductBarStore {
   /** Подписан ли покупатель на уведомление о поступлении этого товара. */
   restockSubscribed = false;
   restockLoading = false;
+  /** Дебаунс: защищает от дабл-тапов и спама по кнопке. */
+  private lastRestockActionAt = 0;
+  private static RESTOCK_DEBOUNCE_MS = 600;
 
   constructor() {
     makeAutoObservable(this);
@@ -40,20 +43,30 @@ class ProductBarStore {
   }
 
   /**
-   * Подписка на уведомление о поступлении. Неавторизованным показываем
-   * логин-промпт: анонимную подписку backend не примет.
+   * Подписка/отмена — тоггл, как у кнопки корзины. Неавторизованным
+   * показываем логин-промпт: анонимную подписку backend не примет.
+   * Дебаунс + загрузка защищают от дабл-тапов и спама.
    */
-  async subscribeRestock() {
+  async toggleRestock() {
     const product = this.product;
-    if (!product || this.restockSubscribed || this.restockLoading) return;
+    if (!product || this.restockLoading) return;
+    if (Date.now() - this.lastRestockActionAt < ProductBarStore.RESTOCK_DEBOUNCE_MS) {
+      return;
+    }
     if (!accountStore.isAuthenticated) {
       accountStore.openLoginPrompt();
       return;
     }
     this.restockLoading = true;
+    this.lastRestockActionAt = Date.now();
     try {
-      await leroyApi.subscribeRestock(product.id);
-      this.restockSubscribed = true;
+      if (this.restockSubscribed) {
+        await leroyApi.unsubscribeRestock(product.id);
+        this.restockSubscribed = false;
+      } else {
+        await leroyApi.subscribeRestock(product.id);
+        this.restockSubscribed = true;
+      }
     } finally {
       this.restockLoading = false;
     }
